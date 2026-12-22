@@ -224,6 +224,35 @@ def filtering(window):
     require(window.experiment.state.result is previous, "El filtro alteró el resultado anterior.")
 
 
+def registration(window):
+    previous = window.experiment.state.result
+    window.registration_button.click()
+    dialog = window.registration
+    try:
+        wait(window.worker, "el registro afín")
+        result = dialog.data
+        require(result is not None and result.corner_error < 0.3,
+                "La matriz estimada no recuperó las esquinas de la referencia.")
+        c = result.comparison
+        require(c.count > 0.9 * c.valid.size and c.final < c.initial / 4,
+                "Revisa el soporte y la reducción del error de registro.")
+        dialog.before.click()
+        dialog.amplify.click()
+        require(dialog.data is result, "Cambiar la vista alteró la estimación.")
+        select(dialog.method, "gn")
+        for field, value in ((dialog.tx, 4), (dialog.ty, -3), (dialog.angle, 0),
+                             (dialog.sx, 100), (dialog.sy, 100)):
+            field.setValue(value)
+        dialog.run.click()
+        wait(window.worker, "la traslación con Gauss–Newton")
+        result = dialog.data
+        require(result is not None and result.corner_error < 0.01
+                and result.comparison.final < 0.01, "No se recuperó la traslación.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "El registro cambió el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -251,6 +280,8 @@ def main():
             fourier(window, original)
         with practice("9 · Filtrado espacial y frecuencial"):
             filtering(window)
+        with practice("10 · Registro paramétrico"):
+            registration(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

@@ -555,9 +555,9 @@ class ExperimentPanel(QWidget):
         if not self._busy and self.state.promote():
             self._base(self._result_frame)
 
-    def use_filtered_plane(self, plane):
+    def use_complete_plane(self, plane):
         frame = to_qimage(plane)
-        self.state.use_filtered_plane(plane)
+        self.state.use_complete_plane(plane)
         self._base(frame)
 
     def _reset(self):

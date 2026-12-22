@@ -50,6 +50,12 @@ compara la convolución circular con la inversa del espectro filtrado.
 La [práctica con Lena](docs/filtrado.md) separa detalles y fondo con los
 filtros de media, binomial, ideal, gaussiano y Butterworth.
 
+**Etapa 10 · Registro paramétrico.** Abre **Registro** para alinear una
+segunda imagen o simular movimiento con seis controles afines. La
+[práctica con Lena](docs/registro.md) compara Gauss–Newton y
+Levenberg–Marquardt, muestra la matriz estimada y mide las diferencias
+antes y después sobre los mismos píxeles.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

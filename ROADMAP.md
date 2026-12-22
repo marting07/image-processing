@@ -47,8 +47,13 @@ con borde periódico. Las bandas complementarias deben recuperar la entrada
 antes de cuantizar. Se estudian también las máscaras ideal, gaussiana y
 Butterworth.
 
-La unidad 6 abordará aplicaciones. El [temario](docs/temario.md) detalla los cursos y la ruta de
-reconocimiento posterior.
+## Unidad 6 de Visión I · Aplicaciones
+
+La [etapa 10](docs/registro.md) estima una transformación afín de seis
+parámetros. Se comprueba la recuperación de una traslación y de un movimiento
+combinado mediante el error de las esquinas y el RMSE en el área común.
+Quedan estereoscopía, flujo óptico y segmentación. El [temario](docs/temario.md)
+detalla los cursos y la ruta de reconocimiento posterior.
 
 ## Inicio de Visión Computacional II
 

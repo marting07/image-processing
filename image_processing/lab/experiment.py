@@ -201,8 +201,8 @@ class Experiment:
         self._use_input(self.result)
         return True
 
-    def use_filtered_plane(self, plane: np.ndarray) -> None:
-        """Encadena la vista completa solicitada explícitamente desde Filtrado."""
+    def use_complete_plane(self, plane: np.ndarray) -> None:
+        """Encadena la vista completa elegida en Filtrado o Registro."""
         validate_image(plane)
         if plane.shape != self.input.shape[:2]:
             raise ValueError("El plano debe cubrir toda la entrada.")
