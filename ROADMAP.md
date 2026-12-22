@@ -14,6 +14,8 @@ de cambios y se verifica sobre el último commit.
 | 5 · Geometría | Transformaciones afines y proyectivas, vecino más cercano y bilineal | La identidad conserva la última fila y columna. La aplicación rechaza una transformación singular. |
 | 6 · Validación | Instalación limpia, controles numéricos, cierre, memoria y documentación | Repetir todas las prácticas y revisar la evidencia antes de etiquetar la revisión aprobada. |
 
+La [práctica de la etapa 1](docs/del-archivo-al-pixel.md) permite verificar el visor y los cálculos de color.
+
 Después de v0.1.0 se abordarán convolución, correlación, Fourier, filtrado y
 aplicaciones. El [temario](docs/temario.md) detalla los cursos y la ruta de
 reconocimiento posterior.
