@@ -23,7 +23,7 @@ El [programa IA7721-T](https://escolar.fie.umich.mx/20242024/coordacademia/progr
 
 | Unidad | Práctica propuesta | Cómo comprobarla |
 | --- | --- | --- |
-| 1. Puntos y líneas · 9 h | Obtener derivadas, tensor de estructura y valores propios de una matriz simétrica de 2 × 2. | Comparar una zona uniforme, un borde y una esquina. Medir la orientación de una línea conocida. |
+| 1. Puntos y líneas · 9 h | Calcular derivadas, tensor de estructura y valores propios. Detectar puntos y aplicar la [transformada de Hough para rectas y círculos](#hough-en-la-primera-unidad). | Distinguir una zona uniforme, un borde y una esquina. Recuperar la posición y orientación de una recta, y el centro y radio de una circunferencia. |
 | 2. Regularización · 9 h | Resolver un mismo problema por Gauss-Seidel, gradiente conjugado y Fourier cuando el modelo y los bordes lo permitan. | Comparar residuos, convergencia y error de reconstrucción. |
 | 3. Flujo óptico · 10 h | Estudiar el método de Horn y su extensión multiescala. | Medir el error del desplazamiento en regiones con textura y sin oclusiones. |
 | 4. Registro · 10 h | Alinear pares deformados mediante modelos afines, proyectivos y no paramétricos. | Reservar puntos de control para medir el error después de la alineación. |
@@ -32,6 +32,31 @@ El [programa IA7721-T](https://escolar.fie.umich.mx/20242024/coordacademia/progr
 La sección 7.11 aporta un ejemplo de regularización con membrana. Las secciones 1.3 y 8.1 y el [tutorial de registro paramétrico de Romero y Calderón](https://dep.fie.umich.mx/~calderon/personales/Articulos/2007_tutorial.pdf) apoyan el estudio del registro. Queda por documentar la bibliografía específica de estereoscopía y de los métodos de Visión II que exceden estos materiales.
 
 Como ampliaciones se prevén el mapa log-polar, la estimación de homografías por correspondencias, las imágenes integrales, el muestreo, la transformada de coseno, las wavelets y la calibración de cámara.
+
+### Hough en la primera unidad
+
+El apartado 1.4 de IA7721-T trata la determinación de líneas. El laboratorio
+usará la [transformada de Hough](https://homepages.inf.ed.ac.uk/rbf/HIPR2/hough.htm)
+para ese tema y añadirá la detección de circunferencias como extensión de la
+misma unidad. Las dos prácticas irán antes de regularización.
+
+1. **Preparar los bordes.** Calcular el gradiente, su magnitud y orientación.
+   Obtener un mapa binario y comprobarlo primero con contornos conocidos.
+2. **Detectar rectas.** Para cada punto de borde (x, y), recorrer los ángulos
+   de la normal en `[0°, 180°)` y votar en el acumulador de distancia con signo
+   y ángulo mediante `ρ = x cos θ + y sin θ`. Identificar los máximos y
+   suprimir detecciones duplicadas. Con cinco puntos en la columna x = 2,
+   la celda de ρ = 2 y θ = 0° debe recibir cinco votos.
+3. **Detectar círculos.** Buscar centros (a, b) que satisfagan
+   `(x − a)² + (y − b)² = r²`. Empezar con radio fijo y después recorrer
+   un intervalo de radios, con un acumulador de centros por radio. En una
+   imagen de 11 × 11, los puntos (2, 5), (8, 5), (5, 2) y (5, 8) deben
+   respaldar el centro (5, 5) con radio 3.
+
+Se implementarán a mano la votación y la búsqueda de máximos. En PyQt6 se
+podrán comparar la entrada, los bordes, el acumulador y las detecciones
+superpuestas. Al seleccionar un máximo se resaltará la figura correspondiente.
+Se comprobarán también contornos incompletos, ruido y una imagen sin bordes.
 
 ## Tercer plan del proyecto · Reconocimiento general y facial
 
