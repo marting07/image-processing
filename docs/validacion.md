@@ -1,7 +1,8 @@
 # Etapa 6 · Validación del laboratorio
 
 La revisión de v0.1.0 cubre el visor, el encadenamiento explícito, la
-intensidad, las vecindades y la geometría. Registra el commit probado,
+intensidad, las vecindades y la geometría. A partir de la etapa 7 el
+recorrido añade convolución y correlación. Registra el commit probado,
 el sistema, las versiones y cualquier fallo antes de decidir la publicación.
 
 ## Empezar en un entorno limpio
@@ -22,7 +23,7 @@ QT_QPA_PLATFORM=offscreen python -B -m unittest discover -s tests -v
 python -B -m validation.reference
 ```
 
-Comprueba que se ejecutaron pruebas y que las cinco prácticas terminaron
+Comprueba que se ejecutaron pruebas y que todas las prácticas terminaron
 con código de salida 0. GitHub Actions usa el patrón sintético **Ondas RGB**
 de 512 × 512. El [recorrido](../validation/reference.py) activa los controles
 de PyQt6 y espera al proceso real. Cada tiempo incluye la aplicación de las
@@ -46,6 +47,7 @@ python -B -m image_processing
 | [Intensidad](intensidad.md) | Contraste, gris, rango, dos sigmoides y umbral. Cada canal suma 262 144 muestras. | Inspeccionar las barras antes y después de activar Log. |
 | [Vecindades](vecindades.md) | Media y binomial de 9 × 9 con los tres bordes. Comparar el cálculo directo en dos esquinas y el centro con el filtro de dos pasadas. | Revisar los productos y el divisor en **Ver cálculo**. |
 | [Geometría](geometria.md) | Identidad exacta, esquina negra en giro de 25° y correspondencia de (250, 0) con (200, 0) en la proyectiva para ambos interpoladores. | Seguir el marcador de origen y revisar los pesos. |
+| [Convolución y correlación](convolucion.md) | Comparar media y binomial con dos pasadas y comprobar el signo del relieve en el centro. | Alternar la operación sin promover el resultado y revisar el núcleo efectivo. |
 
 La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
 de 641 columnas. Un impulso que queda entre centros de la vista previa

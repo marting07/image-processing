@@ -125,7 +125,21 @@ mismo proceso que el laboratorio. Solo se invocan desde pruebas y comandos
 independientes. La aplicación no depende de `validation/`. El inspector y
 el motor comparten la [regla de desempate](geometria.md#empates-con-escalas-decimales).
 
-## Diseño de v0.1.0
+## Etapa 7 · Convolución y correlación
+
+El [núcleo inmutable](../image_processing/operations/convolution.py) conserva
+los pesos escritos por el usuario. Al iniciar el cálculo se determina la
+orientación efectiva. El recorrido directo reutiliza los índices de borde
+en franjas de hasta 512 columnas y comprueba la cancelación por franja y fila.
+El desglose reconstruye una sola ventana, incluidos los pesos cero que
+se omiten en el recorrido completo. Ambos usan la misma cuantización.
+
+El experimento conserva el método, el núcleo y el borde. Un cambio invalida
+la promoción y las respuestas pendientes. El [editor](../image_processing/app/kernel_editor.py)
+trabaja sobre una copia de los valores hasta aceptar. La [práctica](convolucion.md)
+explica el signo de la suma, el desplazamiento y la saturación.
+
+## Componentes del laboratorio
 
 El motor puede probarse sin abrir ventanas. La aplicación de escritorio usa Python 3.13 y PyQt6.
 

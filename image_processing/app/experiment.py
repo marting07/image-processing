@@ -13,6 +13,8 @@ from image_processing.adapters.images import to_qimage
 from image_processing.app.canvas import ImageCanvas
 from image_processing.app.geometry import GeometryControls, SamplingDialog, source_at
 from image_processing.app.histogram import HistogramView
+from image_processing.app.kernel_controls import KernelControls
+from image_processing.app.kernel_detail import KernelDetail
 from image_processing.app.neighborhood import NeighborhoodDialog
 from image_processing.lab.experiment import (
     BORDERS, NEIGHBORHOODS, OPERATIONS, Experiment,
@@ -63,9 +65,11 @@ class ExperimentPanel(QWidget):
         self.intensity_button = QPushButton("Intensidad", checkable=True)
         self.neighborhood_button = QPushButton("Vecindades", checkable=True)
         self.geometry_button = QPushButton("Geometría", checkable=True)
+        self.kernel_button = QPushButton("Convolución y correlación", checkable=True)
         for button, group in ((self.intensity_button, "intensity"),
                               (self.neighborhood_button, "neighborhood"),
-                              (self.geometry_button, "geometry")):
+                              (self.geometry_button, "geometry"),
+                              (self.kernel_button, "kernel")):
             button.clicked.connect(partial(self._select_group, group))
             groups.addWidget(button)
         groups.addStretch()
@@ -190,18 +194,27 @@ class ExperimentPanel(QWidget):
         self.geometry_controls = GeometryControls()
         self.geometry_controls.changed.connect(self._configure_geometry)
         methods.addWidget(self.geometry_controls)
+        self.kernel_controls = KernelControls()
+        self.kernel_controls.changed.connect(self._configure_kernel)
+        methods.addWidget(self.kernel_controls)
         methods.addStretch()
         return methods
 
     def _select_group(self, group):
+        if group == "kernel":
+            self._configure_kernel(self.state.kernel_method, self.state.kernel, self.state.border)
+            return
         if group == "geometry":
             self._configure_geometry(self.state.geometry)
             return
         active = "neighborhood" if self.state.neighborhood else "intensity"
-        if self.state.operation != "geometry" and group == active:
+        if self.state.operation not in ("geometry", "kernel") and group == active:
             self._controls()
             return
         self._choose("mean" if group == "neighborhood" else "brightness")
+
+    def _configure_kernel(self, method, kernel, border):
+        self._schedule(self.state.configure_kernel(method, kernel, border))
 
     def _change_window(self):
         self._configure(self.state.operation, self.size_box.currentData(), self.border_box.currentData())
@@ -212,6 +225,10 @@ class ExperimentPanel(QWidget):
         state = self.state
         if state.operation == "geometry":
             dialog = SamplingDialog(state.input, state.geometry, x, y, self)
+        elif state.operation == "kernel":
+            dialog = KernelDetail(
+                state.input, x, y, state.kernel, state.kernel_method, state.border, self,
+            )
         else:
             dialog = NeighborhoodDialog(
                 state.input, x, y, state.operation, state.delta, state.border, self,
@@ -236,6 +253,7 @@ class ExperimentPanel(QWidget):
         self.stop()
         self.state = state
         self.geometry_controls.reset()
+        self.kernel_controls.reset()
         self._x, self._y = x, y
         self._base(frame)
 
@@ -244,29 +262,62 @@ class ExperimentPanel(QWidget):
         geometry = key == "geometry"
         rgb = self.state.input.ndim == 3
         local = self.state.neighborhood
-        self.intensity_button.setChecked(not local and not geometry)
+        kernel = key == "kernel"
+        self.kernel_button.setChecked(kernel)
+        self.kernel_controls.setVisible(kernel)
+        if kernel:
+            self.kernel_controls.sync(self.state)
+        self.intensity_button.setChecked(not (local or geometry or kernel))
         self.geometry_button.setChecked(geometry)
         self.geometry_controls.setVisible(geometry)
         if geometry:
             self.geometry_controls.sync(self.state)
         self.neighborhood_button.setChecked(local)
         self.window_options.setVisible(local)
-        self.detail_button.setVisible(local or geometry)
+        self.detail_button.setVisible(local or geometry or kernel)
         self.detail_button.setToolTip("Inspeccionar el origen y los pesos de interpolación" if geometry
                                       else "Examinar las muestras, pesos y productos del píxel seleccionado")
         current = self.state.result if self.state.can_promote else self.state.preview
         self.detail_button.setEnabled(not self._busy and current is not None and self._output is current)
-        self.left.set_window_size(self.state.delta if local and self._stride == 1 else 0)
+        self.left.set_window_size(self.state.delta if (local or kernel) and self._stride == 1 else 0)
         if local:
             with QSignalBlocker(self.size_box), QSignalBlocker(self.border_box):
                 self.size_box.setCurrentIndex(self.size_box.findData(self.state.delta))
                 self.border_box.setCurrentIndex(self.border_box.findData(self.state.border))
         for name, button in self.buttons.items():
-            button.setVisible(not geometry and (name in NEIGHBORHOODS) == local)
+            button.setVisible(not (geometry or kernel) and (name in NEIGHBORHOODS) == local)
             button.setChecked(name == key)
         self.buttons["gray"].setEnabled(rgb)
         self.channel.setVisible(self.histogram_button.isChecked() and rgb)
+        self._adjustment(key)
+        self.cancel_button.setEnabled(self._busy)
+        self.promote_button.setEnabled(self.state.can_promote and not self._busy)
         if geometry:
+            self.formula.setText(self.state.geometry.formula)
+            self.formula.setToolTip("Recorrido inverso · Lienzo fijo, fondo negro fuera de la imagen")
+        elif kernel:
+            current = self.state.kernel
+            orientation = "Giro de 180°" if self.state.kernel_method == "convolution" else "Sin giro"
+            self.formula.setText(
+                f"{orientation}     ·     Σ (peso × v) / {current.divisor} {current.offset:+d}"
+            )
+            self.formula.setToolTip("Redondeo al entero más cercano y saturación entre 0 y 255 por canal.")
+        elif local:
+            vector = weights(key, self.state.delta)
+            divisor = normalization(vector)
+            numerator = "Σ v" if key == "mean" else "Σ (peso × v)"
+            self.formula.setText(f"Salida = {numerator} / {divisor}     ·     Por canal")
+            self.formula.setToolTip("Cada peso es el producto de los coeficientes de fila y columna.")
+        else:
+            self.formula.setText("Salida = " + _formula(key, self.state.delta))
+            self.formula.setToolTip("v representa la intensidad de cada canal de entrada.")
+
+    def _adjustment(self, key):
+        if key == "kernel":
+            self.slider.hide()
+            self.delta.hide()
+            return
+        if key == "geometry":
             spec = PRESETS[self.state.geometry.key]
             suffix = spec.unit
             adjustable = bool(spec.unit)
@@ -283,20 +334,6 @@ class ExperimentPanel(QWidget):
                 control.setAccessibleName(spec.name)
                 control.setRange(spec.low, spec.high)
                 control.setValue(self.state.delta)
-        self.cancel_button.setEnabled(self._busy)
-        self.promote_button.setEnabled(self.state.can_promote and not self._busy)
-        if geometry:
-            self.formula.setText(self.state.geometry.formula)
-            self.formula.setToolTip("Recorrido inverso · Lienzo fijo, fondo negro fuera de la imagen")
-        elif local:
-            vector = weights(key, self.state.delta)
-            divisor = normalization(vector)
-            numerator = "Σ v" if key == "mean" else "Σ (peso × v)"
-            self.formula.setText(f"Salida = {numerator} / {divisor}     ·     Por canal")
-            self.formula.setToolTip("Cada peso es el producto de los coeficientes de fila y columna.")
-        else:
-            self.formula.setText("Salida = " + _formula(key, self.state.delta))
-            self.formula.setToolTip("v representa la intensidad de cada canal de entrada.")
 
     def _toggle_histograms(self, visible):
         for chart in self.charts:
@@ -437,6 +474,9 @@ class ExperimentPanel(QWidget):
         if state.operation == "geometry":
             args = (state.input, state.geometry.direct, state.geometry.interpolation, stride)
             self.worker.submit(jobs.geometry, args, receive)
+        elif state.operation == "kernel":
+            args = (state.input, state.kernel, state.kernel_method, state.border, stride)
+            self.worker.submit(jobs.kernel_filter, args, receive)
         elif state.neighborhood:
             args = (state.input, state.operation, state.delta, state.border, stride)
             self.worker.submit(jobs.neighborhood, args, receive)
@@ -519,4 +559,5 @@ class ExperimentPanel(QWidget):
         self.stop()
         self.state.reset()
         self.geometry_controls.reset()
+        self.kernel_controls.reset()
         self._base(self._original_frame)

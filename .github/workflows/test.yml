@@ -32,5 +32,5 @@ jobs:
         run: |
           python -B -c "import unittest; assert unittest.defaultTestLoader.discover('tests').countTestCases() > 0"
           python -B -m unittest discover -s tests -v
-      - name: Replay the five practices with synthetic RGB
+      - name: Replay the practices with synthetic RGB
         run: python -B -m validation.reference
