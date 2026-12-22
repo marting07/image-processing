@@ -14,6 +14,7 @@ from image_processing.adapters.images import channel_image, to_qimage
 from image_processing.app.canvas import ImageCanvas
 from image_processing.app.comparison import Comparison
 from image_processing.app.experiment import ExperimentPanel
+from image_processing.app.flow import FlowDialog
 from image_processing.app.fourier import FourierDialog
 from image_processing.app.inspector import Inspector
 from image_processing.app.pattern_dialog import PATTERNS, PatternDialog
@@ -62,7 +63,7 @@ class MainWindow(QMainWindow):
         bar = QHBoxLayout(top)
         bar.setContentsMargins(18, 13, 18, 13)
         bar.addWidget(QLabel("Image Processing", objectName="brand"))
-        bar.addSpacing(12)
+        bar.setSpacing(5)
         self.section = QLabel("Visión I   /   Del archivo al píxel", objectName="muted")
         bar.addWidget(self.section)
         bar.addStretch()
@@ -74,6 +75,8 @@ class MainWindow(QMainWindow):
         bar.addWidget(self.registration_button)
         self.stereo_button = button("Estéreo", self._open_stereo, "Ctrl+T")
         bar.addWidget(self.stereo_button)
+        self.flow_button = button("Flujo", self._open_flow, "Ctrl+L")
+        bar.addWidget(self.flow_button)
         if DEMO_PATH.is_file():
             bar.addWidget(button("Lena", self.start_demo))
         bar.addWidget(button("Generar patrón", self.choose_pattern, "Ctrl+N"))
@@ -147,7 +150,7 @@ class MainWindow(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        self.section.setVisible(event.size().width() >= 1090)
+        self.section.setVisible(event.size().width() >= 1140)
 
     def _analysis_input(self):
         experimenting = self.pages.currentWidget() is self.experiment
@@ -167,6 +170,13 @@ class MainWindow(QMainWindow):
     @property
     def stereo(self):
         return self._pair if isinstance(self._pair, StereoDialog) else None
+
+    @property
+    def flow(self):
+        return self._pair if isinstance(self._pair, FlowDialog) else None
+
+    def _open_flow(self):
+        self._open_pair(FlowDialog)
 
     def _open_registration(self):
         self._open_pair(RegistrationDialog)
@@ -265,6 +275,7 @@ class MainWindow(QMainWindow):
         self.fourier_button.setEnabled(session is not None)
         self.registration_button.setEnabled(session is not None)
         self.stereo_button.setEnabled(session is not None)
+        self.flow_button.setEnabled(session is not None)
         self.pages.setEnabled(True)
         self.inspector.setEnabled(session is not None)
         for mode, control in self.modes.items():
@@ -331,6 +342,7 @@ class MainWindow(QMainWindow):
         self.fourier_button.setEnabled(False)
         self.registration_button.setEnabled(False)
         self.stereo_button.setEnabled(False)
+        self.flow_button.setEnabled(False)
         self.status.setText(message)
 
     def open_path(self, path):

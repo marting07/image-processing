@@ -15,7 +15,7 @@ El [programa IA7720-T](https://escolar.fie.umich.mx/20242024/coordacademia/progr
 | 3. Convolución y correlación · 10 h | [Desarrollar las sumas discretas](convolucion.md) y ensayar un núcleo asimétrico sobre un impulso. | Comprobar la orientación del núcleo y comparar el cálculo directo con el separable cuando proceda. | Caps. 2–4 |
 | 4. Fourier · 10 h | [Calcular la DFT y su inversa](fourier.md), visualizar magnitud y fase y construir una FFT. | Una constante solo tiene componente continua. Medir el error de reconstrucción y comparar ambas transformadas en tamaños compatibles. | Cap. 5 |
 | 5. Filtrado · 8 h | [Aplicar filtros pasa bajas y pasa altas](filtrado.md) en los dominios espacial y frecuencial. | Un pasa altas ideal anula una constante con borde periódico. Comparar métodos con la misma extensión de borde. | Caps. 5 y 7 |
-| 6. Aplicaciones · 8 h | [Estimar un registro afín](registro.md), [calcular disparidad y profundidad](estereoscopia.md) e introducir flujo óptico y segmentación. | Crear pares desplazados y máscaras sintéticas para contrastar alineación, disparidad, movimiento y regiones. | § 8.1 para registro |
+| 6. Aplicaciones · 8 h | [Estimar un registro afín](registro.md), [calcular disparidad y profundidad](estereoscopia.md), [estimar flujo óptico local](flujo-optico.md) e introducir segmentación. | Crear pares desplazados y máscaras sintéticas para contrastar alineación, disparidad, movimiento y regiones. | § 8.1 para registro |
 
 ## Visión Computacional II
 
@@ -29,7 +29,7 @@ El [programa IA7721-T](https://escolar.fie.umich.mx/20242024/coordacademia/progr
 | 4. Registro · 10 h | Alinear pares deformados mediante modelos afines, proyectivos y no paramétricos. | Reservar puntos de control para medir el error después de la alineación. |
 | 5. Segmentación · 10 h | Delimitar regiones mediante histogramas y grafos. | Dividir el área de intersección con la máscara esperada entre el área de unión. |
 
-La sección 7.11 aporta un ejemplo de regularización con membrana. Las secciones 1.3 y 8.1 y el [tutorial de registro paramétrico de Romero y Calderón](https://dep.fie.umich.mx/~calderon/personales/Articulos/2007_tutorial.pdf) apoyan el estudio del registro. La [guía de estereoscopía](estereoscopia.md#lecturas) reúne fuentes específicas para la geometría y la búsqueda por ventanas. Queda por documentar la bibliografía adicional de Visión II.
+La sección 7.11 aporta un ejemplo de regularización con membrana. Las secciones 1.3 y 8.1 y el [tutorial de registro paramétrico de Romero y Calderón](https://dep.fie.umich.mx/~calderon/personales/Articulos/2007_tutorial.pdf) apoyan el estudio del registro. La [guía de estereoscopía](estereoscopia.md#lecturas) reúne fuentes específicas para la geometría y la búsqueda por ventanas. La [guía de flujo local](flujo-optico.md) recoge las referencias de Lucas, Kanade y Bouguet. Queda por documentar la bibliografía adicional de Visión II.
 
 Como ampliaciones se prevén el mapa log-polar, la estimación de homografías por correspondencias, las imágenes integrales, el muestreo, la transformada de coseno, las wavelets y la calibración de cámara.
 

@@ -57,7 +57,11 @@ La [etapa 11](docs/estereoscopia.md) introduce estereoscopía con pares
 rectificados. Se comprueban la búsqueda en ambos sentidos, el error de
 disparidad, la cobertura y el efecto de la calibración sobre la profundidad.
 
-Quedan flujo óptico y segmentación. El [temario](docs/temario.md)
+La [etapa 12](docs/flujo-optico.md) estima un campo disperso mediante
+Lucas–Kanade piramidal. Se comprueban el desplazamiento subpíxel, los
+movimientos opuestos, la cobertura y el error de los destinos estimados.
+
+Queda segmentación para cerrar la unidad. El [temario](docs/temario.md)
 detalla los cursos y la ruta de reconocimiento posterior.
 
 ## Inicio de Visión Computacional II

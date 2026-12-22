@@ -61,6 +61,12 @@ por SAD o SSD y explorar la disparidad y la profundidad. La
 [práctica con Lena](docs/estereoscopia.md) simula un par con geometría
 conocida. También puedes cargar dos capturas rectificadas y usar su calibración.
 
+**Etapa 12 · Flujo óptico.** Abre **Flujo** para estimar desplazamientos
+locales con Lucas–Kanade. La [práctica con Lena](docs/flujo-optico.md)
+compara uno y tres niveles de pirámide, permite inspeccionar las ecuaciones
+de cada flecha y mide el error frente al movimiento simulado. También puedes
+abrir un segundo fotograma.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

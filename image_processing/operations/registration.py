@@ -10,6 +10,7 @@ import numpy as np
 from image_processing.core.image import validate_image
 from image_processing.operations.matrix import IDENTITY, Matrix
 from image_processing.operations.normal_equations import solve
+from image_processing.operations.pyramid import pyramid, sample
 
 
 @dataclass(frozen=True)
@@ -33,42 +34,9 @@ def _check(cancelled):
         raise CancelledError
 
 
-def _halve_rows(image, cancelled):
-    """Binomial con réplica y decimación en columnas. Transpone para el otro eje."""
-    height, width = image.shape
-    result = np.empty(((width + 1) // 2, height), dtype=np.float64)
-    source, target = memoryview(image), memoryview(result)
-    last = width - 1
-    for y in range(height):
-        _check(cancelled)
-        for x in range(0, width, 2):
-            target[x // 2, y] = (
-                source[y, max(0, x - 2)] + 4 * source[y, max(0, x - 1)]
-                + 6 * source[y, x] + 4 * source[y, min(last, x + 1)]
-                + source[y, min(last, x + 2)]
-            ) / 16
-    return result
-
-
-def _pyramid(image, cancelled):
-    levels = [image]
-    while min(image.shape) >= 32 and len(levels) < 5:
-        image = _halve_rows(_halve_rows(image, cancelled), cancelled)
-        levels.append(image)
-    return levels
-
-
 def _axis(length):
     margin = length // 5
     return range(margin, length - margin, (length + 127) // 128)
-
-
-def _sample(source, x, y):
-    i, j = int(x), int(y)
-    u, v = x - i, y - j
-    upper = (1 - u) * source[j, i] + u * source[j, i + 1]
-    lower = (1 - u) * source[j + 1, i] + u * source[j + 1, i + 1]
-    return (1 - v) * upper + v * lower
 
 
 def _evaluate(reference, moving, matrix, cancelled, *, linearize):
@@ -89,12 +57,12 @@ def _evaluate(reference, moving, matrix, cancelled, *, linearize):
         _check(cancelled)
         for x in xs:
             u, v = a*x + b*y + c, d*x + e*y + f
-            residual = _sample(moving, u, v) - reference[y, x]
+            residual = sample(moving, u, v) - reference[y, x]
             total += residual * residual
             if not linearize:
                 continue
-            gx = (_sample(moving, u+1, v) - _sample(moving, u-1, v)) / 2
-            gy = (_sample(moving, u, v+1) - _sample(moving, u, v-1)) / 2
+            gx = (sample(moving, u+1, v) - sample(moving, u-1, v)) / 2
+            gy = (sample(moving, u, v+1) - sample(moving, u, v-1)) / 2
             dx, dy = x - (width-1)/2, y - (height-1)/2
             jac = (gx*dx, gx*dy, gx, gy*dx, gy*dy, gy)
             for i, value in enumerate(jac):
@@ -178,8 +146,8 @@ def register(
     # La segunda imagen podría aportar textura espuria por el relleno negro.
     _, h, g = _evaluate(ref, ref, IDENTITY, cancelled, linearize=True)
     solve(h, g)
-    first = _pyramid(reference, cancelled)
-    second = _pyramid(moving, cancelled)
+    first = pyramid(reference, cancelled)
+    second = pyramid(moving, cancelled)
     current = IDENTITY
     history = []
     for level in reversed(range(len(first))):

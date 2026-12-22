@@ -136,7 +136,7 @@ def _second_image(path, original_size):
     return region(image)
 
 
-def registration_pair(reference, original_size, truth, path):
+def motion_pair(reference, original_size, truth, path):
     from image_processing.lab.registration import prepare
 
     moving = _second_image(path, original_size) if path else None
@@ -167,3 +167,9 @@ def stereo_depth(disparity, focal, baseline):
     from image_processing.operations.depth import depth_map
 
     return depth_map(disparity, focal, baseline, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def optical_flow(pair, options):
+    from image_processing.lab.flow import analyze
+
+    return analyze(pair, options, cancelled=_cancel.is_set if _cancel is not None else None)
