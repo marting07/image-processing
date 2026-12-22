@@ -11,7 +11,17 @@ La línea base es [main en 005d19d](https://github.com/marting07/image-processin
 - **Parcial** indica que se puede reutilizar parte del trabajo. La última columna detalla lo que falta comprobar o desarrollar.
 - **Pendiente** indica que no se identificó cobertura específica del apartado o su ejemplo. Puede existir un motor reutilizable.
 
-Al cerrar una fila, sustituir o completar su referencia con el enlace a la revisión verificada, la prueba concreta y el resultado. Para teoría, enlazar el desarrollo y su verificación. Mantener las páginas y secciones como claves estables.
+## Seguimiento por PR
+
+Revisar la matriz en cada PR. Mantener las páginas, los identificadores y los recuentos iniciales como referencia histórica. Para cada apartado o ejemplo trabajado, añadir en su celda **Evidencia** un enlace al registro de esa PR en esta misma matriz. Mostrar en el enlace el estado vigente. Conservar las referencias previas para poder seguir la evolución.
+
+Cada registro debe identificar el apartado y la PR, indicar el estado anterior y el actual e incluir lo siguiente.
+
+- Enlaces a la implementación, la prueba concreta y el experimento reproducible con sus parámetros. Para teoría, enlazar la derivación, sus supuestos y la comprobación o el contraejemplo.
+- Resultado esperado, tolerancia cuando corresponda, resultado observado y revisión probada. Usar ejemplos sintéticos para la evidencia pública.
+- Criterios que faltan y siguiente comprobación. Mantener **Parcial** si queda trabajo sin verificar. Usar **Verificado** solo al cumplir el control de cierre completo. Verificar cada ejemplo por separado aunque comparta implementación.
+
+Antes de integrar, contrastar la última revisión con las filas y los registros enlazados. Si la PR no afecta a ningún apartado, explicarlo en la descripción sin modificar la cobertura.
 
 ## Cobertura al inicio
 
