@@ -24,3 +24,10 @@ La [práctica de la etapa 4](docs/vecindades.md) compara la media y los pesos bi
 Después de v0.1.0 se abordarán convolución, correlación, Fourier, filtrado y
 aplicaciones. El [temario](docs/temario.md) detalla los cursos y la ruta de
 reconocimiento posterior.
+
+## Inicio de Visión Computacional II
+
+La primera unidad incluirá la [transformada de Hough para rectas y círculos](docs/temario.md#hough-en-la-primera-unidad).
+Después de estudiar puntos y bordes, se implementará primero la detección
+de rectas y después la de circunferencias con radio fijo y variable. Ambas
+prácticas precederán a regularización.
