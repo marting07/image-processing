@@ -100,3 +100,21 @@ def to_qimage(image: np.ndarray) -> QImage:
     if result.isNull():
         raise ValueError("No hay memoria suficiente para mostrar la imagen.")
     return result
+
+
+def channel_image(plane: np.ndarray, channel: int, color: bool) -> QImage:
+    """Usa el valor de cada muestra como índice de la paleta de presentación."""
+    validate_image(plane)
+    if plane.ndim != 2 or channel not in (0, 1, 2):
+        raise ValueError("Se necesita un plano de intensidad y un canal R, G o B.")
+    if not color:
+        return to_qimage(plane)
+    height, width = plane.shape
+    pixels = plane.tobytes(order="C")
+    result = QImage(pixels, width, height, width, QImage.Format.Format_Indexed8).copy()
+    if result.isNull():
+        raise ValueError("No hay memoria suficiente para mostrar el canal.")
+    # Entradas opacas en orden ARGB. Solo se enciende el componente elegido.
+    shift = (16, 8, 0)[channel]
+    result.setColorTable([0xFF000000 | (v << shift) for v in range(256)])
+    return result

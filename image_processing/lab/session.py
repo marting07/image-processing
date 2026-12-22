@@ -26,7 +26,8 @@ class Session:
 
     def set_view(self, mode: str, result: np.ndarray) -> None:
         validate_image(result)
-        if result.shape != self.original.shape[:2] or mode not in ("gray", "r", "g", "b"):
+        shape = self.original.shape if mode == "compare" else self.original.shape[:2]
+        if result.shape != shape or mode not in ("gray", "r", "g", "b", "compare"):
             raise ValueError("La vista no corresponde a la imagen original.")
         if mode != "gray" and self.original.ndim != 3:
             raise ValueError("La imagen no tiene canales RGB.")

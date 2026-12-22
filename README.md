@@ -7,6 +7,8 @@ mano y un experimento interactivo.
 **Etapa 1 · Del archivo al píxel.** El visor PyQt6 permite abrir imágenes,
 generar cinco patrones, separar canales RGB, calcular el promedio en gris e
 inspeccionar la matriz de 5 × 5 que rodea al píxel seleccionado.
+**Comparar RGB** muestra los tres canales en color o en intensidad junto con
+la imagen recompuesta. El zoom y la selección se sincronizan en los cuatro paneles.
 
 ## Ejecutar el laboratorio
 

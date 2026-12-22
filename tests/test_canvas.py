@@ -130,3 +130,65 @@ class CanvasTest(unittest.TestCase):
         sample = frame.pixelColor(int(20 * ratio), int(21 * ratio))
         self.click(20, 21)
         self.assertEqual(self.selected[-1], [sample.red(), sample.green()])
+
+    def linked_canvases(self):
+        panels = [self.canvas]
+        for _ in range(3):
+            panel = ImageCanvas()
+            self.addCleanup(panel.close)
+            panel.resize(160, 120)
+            panel.show()
+            panel.set_image(self.image)
+            panels.append(panel)
+        self.app.processEvents()
+        for source in panels:
+            for target in panels:
+                if target is not source:
+                    source.viewportChanged.connect(target.sync_viewport)
+        return panels
+
+    def test_four_panels_share_zoom_pan_and_recenter_without_echo(self):
+        panels = self.linked_canvases()
+        signals = [QSignalSpy(panel.viewportChanged) for panel in panels]
+        self.canvas.zoom_in()
+        self.assertEqual(signals[0][-1], [8.0, QPointF(40, 20), False])
+        button = Qt.MouseButton.LeftButton
+        QTest.mousePress(panels[1], button, pos=QPoint(80, 60))
+        QTest.mouseMove(panels[1], QPoint(120, 76))
+        QTest.mouseRelease(panels[1], button, pos=QPoint(120, 76))
+        self.assertEqual(signals[1][-1], [8.0, QPointF(35, 18), False])
+        self.click(164, 124)
+        self.assertEqual(self.selected[-1], [35, 18])
+        panels[2].select_pixel(0, 0)
+        self.assertEqual(signals[2][-1], [8.0, QPointF(0.5, 0.5), False])
+        selected = QSignalSpy(panels[3].pixelSelected)
+        QTest.mouseClick(panels[3], button, pos=QPoint(80, 60))
+        self.assertEqual(selected[-1], [0, 0])
+        self.assertEqual([len(spy) for spy in signals], [1, 1, 1, 0])
+
+    def test_linked_fit_uses_each_panel_size_even_after_resize(self):
+        panels = self.linked_canvases()
+        peer = panels[1]
+        zooms = QSignalSpy(peer.zoomChanged)
+        changes = QSignalSpy(peer.viewportChanged)
+        self.canvas.zoom_in()
+        self.canvas.fit_image()
+        self.assertEqual(zooms[-1], [2.0])
+        self.assertEqual(self.zooms[-1], [4.0])
+        self.assertEqual(len(changes), 0)
+        peer.resize(240, 120)
+        self.assertEqual(changes[-1], [3.0, QPointF(40, 20), True])
+        self.assertEqual(self.zooms[-1], [4.0])
+
+    def test_empty_panel_ignores_sync_and_releases_view(self):
+        peer = self.linked_canvases()[1]
+        self.canvas.set_image(QImage())
+        changes = QSignalSpy(self.canvas.viewportChanged)
+        peer.zoom_in()
+        self.canvas.zoom_out()
+        self.click(160, 120)
+        self.assertEqual(len(changes), 0)
+        self.assertEqual(len(self.selected), 0)
+        self.assertEqual(self.canvas.grab().toImage().pixelColor(10, 60).name(), "#10151d")
+        self.canvas.set_image(self.image, reset=False)
+        self.assertEqual(changes[-1], [4.0, QPointF(40, 20), True])

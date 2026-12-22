@@ -101,3 +101,28 @@ class ImageAdapterTests(unittest.TestCase):
         self.path.write_bytes(data[:8] + header + data[33:])
         with self.assertRaisesRegex(ValueError, "16 megapíxeles"):
             self.read()
+
+
+class ChannelImageTests(unittest.TestCase):
+    def test_both_palettes_preserve_all_256_levels(self):
+        from image_processing.adapters.images import channel_image
+
+        plane = np.arange(256, dtype=np.uint8).reshape(16, 16)[:, ::-1]
+        plane.flags.writeable = False
+        for channel in range(3):
+            for color in (True, False):
+                image = channel_image(plane, channel, color)
+                for y in range(16):
+                    for x in range(16):
+                        v = int(plane[y, x])
+                        expected = tuple(v if i == channel or not color else 0 for i in range(3))
+                        self.assertEqual(image.pixelColor(x, y).getRgb()[:3], expected)
+        self.assertFalse(plane.flags.writeable)
+
+    def test_invalid_palette_source(self):
+        from image_processing.adapters.images import channel_image
+
+        with self.assertRaises(ValueError):
+            channel_image(np.zeros((1, 1, 3), dtype=np.uint8), 0, True)
+        with self.assertRaises(ValueError):
+            channel_image(np.zeros((1, 1), dtype=np.uint8), -1, True)

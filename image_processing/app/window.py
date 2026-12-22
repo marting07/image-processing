@@ -6,19 +6,24 @@ from pathlib import Path
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QKeySequence
 from PyQt6.QtWidgets import (
-    QFileDialog, QHBoxLayout, QLabel, QMainWindow, QPushButton, QVBoxLayout, QWidget,
+    QFileDialog, QHBoxLayout, QLabel, QMainWindow, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from image_processing.adapters import jobs
-from image_processing.adapters.images import to_qimage
+from image_processing.adapters.images import channel_image, to_qimage
 from image_processing.app.canvas import ImageCanvas
+from image_processing.app.comparison import Comparison
 from image_processing.app.inspector import Inspector
 from image_processing.app.pattern_dialog import PATTERNS, PatternDialog
 from image_processing.app.style import STYLE
 from image_processing.app.worker import Worker
 from image_processing.lab.session import Session
 
-MODES = {"original": "Original", "gray": "Gris", "r": "Rojo", "g": "Verde", "b": "Azul"}
+MODES = {
+    "original": "Original", "gray": "Gris", "r": "Rojo", "g": "Verde", "b": "Azul",
+    "compare": "Comparar RGB",
+}
+CHANNELS = ("r", "g", "b")
 
 
 def button(text, action, shortcut=None):
@@ -67,6 +72,10 @@ class MainWindow(QMainWindow):
         stage.setSpacing(12)
         body.addLayout(stage, 1)
         self.canvas = ImageCanvas()
+        self.comparison = Comparison()
+        self.views = QStackedWidget()
+        self.views.addWidget(self.canvas)
+        self.views.addWidget(self.comparison)
         self.inspector = Inspector()
         body.addWidget(self.inspector)
         toolbar = QHBoxLayout()
@@ -77,31 +86,53 @@ class MainWindow(QMainWindow):
             self.modes[key] = control
             toolbar.addWidget(control)
         toolbar.addStretch()
-        self.zoom = QLabel("100 %", alignment=Qt.AlignmentFlag.AlignCenter)
-        self.zoom.setMinimumWidth(64)
-        toolbar.addWidget(button("−", self.canvas.zoom_out, "Ctrl+-"))
-        toolbar.addWidget(self.zoom)
-        toolbar.addWidget(button("+", self.canvas.zoom_in, "Ctrl++"))
-        toolbar.addWidget(button("1:1", self.canvas.actual_size, "Ctrl+1"))
-        toolbar.addWidget(button("Ajustar", self.canvas.fit_image, "Ctrl+0"))
+        self.color = True
+        self.palettes = {}
+        for use_color, text in ((False, "Intensidad"), (True, "Color")):
+            control = button(text, partial(self.set_palette, use_color))
+            control.setCheckable(True)
+            control.setToolTip("Mostrar el componente aislado en su color" if use_color
+                               else "Mostrar cada componente como intensidad de gris")
+            self.palettes[use_color] = control
+            toolbar.addWidget(control)
         stage.addLayout(toolbar)
-        stage.addWidget(self.canvas, 1)
+        stage.addWidget(self.views, 1)
+        footer = QHBoxLayout()
         self.info = QLabel("Sin imagen", objectName="muted")
         self.info.setTextFormat(Qt.TextFormat.PlainText)
-        stage.addWidget(self.info)
+        footer.addWidget(self.info, 1)
+        self.zoom = QLabel("100 %", alignment=Qt.AlignmentFlag.AlignCenter)
+        self.zoom.setMinimumWidth(64)
+        footer.addWidget(button("−", lambda: self.active_canvas.zoom_out(), "Ctrl+-"))
+        footer.addWidget(self.zoom)
+        footer.addWidget(button("+", lambda: self.active_canvas.zoom_in(), "Ctrl++"))
+        footer.addWidget(button("1:1", lambda: self.active_canvas.actual_size(), "Ctrl+1"))
+        footer.addWidget(button("Ajustar", lambda: self.active_canvas.fit_image(), "Ctrl+0"))
+        stage.addLayout(footer)
         self.status = QLabel(objectName="status")
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         self.canvas.pixelSelected.connect(self.select_pixel)
         self.inspector.selected.connect(self.select_pixel)
-        self.canvas.zoomChanged.connect(self._zoom_changed)
+        self.comparison.pixelSelected.connect(self.select_pixel)
+        for canvas in (self.canvas, self.comparison.canvases[0]):
+            canvas.zoomChanged.connect(self._zoom_changed)
         self._sync()
 
     def start_demo(self):
         self.generate("waves", 640, 448)
 
+    @property
+    def active_canvas(self):
+        return self.canvas if self.views.currentWidget() is self.canvas else self.comparison.canvases[0]
+
     def _zoom_changed(self, factor):
+        if self.sender() is not self.active_canvas:
+            return
+        self._show_zoom(factor)
+
+    def _show_zoom(self, factor):
         self.zoom.setText(f"{100 * factor:.1f} %" if factor < 1 else f"{100 * factor:.0f} %")
 
     def _sync(self):
@@ -110,6 +141,10 @@ class MainWindow(QMainWindow):
         for mode, control in self.modes.items():
             control.setEnabled(session is not None and (mode == "original" or session.original.ndim == 3))
             control.setChecked(session is not None and session.mode == mode)
+        for color, control in self.palettes.items():
+            active = session is not None and session.mode in (*CHANNELS, "compare")
+            control.setChecked(active and self.color == color)
+            control.setEnabled(active)
         if session:
             h, w = session.original.shape[:2]
             fmt = "RGB" if session.original.ndim == 3 else "Gris"
@@ -121,7 +156,10 @@ class MainWindow(QMainWindow):
     def select_pixel(self, x, y):
         if self.session is not None:
             self.session.select(x, y)
-            self.canvas.select_pixel(x, y)
+            if self.session.mode == "compare":
+                self.comparison.select(self.session)
+            else:
+                self.canvas.select_pixel(x, y)
             self.inspector.inspect(self.session)
 
     def _error(self, message):
@@ -136,6 +174,8 @@ class MainWindow(QMainWindow):
             self._error(str(error) or "Memoria insuficiente.")
             return
         self.session = session
+        self.views.setCurrentWidget(self.canvas)
+        self.comparison.clear()
         self.canvas.set_image(rendered)
         self.canvas.select_pixel(session.x, session.y)
         self._sync()
@@ -160,7 +200,7 @@ class MainWindow(QMainWindow):
 
     def show_mode(self, mode):
         self._sync()
-        if self.session is None:
+        if self.session is None or (self.session.original.ndim == 2 and mode != "original"):
             return
         if mode == "original":
             self.worker.discard()
@@ -169,9 +209,32 @@ class MainWindow(QMainWindow):
             self.status.setText(f"Calculando vista · {MODES[mode]}…")
             self.worker.submit(jobs.convert, (self.session.original, mode), partial(self._display, mode))
 
+    def set_palette(self, color):
+        """Cambia la representación sin alterar las matrices ni repetir el cálculo."""
+        session = self.session
+        if session is None or session.mode not in (*CHANNELS, "compare") or color == self.color:
+            self._sync()
+            return
+        try:
+            if session.mode == "compare":
+                images = self.comparison.frames(session.view, color, channels_only=True)
+                self.comparison.display(images, reset=False)
+            elif session.mode in CHANNELS:
+                image = channel_image(session.view, CHANNELS.index(session.mode), color)
+                self.canvas.set_image(image, reset=False)
+            self.color = color
+            self._sync()
+        except (ValueError, MemoryError) as error:
+            self._error(str(error) or "Memoria insuficiente.")
+
     def _display(self, mode, image):
         try:
-            rendered = to_qimage(image)
+            if mode == "compare":
+                images = self.comparison.frames(image, self.color)
+            elif mode in CHANNELS:
+                rendered = channel_image(image, CHANNELS.index(mode), self.color)
+            else:
+                rendered = to_qimage(image)
             if mode == "original":
                 self.session.restore()
             else:
@@ -179,7 +242,18 @@ class MainWindow(QMainWindow):
         except (ValueError, TypeError, MemoryError) as error:
             self._error(str(error) or "Memoria insuficiente.")
             return
-        self.canvas.set_image(rendered, reset=False)
+        if mode == "compare":
+            self.views.setCurrentWidget(self.comparison)
+            self.comparison.display(images)
+            self.comparison.select(self.session)
+        else:
+            returning = self.views.currentWidget() is self.comparison
+            self.views.setCurrentWidget(self.canvas)
+            self.canvas.set_image(rendered, reset=False)
+            if returning:
+                self.comparison.clear()
+                self.canvas.select_pixel(self.session.x, self.session.y)
+                self._show_zoom(self.canvas.zoom_factor)
         self._sync()
 
     def closeEvent(self, event):

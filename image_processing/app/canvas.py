@@ -2,7 +2,7 @@
 
 from math import ceil, floor
 
-from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
+from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QColor, QImage, QPainter, QPen
 from PyQt6.QtWidgets import QApplication, QWidget
 
@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import QApplication, QWidget
 class ImageCanvas(QWidget):
     pixelSelected = pyqtSignal(int, int)
     zoomChanged = pyqtSignal(float)
+    viewportChanged = pyqtSignal(float, QPointF, bool)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -25,6 +26,15 @@ class ImageCanvas(QWidget):
     def set_image(self, image: QImage, reset: bool = True):
         reset = reset or self._image.isNull() or image.isNull()
         self._image = QImage(image)
+        if self._image.isNull():
+            self._selected = self._press = None
+            self._dragging = False
+            self.unsetCursor()
+            self._fit = True
+            self._zoom = 1.0
+            self._center = QPointF()
+            self.update()
+            return
         self._image.setDevicePixelRatio(1.0)
         if reset:
             self._selected = None
@@ -34,6 +44,10 @@ class ImageCanvas(QWidget):
         ):
             self._selected = None
         self.update()
+
+    @property
+    def zoom_factor(self):
+        return self._zoom
 
     def _middle(self):
         return QPointF(self.width() / 2, self.height() / 2)
@@ -49,15 +63,39 @@ class ImageCanvas(QWidget):
     def _image_position(self, point):
         return (point - self._origin()) / self._zoom
 
-    def fit_image(self):
+    def _publish_viewport(self):
+        self.viewportChanged.emit(self._zoom, self._center, self._fit)
+        self.update()
+
+    def _fit_to_area(self):
         self._fit = True
         if self._image.isNull() or not self.width() or not self.height():
-            return
+            return False
         w, h = self._image.width(), self._image.height()
         self._center = QPointF(w / 2, h / 2)
         self._zoom = min(self.width() / w, self.height() / h)
-        self.zoomChanged.emit(self._zoom)
+        return True
+
+    @pyqtSlot(float, QPointF, bool)
+    def sync_viewport(self, zoom, center, fit):
+        """Adopta la vista de otro panel sin propagar el cambio."""
+        if self._image.isNull() or zoom <= 0:
+            return
+        old_zoom = self._zoom
+        if fit:
+            self._fit_to_area()
+        else:
+            self._fit = False
+            self._center = QPointF(center)
+            self._zoom = zoom
+        if self._zoom != old_zoom:
+            self.zoomChanged.emit(self._zoom)
         self.update()
+
+    def fit_image(self):
+        if self._fit_to_area():
+            self.zoomChanged.emit(self._zoom)
+            self._publish_viewport()
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -72,7 +110,7 @@ class ImageCanvas(QWidget):
         self._zoom = max(1 / 1024, min(16384.0, factor))
         self._center = point - (anchor - self._middle()) / self._zoom
         self.zoomChanged.emit(self._zoom)
-        self.update()
+        self._publish_viewport()
 
     def zoom_in(self):
         self._set_zoom(self._zoom * 2, self._middle())
@@ -108,7 +146,9 @@ class ImageCanvas(QWidget):
         if not (0 <= marker.x() < self.width() and 0 <= marker.y() < self.height()):
             self._center = self._selected
             self._fit = False
-        self.update()
+            self._publish_viewport()
+        else:
+            self.update()
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton and not self._image.isNull():
@@ -126,7 +166,7 @@ class ImageCanvas(QWidget):
         self._fit = False
         self.setCursor(Qt.CursorShape.ClosedHandCursor)
         self._center = self._start_center - delta / self._zoom
-        self.update()
+        self._publish_viewport()
 
     def mouseReleaseEvent(self, event):
         if event.button() != Qt.MouseButton.LeftButton or self._press is None:

@@ -4,7 +4,8 @@ import unittest
 
 import numpy as np
 
-from image_processing.operations.color import extract_channel, to_grayscale
+from image_processing.adapters import jobs
+from image_processing.operations.color import compose_rgb, extract_channel, to_grayscale
 
 
 class ColorTests(unittest.TestCase):
@@ -69,3 +70,54 @@ class ColorTests(unittest.TestCase):
         with self.assertRaises(CancelledError):
             to_grayscale(image, cancelled=lambda: next(flags))
         np.testing.assert_array_equal(image, 255)
+
+
+class ComposeRGBTests(unittest.TestCase):
+    def test_single_pixel_channel_order(self):
+        planes = [np.array([[value]], dtype=np.uint8) for value in (217, 238, 174)]
+        result = compose_rgb(*planes)
+        self.assertEqual(result.dtype, np.uint8)
+        np.testing.assert_array_equal(result, [[[217, 238, 174]]])
+        for plane in planes:
+            self.assertFalse(np.shares_memory(plane, result))
+
+    def test_read_only_strided_planes(self):
+        image = np.array(
+            [[[0, 255, 1], [255, 0, 255]], [[0, 0, 0], [255, 255, 255]]],
+            dtype=np.uint8,
+        )
+        image.flags.writeable = False
+        red, green, blue = (image[::-1, :, i] for i in range(3))
+        result = compose_rgb(red, green, blue)
+        np.testing.assert_array_equal(result, image[::-1])
+        result[0, 0, 0] = 255
+        self.assertEqual(red[0, 0], 0)
+
+    def test_rejects_invalid_planes_in_any_position(self):
+        valid = np.zeros((2, 3), dtype=np.uint8)
+        for invalid, error in (
+            (None, TypeError),
+            (np.zeros((2, 3), dtype=np.float32), TypeError),
+            (np.zeros((0, 3), dtype=np.uint8), ValueError),
+            (np.zeros((2, 3, 3), dtype=np.uint8), ValueError),
+            (np.zeros((1, 3), dtype=np.uint8), ValueError),
+            (np.zeros((2, 1), dtype=np.uint8), ValueError),
+        ):
+            for index in range(3):
+                with self.subTest(index=index, invalid=invalid):
+                    planes = [valid, valid, valid]
+                    planes[index] = invalid
+                    with self.assertRaises(error):
+                        compose_rgb(*planes)
+
+    def test_compare_round_trip_and_individual_modes(self):
+        image = np.array([[[217, 238, 174], [255, 0, 0], [0, 0, 255]]], dtype=np.uint8)
+        image.flags.writeable = False
+        result = jobs.convert(image, "compare")
+        np.testing.assert_array_equal(result, image)
+        self.assertFalse(np.shares_memory(image, result))
+        for channel, mode in enumerate(("r", "g", "b")):
+            np.testing.assert_array_equal(jobs.convert(image, mode), result[:, :, channel])
+        np.testing.assert_array_equal(jobs.convert(image, "gray"), [[210, 85, 85]])
+        with self.assertRaises(ValueError):
+            jobs.convert(image[:, :, 0], "compare")

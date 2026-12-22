@@ -39,3 +39,20 @@ def extract_channel(image: np.ndarray, channel: int) -> np.ndarray:
     if not 0 <= channel <= 2:
         raise ValueError("El canal debe ser 0, 1 o 2.")
     return image[:, :, channel].copy()
+
+
+def compose_rgb(red: np.ndarray, green: np.ndarray, blue: np.ndarray) -> np.ndarray:
+    """Copia tres planos uint8 del mismo tamaño en una imagen RGB independiente."""
+    planes = (red, green, blue)
+    for plane in planes:
+        validate_image(plane)
+        if plane.ndim != 2:
+            raise ValueError("Cada canal debe ser un plano bidimensional.")
+        if plane.shape != red.shape:
+            raise ValueError("Los tres planos deben tener las mismas dimensiones.")
+
+    height, width = red.shape
+    image = np.empty((height, width, 3), dtype=np.uint8)
+    for channel, plane in enumerate(planes):
+        image[:, :, channel] = plane
+    return image

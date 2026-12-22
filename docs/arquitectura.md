@@ -18,6 +18,13 @@ La [ventana](../image_processing/app/window.py) muestra una sesión en memoria.
 lectura, la vista y las coordenadas. Los cambios de canal vuelven a tomar los
 valores del original. La entrada encadenada corresponde a la siguiente etapa.
 
+En **Comparar RGB**, el proceso de cálculo extrae tres planos independientes
+y los vuelve a reunir con `compose_rgb`. La sesión conserva esa reconstrucción.
+El [adaptador de imagen](../image_processing/adapters/images.py) interpreta la
+muestra de un canal como intensidad o como índice de una paleta de 256 colores.
+El selector actúa solo sobre la representación. Los cuatro visores comparten
+coordenadas y propagan los cambios de zoom y desplazamiento una sola vez.
+
 El [ejecutor](../image_processing/app/worker.py) usa un único proceso iniciado
 con `spawn`. Asocia una devolución de llamada a la tarea en curso. Una solicitud
 posterior retira esa devolución y reemplaza cualquier solicitud pendiente.

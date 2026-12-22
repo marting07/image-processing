@@ -10,9 +10,11 @@ un píxel al cambiar de canal, de escala y de posición en la ventana.
 2. Elige **Generar patrón → Barras RGB** y usa 9 píxeles de ancho y 2 de alto.
 3. Introduce X = 0 e Y = 1 en el inspector. Comprueba que el original sea
    `#FF0000` y que los valores de rojo, verde y azul sean 255, 0 y 0.
-4. Alterna **Rojo**, **Verde**, **Azul** y **Gris**. Un canal se representa
-   como intensidad de gris. El marcador conserva las mismas coordenadas.
-   Vuelve a **Original** para ver los tres canales en color.
+4. Elige **Rojo**. En **Color** aparece rojo puro. Al pulsar **Intensidad**,
+   ese mismo píxel se ve blanco porque su componente roja es 255. En los
+   canales **Verde** y **Azul** se ve negro porque ambas componentes valen 0.
+5. Pulsa **Gris** para calcular el promedio de los tres canales. Vuelve a
+   **Original** para comprobar que los colores de la imagen siguen intactos.
 
 Las coordenadas parten de cero. La altura es el número de filas y la anchura,
 el de columnas. Por tanto, el píxel seleccionado se consulta en `imagen[1, 0]`.
@@ -42,7 +44,34 @@ El inspector mantiene la muestra del original. La tabla de 5 × 5 muestra los
 valores del canal visible, o el promedio cuando se ve el original RGB. Las
 celdas fuera de la imagen se marcan con un guion. El centro está resaltado.
 
-## 3. Probar los patrones y el zoom
+## 3. Comparar los canales y recomponer la imagen
+
+Vuelve a **Ondas RGB** con tamaño 640 × 448. Selecciona **Comparar RGB** e
+introduce X = 320 e Y = 224. Los cuatro paneles comparten el marcador, el
+zoom y el desplazamiento. Prueba a ampliar desde el panel verde y a mover
+el marcador desde el azul.
+
+| Panel | Color | Intensidad |
+| --- | --- | --- |
+| R | (217, 0, 0) | (217, 217, 217) |
+| G | (0, 238, 0) | (238, 238, 238) |
+| B | (0, 0, 174) | (174, 174, 174) |
+| Recomposición | (217, 238, 174) | (217, 238, 174) |
+
+La intensidad de un canal es el valor de su propia matriz. El promedio de
+los tres da 210 en esta posición. La matriz local de la comparación muestra
+ese promedio. Para explorar la matriz de un solo canal, pulsa su nombre.
+
+La recomposición crea otra matriz. En cada posición se cumple
+`RGB[y, x] = (R[y, x], G[y, x], B[y, x])`. El selector solo modifica cómo
+se dibujan los tres primeros paneles. La [prueba de recomposición](../tests/test_window.py)
+compara la imagen reconstruida con la original muestra por muestra.
+
+La vista inicial de cada canal usa **Color**. El laboratorio recuerda tu
+elección al cambiar de canal durante la sesión. Los controles RGB quedan
+desactivados cuando la imagen de entrada ya es una matriz de grises.
+
+## 4. Probar los patrones y el zoom
 
 | Patrón | Qué comprobar |
 | --- | --- |
@@ -58,7 +87,7 @@ la escala alrededor del cursor. Arrastra para desplazar la imagen. Comprueba
 que la matriz conserva sus valores al ampliar. En una vista reducida, utiliza
 las coordenadas del inspector para seleccionar cualquier muestra concreta.
 
-## 4. Abrir una imagen propia
+## 5. Abrir una imagen propia
 
 Elige **Abrir imagen** o ejecuta `python -m image_processing /ruta/imagen.png`.
 La lectura admite PNG y JPEG estáticos de 8 bits en gris o RGB, sin canal alfa,
