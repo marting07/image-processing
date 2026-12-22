@@ -2,7 +2,7 @@
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
-    QGridLayout, QHBoxLayout, QLabel, QSpinBox, QVBoxLayout, QWidget,
+    QGridLayout, QHBoxLayout, QLabel, QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
 
 from image_processing.lab.session import Session
@@ -72,6 +72,9 @@ class Inspector(QWidget):
         self.hint = QLabel(objectName="muted")
         self.hint.setMinimumHeight(20)
         layout.addWidget(self.hint)
+        self.representation = QPushButton("Matriz RGB y PPM…")
+        self.representation.setToolTip("Explorar las tripletas de la imagen original y su representación P3")
+        layout.addWidget(self.representation)
         layout.addStretch()
 
     def _move(self):
@@ -87,6 +90,7 @@ class Inspector(QWidget):
             box.setValue(pos)
             box.blockSignals(False)
         rgb = original.ndim == 3
+        self.representation.setEnabled(rgb)
         color = tuple(map(int, original[y, x])) if rgb else (int(original[y, x]),) * 3
         hex_color = "#%02X%02X%02X" % color
         self.swatch.setStyleSheet(f"background:{hex_color};border-radius:8px;border:1px solid #566271")

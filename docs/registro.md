@@ -34,7 +34,7 @@ Gauss–Newton y Levenberg–Marquardt.
    La simulación aplica cizalla, escala y rotación sobre el centro, y al
    final traslada. Con giro o escala, la última columna incluye el efecto
    de cambiar el origen al centro y volver.
-6. **Abrir móvil…** carga una segunda captura local PNG o JPEG del mismo
+6. **Abrir móvil…** carga una segunda captura local PNG, JPEG o [PPM P3](representacion.md) del mismo
    ancho y alto. Elige dos vistas próximas de una escena plana, con
    iluminación semejante. Solo en simulación se conoce el mapa real y se
    puede medir el error de las esquinas. **Volver a simulación** permite

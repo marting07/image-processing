@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 from contextlib import contextmanager
+from io import BytesIO
 import os
 from time import monotonic
 
@@ -10,6 +11,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import numpy as np
 from PyQt6.QtWidgets import QApplication
 
+from image_processing.adapters.ppm import read_p3
+from image_processing.app.representation import RepresentationDialog
 from image_processing.app.window import DEMO_PATH, MainWindow
 from image_processing.operations.detail import pixel_detail
 from image_processing.operations.neighborhood import filter_image
@@ -50,8 +53,28 @@ def inspect(window, lena):
             require(window.color == color and np.array_equal(session.view, expected),
                     f"Falló la separación o recomposición en {mode}.")
     window.modes["original"].click()
-    window.experiment_button.click()
     return original
+
+
+def representation(window, original):
+    dialog = RepresentationDialog(window.session.original, 256, 256, window)
+    dialog.show()
+    try:
+        patch = original[255:257, 255:258]
+        data = read_p3(BytesIO(dialog.text.encode("ascii")), max_pixels=6)
+        require(np.array_equal(data, patch), "La muestra P3 difiere del original.")
+        dialog.channels[0].setValue(255 - int(patch[1, 1, 0]))
+        require(dialog.reset.isEnabled() and np.array_equal(window.session.original, original),
+                "Editar la muestra alteró el original.")
+        dialog.reset.click()
+        require(np.array_equal(dialog.pixels, patch), "No se restauraron las seis tripletas.")
+        dialog.example_button.click()
+        dialog.cells[0].click()
+        require("#FF0000" in dialog.gray.text() and "85" in dialog.gray.text(),
+                "Revisa el gris del rojo en la matriz de colores.")
+    finally:
+        dialog.reject()
+        dialog.deleteLater()
 
 
 def apply(panel):
@@ -292,6 +315,9 @@ def main():
     try:
         with practice("1 · Carga, canales y recomposición"):
             original = inspect(window, options.lena)
+        with practice("1B · Representación RGB y PPM P3"):
+            representation(window, original)
+        window.experiment_button.click()
         panel = window.experiment
         with practice("2 · Brillo, negativo y cadena"):
             chain(panel, original)

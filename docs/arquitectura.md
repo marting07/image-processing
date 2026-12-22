@@ -39,6 +39,25 @@ El límite de 16 millones de píxeles equivale a 48 MB de muestras RGB por
 matriz. Entre procesos y vistas pueden coexistir varias copias. Hay que
 medir el consumo antes de elevar ese límite.
 
+## Etapa 1B · Representación de imágenes
+
+El adaptador de archivos selecciona el [lector PPM P3](../image_processing/adapters/ppm.py)
+por firma. Un flujo binario entrega bloques de hasta 64 KiB al analizador
+ASCII. Se comprueba la cancelación antes de cada lectura. Se validan las
+dimensiones y el máximo antes de reservar la matriz. El lector requiere
+exactamente tres muestras por píxel y consume hasta el final para detectar
+datos sobrantes. Las rutas de apertura principal, Registro y Estéreo
+comparten el lector y el límite de 16 millones de píxeles.
+
+El [modelo de la muestra](../image_processing/lab/representation.py) toma
+hasta seis tripletas del original RGB y conserva sus coordenadas, una copia
+de solo lectura y el texto canónico. El [diálogo](../image_processing/app/representation.py)
+edita otra copia pequeña. Solo **Copiar P3** escribe en el portapapeles.
+La selección, las ediciones y el zoom del diálogo son locales. En el hilo
+gráfico solo se interpreta el ejemplo fijo de seis píxeles. Los archivos
+externos se leen en el proceso hijo. La [práctica](representacion.md)
+describe el redondeo, el formato y la equivalencia del visor.
+
 ## Etapa 2 · Experimentos
 
 El [panel](../image_processing/app/experiment.py) crea un [experimento](../image_processing/lab/experiment.py)

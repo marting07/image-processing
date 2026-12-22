@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import (
 )
 
 from image_processing.adapters import jobs
-from image_processing.adapters.images import channel_image, to_qimage
+from image_processing.adapters.images import IMAGE_FILTER, channel_image, to_qimage
 from image_processing.app.canvas import ImageCanvas
 from image_processing.app.comparison import Comparison
 from image_processing.app.experiment import ExperimentPanel
@@ -18,6 +18,7 @@ from image_processing.app.fourier import FourierDialog
 from image_processing.app.inspector import Inspector
 from image_processing.app.pattern_dialog import PATTERNS, PatternDialog
 from image_processing.app.registration import RegistrationDialog
+from image_processing.app.representation import RepresentationDialog
 from image_processing.app.stereo import StereoDialog
 from image_processing.app.style import STYLE
 from image_processing.app.worker import Worker
@@ -140,6 +141,7 @@ class MainWindow(QMainWindow):
         self.experiment.message.connect(self.status.setText)
         self.canvas.pixelSelected.connect(self.select_pixel)
         self.inspector.selected.connect(self.select_pixel)
+        self.inspector.representation.clicked.connect(self._open_representation)
         self.comparison.pixelSelected.connect(self.select_pixel)
         for canvas in (self.canvas, self.comparison.canvases[0]):
             canvas.zoomChanged.connect(self._zoom_changed)
@@ -285,6 +287,18 @@ class MainWindow(QMainWindow):
         else:
             self.status.setText("Clic para inspeccionar    ·    Arrastra para desplazar    ·    Rueda para ampliar")
 
+    def _open_representation(self):
+        session = self.session
+        if session is None or session.original.ndim != 3:
+            return
+        try:
+            dialog = RepresentationDialog(session.original, session.x, session.y, self)
+        except (ValueError, MemoryError) as error:
+            self.status.setText(str(error) or "Memoria insuficiente para mostrar la muestra.")
+            return
+        dialog.exec()
+        dialog.deleteLater()
+
     def select_pixel(self, x, y):
         if self.session is not None:
             self.session.select(x, y)
@@ -338,7 +352,7 @@ class MainWindow(QMainWindow):
         self.worker.submit(jobs.read_file, (str(path),), partial(self._loaded, Path(path).name))
 
     def choose_image(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Abrir imagen", "", "Imágenes (*.png *.jpg *.jpeg *.PNG *.JPG *.JPEG)")
+        path, _ = QFileDialog.getOpenFileName(self, "Abrir imagen", "", IMAGE_FILTER)
         if path:
             self.open_path(path)
 

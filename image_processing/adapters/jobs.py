@@ -30,7 +30,7 @@ def generate(kind: str, width: int, height: int) -> np.ndarray:
 def read_file(path: str) -> np.ndarray:
     from image_processing.adapters.images import read_image
 
-    return read_image(path)
+    return read_image(path, cancelled=_cancel.is_set if _cancel is not None else None)
 
 
 def convert(image: np.ndarray, mode: str) -> np.ndarray:

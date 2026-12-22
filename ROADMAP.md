@@ -8,7 +8,7 @@ de cambios y se verifica sobre el último commit.
 
 **La etapa 12 queda en pausa.** Conservar por separado los avances de Lucas–Kanade. Retomar su desarrollo e integración después de verificar los capítulos 1–9 de los apuntes de Félix Calderón. Se mantienen las entregas 0–11. Los sufijos identifican prácticas complementarias, sin renumerar lo publicado.
 
-La [matriz de trazabilidad](docs/trazabilidad-calderon.md) vincula cada apartado con evidencia en el repositorio, una etapa y una comprobación. Empezar por **1B** y seguir esta tabla. Cada bloque admite varias entregas pequeñas. Cuando un apartado ya tenga evidencia, reutilizarla y comprobarla antes de escribir más código.
+La [matriz de trazabilidad](docs/trazabilidad-calderon.md) vincula cada apartado con evidencia en el repositorio, una etapa y una comprobación. La [práctica 1B](docs/representacion.md) verifica las ocho filas de representación. El siguiente bloque es **5B · Geometría**. Cada bloque admite varias entregas pequeñas. Cuando un apartado ya tenga evidencia, reutilizarla y comprobarla antes de escribir más código.
 
 | Orden | Etapa | Apartados | Entrega y comprobación de cierre |
 | --- | --- | --- | --- |

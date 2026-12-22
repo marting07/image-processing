@@ -1,16 +1,18 @@
 """Decodificación y transferencia de píxeles entre Qt y NumPy."""
 
 import numpy as np
-from PyQt6.QtCore import QFile, QIODevice
+from PyQt6.QtCore import QFile, QFileDevice, QIODevice
 from PyQt6.QtGui import QImage, QImageReader
 
+from image_processing.adapters.ppm import read_p3
 from image_processing.core.image import validate_image
 
+IMAGE_FILTER = "Imágenes (*.png *.jpg *.jpeg *.ppm *.PNG *.JPG *.JPEG *.PPM)"
 _MAX_PIXELS = 16_000_000
 _GRAY = QImage.Format.Format_Grayscale8
 _RGB = QImage.Format.Format_RGB888
 _INVALID = "La imagen está dañada o incompleta."
-_UNSUPPORTED = "Se admite PNG o JPEG estático de 8 bits en gris o RGB sin transparencia."
+_UNSUPPORTED = "Se admite PNG o JPEG estático de 8 bits en gris o RGB sin transparencia, o PPM P3 ASCII."
 
 
 def _check_png(file: QFile) -> None:
@@ -66,12 +68,17 @@ def _decode(file: QFile) -> QImage:
     return decoded.convertToFormat(_RGB)
 
 
-def read_image(path: str) -> np.ndarray:
-    """Lee un PNG o JPEG local y devuelve una copia uint8 sin relleno de filas."""
+def read_image(path: str, *, cancelled=None) -> np.ndarray:
+    """Lee un PNG, JPEG o PPM P3 local y devuelve una copia uint8 sin relleno de filas."""
     file = QFile(path)
     if not file.open(QIODevice.OpenModeFlag.ReadOnly):
         raise ValueError("No se pudo abrir el archivo de imagen.")
     try:
+        if bytes(file.peek(2)) == b"P3":
+            image = read_p3(file, max_pixels=_MAX_PIXELS, cancelled=cancelled)
+            if file.error() != QFileDevice.FileError.NoError:
+                raise ValueError(_INVALID)
+            return image
         decoded = _decode(file)
     finally:
         file.close()

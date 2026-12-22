@@ -44,6 +44,7 @@ python -B -m image_processing
 | Práctica | Control automático | Revisión visual |
 | --- | --- | --- |
 | [Visor](del-archivo-al-pixel.md) | Igualdad de cada plano y de la recomposición al alternar las paletas | El zoom y la selección se sincronizan en los cuatro paneles. |
+| [Matriz RGB y PPM](representacion.md) | Reconstruir seis tripletas desde P3, editar una copia y restaurar. Comprobar el gris 85 del rojo. | Alternar la fuente y el ejemplo, ampliar y cotejar cada celda con el texto resaltado. |
 | [Experimentos](experimentos.md) | En el centro, comparar 255 − v con 255 − mín(255, v + 20). Restablecer recupera toda la entrada. | Solo la promoción cambia la entrada. |
 | [Intensidad](intensidad.md) | Contraste, gris, rango, dos sigmoides y umbral. Cada canal suma 262 144 muestras. | Inspeccionar las barras antes y después de activar Log. |
 | [Vecindades](vecindades.md) | Media y binomial de 9 × 9 con los tres bordes. Comparar el cálculo directo en dos esquinas y el centro con el filtro de dos pasadas. | Revisar los productos y el divisor en **Ver cálculo**. |
