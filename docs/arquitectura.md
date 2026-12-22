@@ -77,6 +77,26 @@ El arranque da prioridad a la ruta indicada por el usuario y después a la
 muestra local de Lena. El lector aplica las mismas comprobaciones a ambas.
 Si la muestra está ausente se genera un patrón sin acceder a la red.
 
+## Etapa 4 · Vecindades
+
+El [motor](../image_processing/operations/neighborhood.py) aprovecha que la
+matriz de pesos es separable. Primero suma en horizontal y luego en vertical.
+Conserva las sumas enteras de las filas necesarias en franjas de hasta 512
+centros. Consulta la cancelación al comenzar cada franja y cada fila de
+salida. Normaliza y redondea al final para evitar pérdida de precisión.
+
+En la vista previa, el ejecutor recibe la entrada completa y el paso entre
+centros. Reducir la entrada antes de filtrar cambiaría el significado de
+la vecindad. El histograma de la vista previa cuenta los mismos centros
+que los dos paneles. Cambiar el filtro, el tamaño o el borde invalida la
+promoción y descarta las respuestas pendientes.
+
+El [desglose](../image_processing/operations/detail.py) recorre directamente
+una única ventana bidimensional sobre la entrada activa. Comparte la regla de
+borde y los coeficientes con el motor. El [diálogo](../image_processing/app/neighborhood.py)
+permite comprobar el resultado por canal. La [práctica](vecindades.md)
+explica los tres bordes y los casos de control.
+
 ## Diseño previsto para v0.1.0
 
 Las siguientes responsabilidades describen el destino de la aplicación de escritorio en Python 3.13 y PyQt6. El cálculo deberá poder probarse sin abrir ventanas.

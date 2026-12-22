@@ -6,6 +6,7 @@ from image_processing.adapters.patterns import generate_pattern
 from image_processing.adapters.waves import waves
 from image_processing.operations.color import compose_rgb, extract_channel, to_grayscale
 from image_processing.operations.histogram import Histogram, histogram
+from image_processing.operations.neighborhood import filter_image
 from image_processing.operations.point import (
     brightness, contrast, linear_range, negative, sigmoid, threshold,
 )
@@ -57,6 +58,16 @@ def transform(image: np.ndarray, operation: str, delta: int) -> np.ndarray:
     if operation == "range":
         return linear_range(image, cancelled=cancelled)
     raise ValueError("Operación desconocida.")
+
+
+def neighborhood(
+    image: np.ndarray, kind: str, size: int, border: str, stride: int
+) -> np.ndarray:
+    """El paso espacia centros de salida, nunca los vecinos de cada centro."""
+    return filter_image(
+        image, kind, size, border, stride=stride,
+        cancelled=_cancel.is_set if _cancel is not None else None,
+    )
 
 
 def histograms(

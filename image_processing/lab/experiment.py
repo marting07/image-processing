@@ -1,4 +1,4 @@
-"""Estado de un experimento de intensidad, independiente de la interfaz."""
+"""Estado de un experimento de intensidad o vecindad, independiente de la interfaz."""
 
 from dataclasses import dataclass
 from itertools import count
@@ -6,6 +6,7 @@ from itertools import count
 import numpy as np
 
 from image_processing.core.image import validate_image
+from image_processing.operations.neighborhood import WINDOW_SIZES
 
 
 # Una respuesta tardía también puede proceder de otra imagen ya cerrada.
@@ -21,6 +22,9 @@ class Operation:
     parameter: str = ""
 
 
+NEIGHBORHOODS = ("mean", "binomial")
+BORDERS = {"replicate": "Réplica", "reflect": "Reflexión", "zero": "Ceros"}
+
 OPERATIONS = {
     "brightness": Operation("Brillo", -255, 255, 0, "{:+d}"),
     "negative": Operation("Negativo"),
@@ -29,6 +33,8 @@ OPERATIONS = {
     "sigmoid": Operation("Sigmoide", 0, 100, 10, "β = {}"),
     "threshold": Operation("Umbral", 0, 255, 128, "{}"),
     "gray": Operation("Gris"),
+    "mean": Operation("Media", WINDOW_SIZES[0], WINDOW_SIZES[-1], 3),
+    "binomial": Operation("Binomial", WINDOW_SIZES[0], WINDOW_SIZES[-1], 3),
 }
 
 
@@ -49,6 +55,7 @@ class Experiment:
     def reset(self) -> None:
         """Volver al original y a los parámetros iniciales."""
         self.operation = "brightness"
+        self.border = "replicate"
         self._settings = {key: op.default for key, op in OPERATIONS.items()}
         self.input = self.original
         self.steps = 0
@@ -78,7 +85,11 @@ class Experiment:
         step = self.stride
         return self.input[::step, ::step]
 
-    def configure(self, operation: str, delta: int) -> None:
+    @property
+    def neighborhood(self) -> bool:
+        return self.operation in NEIGHBORHOODS
+
+    def configure(self, operation: str, delta: int, *, border: str | None = None) -> bool:
         """Conservar el resultado anterior como referencia al cambiar parámetros."""
         if operation not in OPERATIONS:
             raise ValueError("Operación desconocida.")
@@ -87,17 +98,29 @@ class Experiment:
         spec = OPERATIONS[operation]
         if type(delta) is not int or not spec.low <= delta <= spec.high:
             raise ValueError(f"Ajuste inválido para {spec.name}.")
-        if (operation, delta) == (self.operation, self.delta):
-            return
+        border = self.border if border is None else border
+        if border not in BORDERS:
+            raise ValueError("Modo de borde desconocido.")
+        if operation in NEIGHBORHOODS and delta not in WINDOW_SIZES:
+            raise ValueError("El lado de la ventana debe ser impar.")
+        if (operation, delta, border) == (self.operation, self.delta, self.border):
+            return False
         self.cancel()
         self.operation = operation
-        self._settings[operation] = delta
+        self.border = border
+        # Comparar los dos filtros sobre la misma ventana y el mismo borde.
+        keys = NEIGHBORHOODS if self.neighborhood else (operation,)
+        for key in keys:
+            self._settings[key] = delta
         self.preview = None
         self.can_promote = False
+        return True
 
     @property
     def label(self) -> str:
         spec = OPERATIONS[self.operation]
+        if self.neighborhood:
+            return f"{spec.name} {self.delta} × {self.delta} · {BORDERS[self.border]}"
         return f"{spec.name} {spec.parameter.format(self.delta)}".rstrip()
 
     def begin(self, preview: bool) -> int:
