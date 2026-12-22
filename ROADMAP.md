@@ -52,7 +52,12 @@ Butterworth.
 La [etapa 10](docs/registro.md) estima una transformación afín de seis
 parámetros. Se comprueba la recuperación de una traslación y de un movimiento
 combinado mediante el error de las esquinas y el RMSE en el área común.
-Quedan estereoscopía, flujo óptico y segmentación. El [temario](docs/temario.md)
+
+La [etapa 11](docs/estereoscopia.md) introduce estereoscopía con pares
+rectificados. Se comprueban la búsqueda en ambos sentidos, el error de
+disparidad, la cobertura y el efecto de la calibración sobre la profundidad.
+
+Quedan flujo óptico y segmentación. El [temario](docs/temario.md)
 detalla los cursos y la ruta de reconocimiento posterior.
 
 ## Inicio de Visión Computacional II

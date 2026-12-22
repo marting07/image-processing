@@ -192,6 +192,23 @@ usan el resultado vigente sin repetir el cálculo. Registro y Filtrado
 comparten la promoción explícita de un plano completo. La
 [guía](registro.md) documenta la dirección del mapa y el soporte común.
 
+## Etapa 11 · Estereoscopía
+
+Registro y Estéreo comparten el [recorte central](../image_processing/lab/pairs.py)
+y la validación de dimensiones al cargar el segundo archivo. El
+[laboratorio](../image_processing/lab/stereo.py) separa preparación del par,
+estimación y triangulación. El motor de búsqueda recibe dos planos grises y
+la configuración de ventanas. La disparidad conocida queda reservada para
+evaluar el resultado y para su vista comparativa.
+
+Las disparidades enteras conservan el cero como dato válido y reservan −1
+para los descartes. La profundidad en metros y las vistas de 8 bits se
+almacenan por separado. Cambiar la calibración reutiliza la correspondencia.
+Cambiar la métrica o ventana reutiliza el par. Una nueva simulación o un
+archivo distinto invalida ambos resultados. El [diálogo](../image_processing/app/stereo.py)
+solo permite promover la vista de disparidad estimada sobre la imagen
+completa. La [práctica](estereoscopia.md) detalla los supuestos geométricos.
+
 ## Componentes del laboratorio
 
 El motor puede probarse sin abrir ventanas. La aplicación de escritorio usa Python 3.13 y PyQt6.

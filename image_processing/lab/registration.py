@@ -6,6 +6,7 @@ from math import hypot
 import numpy as np
 
 from image_processing.core.image import validate_image
+from image_processing.lab.pairs import region
 from image_processing.operations.alignment import Alignment, alignment
 from image_processing.operations.color import to_grayscale
 from image_processing.operations.geometry import warp
@@ -25,16 +26,6 @@ class Registration:
     fit: Fit
     comparison: Alignment
     corner_error: float | None
-
-
-def region(image):
-    """Recorta el centro antes de enviar la referencia al proceso hijo."""
-    validate_image(image)
-    h, w = image.shape[:2]
-    if min(w, h) < 32:
-        raise ValueError("Registro requiere al menos 32 píxeles por eje.")
-    x, y = max(0, w - 512) // 2, max(0, h - 512) // 2
-    return image[y:y + 512, x:x + 512]
 
 
 def prepare(reference, *, truth=None, moving=None, cancelled=None):

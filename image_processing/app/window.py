@@ -18,6 +18,7 @@ from image_processing.app.fourier import FourierDialog
 from image_processing.app.inspector import Inspector
 from image_processing.app.pattern_dialog import PATTERNS, PatternDialog
 from image_processing.app.registration import RegistrationDialog
+from image_processing.app.stereo import StereoDialog
 from image_processing.app.style import STYLE
 from image_processing.app.worker import Worker
 from image_processing.lab.session import Session
@@ -49,7 +50,7 @@ class MainWindow(QMainWindow):
         self.setStyleSheet(STYLE)
         self.session = None
         self.fourier = None
-        self.registration = None
+        self._pair = None
         self.worker = Worker(self)
         self.worker.failed.connect(self._error)
         base = QWidget(objectName="base")
@@ -71,6 +72,8 @@ class MainWindow(QMainWindow):
         bar.addWidget(self.fourier_button)
         self.registration_button = button("Registro", self._open_registration, "Ctrl+R")
         bar.addWidget(self.registration_button)
+        self.stereo_button = button("Estéreo", self._open_stereo, "Ctrl+T")
+        bar.addWidget(self.stereo_button)
         if DEMO_PATH.is_file():
             bar.addWidget(button("Lena", self.start_demo))
         bar.addWidget(button("Generar patrón", self.choose_pattern, "Ctrl+N"))
@@ -142,6 +145,10 @@ class MainWindow(QMainWindow):
             canvas.zoomChanged.connect(self._zoom_changed)
         self._sync()
 
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.section.setVisible(event.size().width() >= 1090)
+
     def _analysis_input(self):
         experimenting = self.pages.currentWidget() is self.experiment
         if experimenting:
@@ -153,22 +160,36 @@ class MainWindow(QMainWindow):
         self.worker.discard()
         return image, source, experimenting
 
+    @property
+    def registration(self):
+        return self._pair if isinstance(self._pair, RegistrationDialog) else None
+
+    @property
+    def stereo(self):
+        return self._pair if isinstance(self._pair, StereoDialog) else None
+
     def _open_registration(self):
+        self._open_pair(RegistrationDialog)
+
+    def _open_stereo(self):
+        self._open_pair(StereoDialog)
+
+    def _open_pair(self, dialog_type):
         image, source, experimenting = self._analysis_input()
         try:
-            dialog = RegistrationDialog(image, self.worker, source, self, experimenting=experimenting)
+            dialog = dialog_type(image, self.worker, source, self, experimenting=experimenting)
         except ValueError as error:
             self.status.setText(str(error))
             if experimenting:
                 self.experiment.refresh_histograms()
             return
-        self.registration = dialog
-        dialog.finished.connect(self._finish_registration)
+        self._pair = dialog
+        dialog.finished.connect(self._finish_pair)
         dialog.open()
         dialog.calculate()
 
-    def _finish_registration(self):
-        dialog, self.registration = self.registration, None
+    def _finish_pair(self):
+        dialog, self._pair = self._pair, None
         self._finish_analysis(dialog)
 
     def _open_fourier(self):
@@ -243,6 +264,7 @@ class MainWindow(QMainWindow):
         self.experiment_button.setEnabled(session is not None)
         self.fourier_button.setEnabled(session is not None)
         self.registration_button.setEnabled(session is not None)
+        self.stereo_button.setEnabled(session is not None)
         self.pages.setEnabled(True)
         self.inspector.setEnabled(session is not None)
         for mode, control in self.modes.items():
@@ -273,8 +295,8 @@ class MainWindow(QMainWindow):
             self.inspector.inspect(self.session)
 
     def _error(self, message):
-        if self.registration is not None:
-            self.registration.clear(f"Error · {message}")
+        if self._pair is not None:
+            self._pair.clear(f"Error · {message}")
             return
         if self.fourier is not None:
             dialog = self.fourier.filter_dialog or self.fourier
@@ -308,6 +330,7 @@ class MainWindow(QMainWindow):
         self.experiment_button.setEnabled(False)
         self.fourier_button.setEnabled(False)
         self.registration_button.setEnabled(False)
+        self.stereo_button.setEnabled(False)
         self.status.setText(message)
 
     def open_path(self, path):
@@ -387,8 +410,8 @@ class MainWindow(QMainWindow):
         self._sync()
 
     def closeEvent(self, event):
-        if self.registration is not None:
-            self.registration.reject()
+        if self._pair is not None:
+            self._pair.reject()
         if self.fourier is not None:
             self.fourier.reject()
         self.experiment.stop()

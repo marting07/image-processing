@@ -127,15 +127,19 @@ def filtering(plane, coefficients, method, spec):
     )
 
 
-def registration_pair(reference, original_size, truth, path):
-    from image_processing.lab.registration import prepare, region
+def _second_image(path, original_size):
+    from image_processing.lab.pairs import region
 
-    moving = None
-    if path:
-        moving = read_file(path)
-        if moving.shape[:2] != original_size:
-            raise ValueError("La móvil debe tener el mismo ancho y alto que la referencia.")
-        moving = region(moving)
+    image = read_file(path)
+    if image.shape[:2] != original_size:
+        raise ValueError("Las dos imágenes deben tener el mismo ancho y alto.")
+    return region(image)
+
+
+def registration_pair(reference, original_size, truth, path):
+    from image_processing.lab.registration import prepare
+
+    moving = _second_image(path, original_size) if path else None
     return prepare(reference, truth=truth, moving=moving,
                    cancelled=_cancel.is_set if _cancel is not None else None)
 
@@ -144,3 +148,22 @@ def registration_fit(pair, method, iterations):
     from image_processing.lab.registration import estimate
 
     return estimate(pair, method, iterations, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def stereo_pair(image, original_size, path, scene, shift):
+    from image_processing.lab.stereo import prepare
+
+    right = _second_image(path, original_size) if path else None
+    return prepare(image, right, scene, shift, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def stereo_match(pair, search):
+    from image_processing.lab.stereo import analyze
+
+    return analyze(pair, search, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def stereo_depth(disparity, focal, baseline):
+    from image_processing.operations.depth import depth_map
+
+    return depth_map(disparity, focal, baseline, cancelled=_cancel.is_set if _cancel is not None else None)

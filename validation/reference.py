@@ -253,6 +253,33 @@ def registration(window):
     require(window.experiment.state.result is previous, "El registro cambió el resultado previo.")
 
 
+def stereo(window):
+    previous = window.experiment.state.result
+    window.stereo_button.click()
+    dialog = window.stereo
+    try:
+        wait(window.worker, "la búsqueda estéreo")
+        data = dialog.data
+        require(data is not None and data.evaluated > 0.9 * data.visible and data.mae < 0.05,
+                "La disparidad no recuperó la escena de dos planos.")
+        require(data.matches.disparity[256, 256] == 12 and dialog.depth.meters[256, 256] == 3.5,
+                "Falló la triangulación del primer plano.")
+        dialog.baseline.setValue(120)
+        wait(window.worker, "el cambio de base")
+        require(dialog.data is data and dialog.depth.meters[256, 256] == 7,
+                "Cambiar la base debe escalar Z y conservar la disparidad.")
+        select(dialog.scene, "flat")
+        dialog.metric.setCurrentIndex(dialog.metric.findText("SSD"))
+        dialog.run.click()
+        wait(window.worker, "el plano único")
+        require(dialog.data is not None and dialog.data.mae == 0
+                and dialog.data.evaluated > 0.9 * dialog.data.visible,
+                "Revisa la traslación horizontal y la búsqueda SSD.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "Estéreo modificó el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -282,6 +309,8 @@ def main():
             filtering(window)
         with practice("10 · Registro paramétrico"):
             registration(window)
+        with practice("11 · Estereoscopía y profundidad"):
+            stereo(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

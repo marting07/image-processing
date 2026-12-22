@@ -56,6 +56,11 @@ segunda imagen o simular movimiento con seis controles afines. La
 Levenberg–Marquardt, muestra la matriz estimada y mide las diferencias
 antes y después sobre los mismos píxeles.
 
+**Etapa 11 · Estereoscopía.** Abre **Estéreo** para comparar ventanas
+por SAD o SSD y explorar la disparidad y la profundidad. La
+[práctica con Lena](docs/estereoscopia.md) simula un par con geometría
+conocida. También puedes cargar dos capturas rectificadas y usar su calibración.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un
