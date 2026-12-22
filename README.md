@@ -32,8 +32,13 @@ obtiene cada píxel de salida. La [práctica de geometría](docs/geometria.md)
 incluye el ejemplo proyectivo de Lena de la figura 1.20.
 
 **Etapa 6 · Validación.** La [guía de validación](docs/validacion.md) recorre
-las cinco prácticas con Lena local o con Ondas RGB. Incluye controles de
+las prácticas con Lena local o con Ondas RGB. Incluye controles de
 precisión, cancelación, cierre y consumo de memoria.
+
+**Etapa 7 · Convolución y correlación.** En **Experimentos** elige un
+núcleo de 3 × 3, edita los pesos y comprueba cómo cambia el relieve de
+Lena al girar el núcleo. La [práctica de convolución](docs/convolucion.md)
+incluye un impulso para comprobar la orientación a mano.
 
 ## Ejecutar el laboratorio
 

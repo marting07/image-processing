@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import QApplication
 
 from image_processing.app.window import DEMO_PATH, MainWindow
 from image_processing.operations.detail import pixel_detail
+from image_processing.operations.neighborhood import filter_image
 from validation.checks import require, wait
 
 
@@ -141,6 +142,30 @@ def geometry(panel, original):
                 "Falló el punto de control proyectivo.")
 
 
+def kernels(panel, original):
+    panel.kernel_button.click()
+    controls = panel.kernel_controls
+    select(controls.border, "replicate")
+    for name, kind in (("Media", "mean"), ("Binomial", "binomial")):
+        controls.preset.setCurrentText(name)
+        expected = filter_image(original, kind, 3, "replicate")
+        for method in ("convolution", "correlation"):
+            select(controls.method, method)
+            require(np.array_equal(apply(panel), expected),
+                    f"{name} difiere del cálculo separable con {method}.")
+    controls.preset.setCurrentText("Relieve")
+    for method, sign in (("convolution", -1), ("correlation", 1)):
+        select(controls.method, method)
+        result = apply(panel)
+        for channel in range(3):
+            # Suma de los tres vecinos positivos menos los tres negativos.
+            plane = original[:, :, channel]
+            positive = int(plane[256, 257]) + int(plane[257, 256]) + int(plane[257, 257])
+            negative = int(plane[255, 255]) + int(plane[255, 256]) + int(plane[256, 255])
+            expected = min(255, max(0, 128 + sign * (positive - negative)))
+            require(result[256, 256, channel] == expected, f"Orientación incorrecta en {method}.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -162,6 +187,8 @@ def main():
             neighborhoods(panel, original)
         with practice("5 · Geometría e interpolación"):
             geometry(panel, original)
+        with practice("7 · Convolución y correlación"):
+            kernels(panel, original)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

@@ -5,6 +5,7 @@ import numpy as np
 from image_processing.adapters.patterns import generate_pattern
 from image_processing.adapters.waves import waves
 from image_processing.operations.color import compose_rgb, extract_channel, to_grayscale
+from image_processing.operations.convolution import Kernel, apply_kernel
 from image_processing.operations.histogram import Histogram, histogram
 from image_processing.operations.neighborhood import filter_image
 from image_processing.operations.point import (
@@ -66,6 +67,15 @@ def neighborhood(
     """El paso espacia centros de salida, nunca los vecinos de cada centro."""
     return filter_image(
         image, kind, size, border, stride=stride,
+        cancelled=_cancel.is_set if _cancel is not None else None,
+    )
+
+
+def kernel_filter(
+    image: np.ndarray, kernel: Kernel, method: str, border: str, stride: int
+) -> np.ndarray:
+    return apply_kernel(
+        image, kernel, method, border, stride=stride,
         cancelled=_cancel.is_set if _cancel is not None else None,
     )
 

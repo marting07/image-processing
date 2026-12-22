@@ -26,8 +26,14 @@ La [práctica de la etapa 5](docs/geometria.md) recorre las transformaciones afi
 La [validación de la etapa 6](docs/validacion.md) distingue las pruebas
 automáticas de las comprobaciones locales previas a publicar v0.1.0.
 
-Después de v0.1.0 se abordarán convolución, correlación, Fourier, filtrado y
-aplicaciones. El [temario](docs/temario.md) detalla los cursos y la ruta de
+## Unidad 3 de Visión I · Después de v0.1.0
+
+La [etapa 7](docs/convolucion.md) introduce convolución y correlación
+bidimensionales. Se comprueba la orientación con un impulso y un núcleo
+asimétrico. La media y el binomial directos deben coincidir píxel por píxel
+con las dos pasadas separables de la etapa 4.
+
+Después se abordarán Fourier, filtrado y aplicaciones. El [temario](docs/temario.md) detalla los cursos y la ruta de
 reconocimiento posterior.
 
 ## Inicio de Visión Computacional II

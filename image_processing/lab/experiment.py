@@ -7,6 +7,8 @@ import numpy as np
 
 from image_processing.core.image import validate_image
 from image_processing.lab.geometry import Geometry
+from image_processing.lab.kernels import METHODS, RELIEF, kernel_name
+from image_processing.operations.convolution import Kernel
 from image_processing.operations.neighborhood import WINDOW_SIZES
 
 
@@ -58,6 +60,8 @@ class Experiment:
         self.operation = "brightness"
         height, width = self.original.shape[:2]
         self.geometry = Geometry.create(width, height)
+        self.kernel = RELIEF
+        self.kernel_method = "convolution"
         self.border = "replicate"
         self._settings = {key: op.default for key, op in OPERATIONS.items()}
         self.input = self.original
@@ -78,6 +82,8 @@ class Experiment:
     def delta(self) -> int:
         if self.operation == "geometry":
             return self.geometry.amount
+        if self.operation == "kernel":
+            return len(self.kernel.weights)
         return self._settings[self.operation]
 
     @property
@@ -93,6 +99,21 @@ class Experiment:
     @property
     def neighborhood(self) -> bool:
         return self.operation in NEIGHBORHOODS
+
+    def configure_kernel(self, method: str, kernel: Kernel, border: str) -> bool:
+        if method not in METHODS or border not in BORDERS:
+            raise ValueError("Operación o borde desconocido.")
+        if not isinstance(kernel, Kernel) or len(kernel.weights) != 3:
+            raise ValueError("El laboratorio requiere un núcleo de 3 × 3.")
+        if (self.operation == "kernel" and method == self.kernel_method
+                and kernel == self.kernel and border == self.border):
+            return False
+        self.operation = "kernel"
+        self.kernel_method = method
+        self.kernel = kernel
+        self.border = border
+        self._invalidate()
+        return True
 
     def configure_geometry(self, geometry: Geometry) -> bool:
         if self.operation == "geometry" and self.geometry == geometry:
@@ -136,6 +157,8 @@ class Experiment:
     def label(self) -> str:
         if self.operation == "geometry":
             return self.geometry.label
+        if self.operation == "kernel":
+            return f"{METHODS[self.kernel_method]} · {kernel_name(self.kernel)} · {BORDERS[self.border]}"
         spec = OPERATIONS[self.operation]
         if self.neighborhood:
             return f"{spec.name} {self.delta} × {self.delta} · {BORDERS[self.border]}"

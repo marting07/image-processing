@@ -36,7 +36,7 @@ def normalization(kernel: tuple[int, ...]) -> int:
     return mass * mass
 
 
-def _validate_border(border: str) -> None:
+def validate_border(border: str) -> None:
     if not isinstance(border, str):
         raise TypeError("El borde debe ser una cadena.")
     if border not in ("zero", "replicate", "reflect"):
@@ -45,7 +45,7 @@ def _validate_border(border: str) -> None:
 
 def border_index(index: int, length: int, border: str) -> int | None:
     """Resuelve un índice exterior. None representa una muestra de valor cero."""
-    _validate_border(border)
+    validate_border(border)
     if type(index) is not int or type(length) is not int:
         raise TypeError("El índice y la longitud deben ser enteros.")
     if length < 1:
@@ -104,7 +104,7 @@ def filter_image(
     """Filtra centros (0, 0), (stride, 0), … con vecinos de la entrada original."""
     validate_image(image)
     kernel = weights(kind, size)
-    _validate_border(border)
+    validate_border(border)
     if type(stride) is not int:
         raise TypeError("El paso debe ser un entero.")
     if stride < 1:
