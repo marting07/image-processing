@@ -70,7 +70,7 @@ class Inspector(QWidget):
             self.cells.append(label)
         layout.addLayout(cells)
         self.hint = QLabel(objectName="muted")
-        self.hint.setWordWrap(True)
+        self.hint.setMinimumHeight(20)
         layout.addWidget(self.hint)
         layout.addStretch()
 
@@ -104,8 +104,8 @@ class Inspector(QWidget):
             f"Gris = ({color[0]} + {color[1]} + {color[2]}) / 3 ≈ {gray}"
             if rgb else f"Intensidad en [{y}, {x}] = {gray}"
         )
-        self.hint.setText("Promedio RGB redondeado · [fila, columna]" if session.view.ndim == 3
-                          else "Intensidad de la vista · [fila, columna]")
+        self.hint.setText("Promedio RGB · [fila, columna]" if session.view.ndim == 3
+                          else "Intensidad · [fila, columna]")
         for i, cell in enumerate(self.cells):
             row, col = y + i // 5 - 2, x + i % 5 - 2
             if not (0 <= row < h and 0 <= col < w):
