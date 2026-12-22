@@ -5,7 +5,10 @@ import numpy as np
 from image_processing.adapters.patterns import generate_pattern
 from image_processing.adapters.waves import waves
 from image_processing.operations.color import compose_rgb, extract_channel, to_grayscale
-from image_processing.operations.point import brightness, negative
+from image_processing.operations.histogram import Histogram, histogram
+from image_processing.operations.point import (
+    brightness, contrast, linear_range, negative, sigmoid, threshold,
+)
 
 
 _cancel = None
@@ -37,10 +40,30 @@ def convert(image: np.ndarray, mode: str) -> np.ndarray:
 
 
 def transform(image: np.ndarray, operation: str, delta: int) -> np.ndarray:
-    """Aplica la operación solicitada. Solo el brillo utiliza el ajuste delta."""
+    """Aplica la operación solicitada. El negativo y el cambio de rango ignoran el ajuste delta."""
     cancelled = _cancel.is_set if _cancel is not None else None
+    if operation == "gray":
+        return to_grayscale(image, cancelled=cancelled)
     if operation == "brightness":
         return brightness(image, delta, cancelled=cancelled)
     if operation == "negative":
         return negative(image, cancelled=cancelled)
-    raise ValueError("Operación desconocida. Usa brightness o negative.")
+    if operation == "contrast":
+        return contrast(image, delta, cancelled=cancelled)
+    if operation == "threshold":
+        return threshold(image, delta, cancelled=cancelled)
+    if operation == "sigmoid":
+        return sigmoid(image, delta, cancelled=cancelled)
+    if operation == "range":
+        return linear_range(image, cancelled=cancelled)
+    raise ValueError("Operación desconocida.")
+
+
+def histograms(
+    first: np.ndarray, second: np.ndarray | None
+) -> tuple[Histogram, Histogram | None]:
+    """Cuenta las intensidades de la entrada y del resultado cuando existe."""
+    cancelled = _cancel.is_set if _cancel is not None else None
+    source = histogram(first, cancelled=cancelled)
+    result = histogram(second, cancelled=cancelled) if second is not None else None
+    return source, result

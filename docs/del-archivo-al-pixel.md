@@ -6,7 +6,7 @@ un píxel al cambiar de canal, de escala y de posición en la ventana.
 
 ## 1. Reconocer un píxel RGB
 
-1. Ejecuta `python -m image_processing`. Verás el patrón sintético **Ondas RGB**.
+1. Ejecuta `python -m image_processing`. Verás Lena si tienes la muestra local o **Ondas RGB** en su ausencia.
 2. Elige **Generar patrón → Barras RGB** y usa 9 píxeles de ancho y 2 de alto.
 3. Introduce X = 0 e Y = 1 en el inspector. Comprueba que el original sea
    `#FF0000` y que los valores de rojo, verde y azul sean 255, 0 y 0.
@@ -46,7 +46,7 @@ celdas fuera de la imagen se marcan con un guion. El centro está resaltado.
 
 ## 3. Comparar los canales y recomponer la imagen
 
-Vuelve a **Ondas RGB** con tamaño 640 × 448. Selecciona **Comparar RGB** e
+Con Lena puedes comparar los canales en cualquier píxel. Para reproducir los valores exactos de la tabla, genera **Ondas RGB** con tamaño 640 × 448. Selecciona **Comparar RGB** e
 introduce X = 320 e Y = 224. Los cuatro paneles comparten el marcador, el
 zoom y el desplazamiento. Prueba a ampliar desde el panel verde y a mover
 el marcador desde el azul.

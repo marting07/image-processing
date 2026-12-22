@@ -58,6 +58,25 @@ una respuesta una sola vez, comprueba su forma y conserva la última salida
 completa con su etiqueta. Cambiar parámetros invalida la promoción hasta el
 siguiente cálculo completo. Una carga fallida mantiene la cadena anterior.
 
+## Etapa 3 · Intensidad
+
+El mismo modelo registra el intervalo y el ajuste de cada operación.
+El cambio a gris es la única transformación que convierte una entrada RGB
+en una matriz bidimensional. Solo al promoverla cambia la forma de la entrada.
+Restablecer recupera el original en color y los ajustes de inicio.
+
+Cuando se muestran las gráficas, el ejecutor calcula los [histogramas](../image_processing/operations/histogram.py)
+de la pareja visible después de recibir la transformación. Un ajuste nuevo
+retira el conteo anterior. Sin salida se cuenta la entrada una sola vez.
+La [vista](../image_processing/app/histogram.py) dibuja las frecuencias con
+Qt y sincroniza la inspección de niveles. Cambiar la escala o el canal no
+requiere volver a recorrer la imagen. La [práctica](intensidad.md) detalla
+los parámetros, el muestreo y los casos numéricos.
+
+El arranque da prioridad a la ruta indicada por el usuario y después a la
+muestra local de Lena. El lector aplica las mismas comprobaciones a ambas.
+Si la muestra está ausente se genera un patrón sin acceder a la red.
+
 ## Diseño previsto para v0.1.0
 
 Las siguientes responsabilidades describen el destino de la aplicación de escritorio en Python 3.13 y PyQt6. El cálculo deberá poder probarse sin abrir ventanas.
