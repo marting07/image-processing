@@ -98,5 +98,5 @@ decodificador de Qt. Si el archivo se rechaza, la sesión anterior sigue activa.
 
 La lectura y las operaciones costosas se ejecutan en un proceso local. Cuando
 se pide otra vista, solo se presenta la respuesta vigente. El cambio de canal
-parte del original. El encadenamiento explícito de resultados se incorporará
-en la etapa 2.
+parte del original. Para encadenar brillo y negativo, abre
+[Experimentos](experimentos.md).

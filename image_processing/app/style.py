@@ -16,6 +16,10 @@ QPushButton, QSpinBox, QComboBox {
   padding:6px 10px; min-height:18px;
 }
 QComboBox QAbstractItemView { color:#18202b; background:white; }
+QSlider::groove:horizontal { height:5px; background:#42546b; border-radius:2px; }
+QSlider::sub-page:horizontal { background:#4cbaab; border-radius:2px; }
+QSlider::handle:horizontal { background:#91f1dd; width:16px; margin:-6px 0; border-radius:8px; }
+QSlider::handle:horizontal:disabled, QSlider::sub-page:horizontal:disabled { background:#586677; }
 QPushButton:hover { background:#334257; }
 QPushButton:checked { background:#164741; color:#91f1dd; border-color:#2f9988; }
 QPushButton#primary { background:#65e3cc; color:#102a29; font-weight:600; border-color:#65e3cc; }

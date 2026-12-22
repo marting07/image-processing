@@ -16,7 +16,7 @@ Una entrada válida devuelve `None`. Una matriz gris de 1 × 1 es válida. Se re
 La [ventana](../image_processing/app/window.py) muestra una sesión en memoria.
 [Session](../image_processing/lab/session.py) conserva el original de solo
 lectura, la vista y las coordenadas. Los cambios de canal vuelven a tomar los
-valores del original. La entrada encadenada corresponde a la siguiente etapa.
+valores del original.
 
 En **Comparar RGB**, el proceso de cálculo extrae tres planos independientes
 y los vuelve a reunir con `compose_rgb`. La sesión conserva esa reconstrucción.
@@ -38,6 +38,25 @@ entrada de archivos usan QImage. El cálculo de color es independiente de Qt.
 El límite de 16 millones de píxeles equivale a 48 MB de muestras RGB por
 matriz. Entre procesos y vistas pueden coexistir varias copias. Hay que
 medir el consumo antes de elevar ese límite.
+
+## Etapa 2 · Experimentos
+
+El [panel](../image_processing/app/experiment.py) crea un [experimento](../image_processing/lab/experiment.py)
+al entrar por primera vez. El modelo conserva una copia de solo lectura de la
+imagen original y empieza con esa misma matriz como entrada. El visor de
+canales y el experimento comparten la fuente y el ejecutor. Volver al visor
+cancela el trabajo pendiente y mantiene los pasos confirmados.
+
+El panel espera 100 ms desde el último cambio antes de pedir una vista previa
+con un máximo de 640 muestras por lado. **Aplicar** omite la espera y procesa
+la entrada completa. Ambas rutas usan las mismas [operaciones puntuales](../image_processing/operations/point.py)
+y la misma aritmética descrita en la [práctica](experimentos.md). El proceso
+consulta la cancelación al comenzar cada fila y cada bloque de 16 384 píxeles.
+
+El hilo de Qt asigna un identificador único a cada solicitud. El modelo acepta
+una respuesta una sola vez, comprueba su forma y conserva la última salida
+completa con su etiqueta. Cambiar parámetros invalida la promoción hasta el
+siguiente cálculo completo. Una carga fallida mantiene la cadena anterior.
 
 ## Diseño previsto para v0.1.0
 
@@ -63,7 +82,7 @@ El arranque conectará lector, sesión y ejecutor. Las pruebas usarán patrones 
 
 ### Sesión y ejecución
 
-La sesión distinguirá original, entrada activa, vista previa y resultado completo. Al cambiar de método o parámetros, solo se podrá promover un resultado nuevo y completo. La siguiente práctica ilustra el comportamiento esperado con una imagen uniforme.
+El experimento distingue original, entrada activa, vista previa y resultado completo. Esta secuencia usa una imagen uniforme.
 
 | Acción | Entrada activa | Resultado |
 | --- | ---: | --- |
@@ -74,10 +93,6 @@ La sesión distinguirá original, entrada activa, vista previa y resultado compl
 | Usar el resultado como entrada | 130 | Ninguno |
 | Aplicar negativo | 130 | 125 |
 | Restablecer | 100 | Ninguno |
-
-El hilo de Qt controlará el estado. Para trabajo costoso se prevé un proceso persistente iniciado con `spawn`, una tarea activa y una solicitud pendiente reemplazable. Cada mensaje llevará identificadores de revisión y solicitud, sin objetos Qt. Abrir otra imagen invalidará respuestas anteriores aunque el cálculo aún esté en curso.
-
-La cancelación se comprobará por bloques. Ante un error se conservará el último resultado válido con sus parámetros y se impedirá promoverlo si está desactualizado. El cierre deberá terminar el proceso de cálculo.
 
 ### Comprobaciones propuestas
 

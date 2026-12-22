@@ -5,6 +5,7 @@ import numpy as np
 from image_processing.adapters.patterns import generate_pattern
 from image_processing.adapters.waves import waves
 from image_processing.operations.color import compose_rgb, extract_channel, to_grayscale
+from image_processing.operations.point import brightness, negative
 
 
 _cancel = None
@@ -33,3 +34,13 @@ def convert(image: np.ndarray, mode: str) -> np.ndarray:
     if mode == "compare":
         return compose_rgb(*(extract_channel(image, channel) for channel in range(3)))
     return extract_channel(image, ("r", "g", "b").index(mode))
+
+
+def transform(image: np.ndarray, operation: str, delta: int) -> np.ndarray:
+    """Aplica la operación solicitada. Solo el brillo utiliza el ajuste delta."""
+    cancelled = _cancel.is_set if _cancel is not None else None
+    if operation == "brightness":
+        return brightness(image, delta, cancelled=cancelled)
+    if operation == "negative":
+        return negative(image, cancelled=cancelled)
+    raise ValueError("Operación desconocida. Usa brightness o negative.")
