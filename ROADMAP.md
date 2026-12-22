@@ -9,13 +9,15 @@ de cambios y se verifica sobre el último commit.
 | 0 · Base | Contrato de matrices, pruebas, guías y controles de GitHub | CI ejecuta casos positivos y negativos. La configuración del repositorio se verifica por separado. |
 | 1 · Del archivo al píxel | Carga, patrones sintéticos, zoom, inspección RGB y gris en PyQt6 | Un píxel rojo puro da 85 al promediar canales. La recomposición RGB conserva cada muestra en ambas modalidades. Un archivo inválido preserva el estado. |
 | 2 · Experimentos | Brillo, negativo, vista previa, aplicación, encadenamiento y restauración | Partir de 100, sumar 20 y aplicar negativo da 135 al encadenar y 155 de forma independiente. Cancelar una tarea no altera la entrada. |
-| 3 · Intensidad | Contraste, umbral e histogramas por canal | Los conteos de cada canal suman el número de píxeles. La suma de 250 y 20 se satura a 255. |
+| 3 · Intensidad | Contraste, rango 10–50, sigmoide, umbral e histogramas por canal | Los conteos de cada canal suman el número de píxeles. La suma de 250 y 20 se satura a 255. |
 | 4 · Vecindades | Ventanas impares, media, pesos y bordes | Un impulso central de 180 en 5 × 5 produce nueve valores de 20 con media de 3 × 3. |
 | 5 · Geometría | Transformaciones afines y proyectivas, vecino más cercano y bilineal | La identidad conserva la última fila y columna. La aplicación rechaza una transformación singular. |
 | 6 · Validación | Instalación limpia, controles numéricos, cierre, memoria y documentación | Repetir todas las prácticas y revisar la evidencia antes de etiquetar la revisión aprobada. |
 
 La [práctica de la etapa 1](docs/del-archivo-al-pixel.md) permite verificar el visor y los cálculos de color.
 La [práctica de la etapa 2](docs/experimentos.md) compara el cálculo independiente con el encadenado.
+
+La [práctica de la etapa 3](docs/intensidad.md) relaciona los cambios de intensidad con los conteos por canal.
 
 Después de v0.1.0 se abordarán convolución, correlación, Fourier, filtrado y
 aplicaciones. El [temario](docs/temario.md) detalla los cursos y la ruta de

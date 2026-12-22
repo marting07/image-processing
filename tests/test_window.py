@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
 import unittest
+from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -90,8 +91,20 @@ class WindowTests(unittest.TestCase):
             self.assertEqual(before.original[0, 0], 42)
             self.assertIn("Error", self.win.status.text())
 
+    def test_demo_prefers_local_image(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "lena.jpg"
+            frame = to_qimage(np.full((11, 7, 3), 55, dtype=np.uint8))
+            self.assertTrue(frame.save(str(path)))
+            with patch("image_processing.app.window.DEMO_PATH", path):
+                self.win.start_demo()
+                self.wait_for_idle()
+            self.assertEqual(self.win.session.name, "lena.jpg")
+            self.assertEqual(self.win.session.original.shape, (11, 7, 3))
+
     def test_only_the_latest_request_can_replace_the_source(self):
-        self.win.start_demo()
+        with patch("image_processing.app.window.DEMO_PATH", Path("ausente.jpg")):
+            self.win.start_demo()
         self.win.generate("ramp", 12, 1)
         self.win.generate("impulse", 5, 5)
         self.wait_for_idle()
@@ -102,7 +115,8 @@ class WindowTests(unittest.TestCase):
         dialog = PatternDialog(self.win)
         dialog.kind.setCurrentIndex(dialog.kind.findData("impulse"))
         self.assertEqual(dialog.parameters(), ("impulse", 5, 5))
-        self.win.start_demo()
+        with patch("image_processing.app.window.DEMO_PATH", Path("ausente.jpg")):
+            self.win.start_demo()
         self.wait_for_idle()
         self.assertEqual(self.win.session.view.shape, (448, 640, 3))
         self.win.show_mode("gray")

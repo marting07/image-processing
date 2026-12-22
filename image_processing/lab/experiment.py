@@ -1,5 +1,6 @@
 """Estado de un experimento de intensidad, independiente de la interfaz."""
 
+from dataclasses import dataclass
 from itertools import count
 
 import numpy as np
@@ -9,6 +10,26 @@ from image_processing.core.image import validate_image
 
 # Una respuesta tardía también puede proceder de otra imagen ya cerrada.
 _requests = count(1)
+
+
+@dataclass(frozen=True)
+class Operation:
+    name: str
+    low: int = 0
+    high: int = 0
+    default: int = 0
+    parameter: str = ""
+
+
+OPERATIONS = {
+    "brightness": Operation("Brillo", -255, 255, 0, "{:+d}"),
+    "negative": Operation("Negativo"),
+    "contrast": Operation("Contraste", 0, 300, 100, "{} %"),
+    "range": Operation("Rango 10–50"),
+    "sigmoid": Operation("Sigmoide", 0, 100, 10, "β = {}"),
+    "threshold": Operation("Umbral", 0, 255, 128, "{}"),
+    "gray": Operation("Gris"),
+}
 
 
 def _snapshot(image: np.ndarray) -> np.ndarray:
@@ -28,7 +49,7 @@ class Experiment:
     def reset(self) -> None:
         """Volver al original y a los parámetros iniciales."""
         self.operation = "brightness"
-        self.delta = 0
+        self._settings = {key: op.default for key, op in OPERATIONS.items()}
         self.input = self.original
         self.steps = 0
         self._clear_outputs()
@@ -39,6 +60,13 @@ class Experiment:
         self.result_label = ""
         self.preview: np.ndarray | None = None
         self.can_promote = False
+
+    def setting(self, operation: str) -> int:
+        return self._settings[operation]
+
+    @property
+    def delta(self) -> int:
+        return self._settings[self.operation]
 
     @property
     def stride(self) -> int:
@@ -52,20 +80,25 @@ class Experiment:
 
     def configure(self, operation: str, delta: int) -> None:
         """Conservar el resultado anterior como referencia al cambiar parámetros."""
-        if operation not in ("brightness", "negative"):
+        if operation not in OPERATIONS:
             raise ValueError("Operación desconocida.")
-        if type(delta) is not int or not -255 <= delta <= 255:
-            raise ValueError("El brillo debe ser un entero entre -255 y 255.")
+        if operation == "gray" and self.input.ndim != 3:
+            raise ValueError("La conversión a gris requiere RGB.")
+        spec = OPERATIONS[operation]
+        if type(delta) is not int or not spec.low <= delta <= spec.high:
+            raise ValueError(f"Ajuste inválido para {spec.name}.")
         if (operation, delta) == (self.operation, self.delta):
             return
         self.cancel()
-        self.operation, self.delta = operation, delta
+        self.operation = operation
+        self._settings[operation] = delta
         self.preview = None
         self.can_promote = False
 
     @property
     def label(self) -> str:
-        return f"Brillo {self.delta:+d}" if self.operation == "brightness" else "Negativo"
+        spec = OPERATIONS[self.operation]
+        return f"{spec.name} {spec.parameter.format(self.delta)}".rstrip()
 
     def begin(self, preview: bool) -> int:
         """Sustituir cualquier solicitud anterior y devolver su nuevo identificador."""
@@ -85,7 +118,8 @@ class Experiment:
         self.cancel()
         validate_image(image)
         expected = self.sample() if preview else self.input
-        if image.shape != expected.shape:
+        shape = expected.shape[:2] if self.operation == "gray" else expected.shape
+        if image.shape != shape:
             raise ValueError("Las dimensiones no corresponden a la solicitud.")
         if preview:
             self.preview = _snapshot(image)
@@ -101,6 +135,8 @@ class Experiment:
         if not self.can_promote or self.result is None:
             return False
         self.input = self.result
+        if self.operation == "gray":
+            self.operation = "brightness"
         self.steps += 1
         self._clear_outputs()
         return True

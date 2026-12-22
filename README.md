@@ -15,6 +15,11 @@ negativo. **Aplicar** calcula a resolución completa y **Usar resultado como
 entrada** permite encadenar. La [segunda práctica](docs/experimentos.md)
 muestra por qué el negativo de 100 da 155 y el de 100 con brillo +20 da 135.
 
+**Etapa 3 · Intensidad.** Compara el contraste, el rango 10–50, la
+sigmoide y el umbral. Activa **Histogramas** para inspeccionar los 256
+niveles de la entrada y la salida. La [tercera práctica](docs/intensidad.md)
+incluye experimentos con Lena en RGB y en gris.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un
@@ -27,7 +32,14 @@ python -m pip install -r requirements.txt
 python -m image_processing
 ```
 
-Elige **Generar patrón → Barras RGB** y selecciona la barra roja. Cambia a
+Al arrancar sin argumentos, el laboratorio abre la copia local de Lena en
+`~/Pictures/image-processing/lena.jpg` si existe. El botón **Lena** permite
+volver a ella. La [muestra de OpenCV](https://github.com/opencv/opencv/blob/4.x/samples/data/lena.jpg)
+es opcional y se guarda fuera del repositorio. La aplicación funciona sin
+red y usa **Ondas RGB** en equipos sin la muestra. También puedes pasar
+una imagen propia con `python -m image_processing /ruta/imagen.png`.
+
+Para comprobar el promedio a mano, elige **Generar patrón → Barras RGB** y selecciona la barra roja. Cambia a
 **Gris** y comprueba que la intensidad sea 85. La [primera práctica](docs/del-archivo-al-pixel.md)
 explica los controles, los límites de lectura y las operaciones paso a paso.
 
@@ -60,5 +72,5 @@ y una forma inválida produce `ValueError`.
 - [Hoja de ruta](ROADMAP.md) · Entregas y criterios de aceptación.
 - [Guía de contribución](AGENTS.md) y [reporte privado de vulnerabilidades](SECURITY.md).
 
-Los ejemplos y pruebas usan datos sintéticos. Los textos docentes y las
+Las pruebas usan datos sintéticos. Los textos docentes y las
 fotografías personales se conservan fuera del repositorio.

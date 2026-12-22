@@ -25,6 +25,7 @@ MODES = {
     "compare": "Comparar RGB",
 }
 CHANNELS = ("r", "g", "b")
+DEMO_PATH = Path.home() / "Pictures" / "image-processing" / "lena.jpg"
 
 
 def button(text, action, shortcut=None):
@@ -62,6 +63,8 @@ class MainWindow(QMainWindow):
         bar.addStretch()
         self.experiment_button = button("Experimentos", self._toggle_experiment, "Ctrl+E")
         bar.addWidget(self.experiment_button)
+        if DEMO_PATH.is_file():
+            bar.addWidget(button("Lena", self.start_demo))
         bar.addWidget(button("Generar patrón", self.choose_pattern, "Ctrl+N"))
         open_button = button("Abrir imagen", self.choose_image, "Ctrl+O")
         open_button.setObjectName("primary")
@@ -141,6 +144,7 @@ class MainWindow(QMainWindow):
                     self._error(str(error) or "Memoria insuficiente.")
                     return
             self.pages.setCurrentWidget(self.experiment)
+            self.experiment.refresh_histograms()
             self.experiment_button.setText("Volver al visor")
             self.section.setText("Visión I   /   Experimentos")
         else:
@@ -152,7 +156,10 @@ class MainWindow(QMainWindow):
         self._sync()
 
     def start_demo(self):
-        self.generate("waves", 640, 448)
+        if DEMO_PATH.is_file():
+            self.open_path(DEMO_PATH)
+        else:
+            self.generate("waves", 640, 448)
 
     @property
     def active_canvas(self):
@@ -185,7 +192,7 @@ class MainWindow(QMainWindow):
             self.info.setText(f"{short_name}     ·     {w} × {h} px     ·     {fmt}     ·     uint8")
             self.inspector.inspect(session)
         if self.pages.currentWidget() is self.experiment:
-            self.status.setText("Ajusta el brillo o elige Negativo. Aplicar calcula la imagen completa.")
+            self.status.setText("Elige una operación y ajusta sus parámetros. Aplicar calcula la imagen completa.")
         else:
             self.status.setText("Clic para inspeccionar    ·    Arrastra para desplazar    ·    Rueda para ampliar")
 
@@ -199,7 +206,7 @@ class MainWindow(QMainWindow):
             self.inspector.inspect(self.session)
 
     def _error(self, message):
-        self.experiment.stop()
+        self.experiment.handle_error()
         self._sync()
         self.status.setText(f"Error · {message}")
 
