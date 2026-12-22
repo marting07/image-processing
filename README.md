@@ -45,6 +45,11 @@ la FFT radix 2. Inspecciona la magnitud, la fase, el aporte de un píxel
 y el error de la inversa. La [práctica con Lena](docs/fourier.md) comienza
 con la imagen completa y después compara los métodos en un recorte central.
 
+**Etapa 9 · Filtrado espacial y frecuencial.** En **Fourier → Filtrado…**
+compara la convolución circular con la inversa del espectro filtrado.
+La [práctica con Lena](docs/filtrado.md) separa detalles y fondo con los
+filtros de media, binomial, ideal, gaussiano y Butterworth.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

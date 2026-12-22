@@ -28,7 +28,8 @@ Esta práctica de la unidad 4 de Visión I sigue los apartados 5.2, 5.3,
    este modo. Para usar la suma directa también en la inversa, elige
    **DFT directa**. En 512 × 512 puede tardar decenas de segundos.
 6. Pulsa **Volver**. El análisis conserva la cadena y cualquier resultado
-   completo del laboratorio. El filtrado en frecuencia queda para otra etapa.
+   completo del laboratorio. Para estudiar el efecto de cada frecuencia,
+   abre [Filtrado…](filtrado.md) desde un análisis completo.
 
 ## Convención
 

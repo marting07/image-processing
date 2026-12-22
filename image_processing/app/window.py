@@ -147,7 +147,7 @@ class MainWindow(QMainWindow):
         else:
             image, source = self.session.original, "Original"
         self.worker.discard()
-        dialog = FourierDialog(image, self.worker, source, self)
+        dialog = FourierDialog(image, self.worker, source, self, experimenting=experimenting)
         self.fourier = dialog
         dialog.finished.connect(self._finish_fourier)
         dialog.open()
@@ -158,10 +158,16 @@ class MainWindow(QMainWindow):
 
     def _finish_fourier(self):
         self.worker.discard()
+        chosen = self.fourier.chosen
         self.fourier.deleteLater()
         self.fourier = None
         self._sync()
-        if self.pages.currentWidget() is self.experiment:
+        if chosen is not None:
+            try:
+                self.experiment.use_filtered_plane(chosen)
+            except (ValueError, MemoryError) as error:
+                self._error(str(error) or "No hay memoria para usar la salida del filtro.")
+        elif self.pages.currentWidget() is self.experiment:
             self.experiment.refresh_histograms()
 
     def _toggle_experiment(self):
@@ -238,7 +244,8 @@ class MainWindow(QMainWindow):
 
     def _error(self, message):
         if self.fourier is not None:
-            self.fourier.clear(f"Error · {message}")
+            dialog = self.fourier.filter_dialog or self.fourier
+            dialog.clear(f"Error · {message}")
             return
         self.experiment.handle_error()
         self._sync()

@@ -4,7 +4,7 @@ from math import ceil, floor
 
 from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QColor, QImage, QPainter, QPen
-from PyQt6.QtWidgets import QApplication, QWidget
+from PyQt6.QtWidgets import QApplication, QLabel, QWidget
 
 
 class ImageCanvas(QWidget):
@@ -215,3 +215,21 @@ class ImageCanvas(QWidget):
             for color, width in ((Qt.GlobalColor.black, 3), (Qt.GlobalColor.white, 1)):
                 painter.setPen(QPen(color, width))
                 painter.drawEllipse(marker, 5.0, 5.0)
+
+
+def canvas_pair(grid, column, first, second, select):
+    canvases = []
+    for i, name in enumerate((first, second)):
+        view = ImageCanvas()
+        label = name if isinstance(name, QLabel) else QLabel(name, objectName="heading")
+        view.setAccessibleName(label.text())
+        view.setMinimumSize(160, 135)
+        view.pixelSelected.connect(select)
+        grid.addWidget(label, 2 * i, column)
+        grid.addWidget(view, 2 * i + 1, column)
+        grid.setRowStretch(2 * i + 1, 1)
+        canvases.append(view)
+    a, b = canvases
+    a.viewportChanged.connect(b.sync_viewport)
+    b.viewportChanged.connect(a.sync_viewport)
+    return a, b

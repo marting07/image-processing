@@ -116,3 +116,12 @@ def fourier_views(coefficients, centered, logarithmic):
         coefficients, centered=centered, logarithmic=logarithmic,
         cancelled=_cancel.is_set if _cancel is not None else None,
     )
+
+
+def filtering(plane, coefficients, method, spec):
+    from image_processing.lab.filtering import filter_plane
+
+    return filter_plane(
+        plane, coefficients, method, spec,
+        cancelled=_cancel.is_set if _cancel is not None else None,
+    )
