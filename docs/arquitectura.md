@@ -97,6 +97,27 @@ borde y los coeficientes con el motor. El [diálogo](../image_processing/app/nei
 permite comprobar el resultado por canal. La [práctica](vecindades.md)
 explica los tres bordes y los casos de control.
 
+## Etapa 5 · Geometría
+
+El [álgebra de matrices](../image_processing/operations/matrix.py) se implementa
+con escalares. La inversa usa la adjunta y el determinante. Se ajusta la escala
+con una potencia de dos y se rechaza la matriz si el valor absoluto del
+determinante no supera 10⁻¹² veces la suma de las magnitudes de sus seis términos.
+La proyección comprueba el divisor homogéneo con una tolerancia relativa de
+10⁻¹² respecto al mayor término de esa coordenada.
+
+El [remuestreo](../image_processing/operations/geometry.py) comparte un recorrido
+inverso para transformaciones afines y proyectivas. Usa el lienzo original y
+comprueba la cancelación al inicio de cada fila y cada 512 destinos. La vista
+previa evalúa un subconjunto de ese mismo lienzo. El [estado geométrico](../image_processing/lab/geometry.py)
+guarda matrices inmutables y el interpolador. La ventana conserva el mapa
+asociado al resultado visible al cancelar o reemplazar una solicitud.
+
+El [editor](../image_processing/app/matrix_editor.py) valida la matriz antes
+de entregarla al experimento. El [inspector](../image_processing/app/geometry.py)
+reutiliza los vecinos y pesos del motor. La [práctica](geometria.md) especifica
+el centro, los ejes, el borde y la cuantización.
+
 ## Diseño previsto para v0.1.0
 
 Las siguientes responsabilidades describen el destino de la aplicación de escritorio en Python 3.13 y PyQt6. El cálculo deberá poder probarse sin abrir ventanas.

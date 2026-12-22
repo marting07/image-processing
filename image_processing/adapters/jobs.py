@@ -78,3 +78,13 @@ def histograms(
     source = histogram(first, cancelled=cancelled)
     result = histogram(second, cancelled=cancelled) if second is not None else None
     return source, result
+
+
+def geometry(image, direct, interpolation, stride):
+    """Solo se muestrean destinos. La entrada viaja a resolución completa."""
+    from image_processing.operations.geometry import warp
+
+    return warp(
+        image, direct, interpolation, stride=stride,
+        cancelled=_cancel.is_set if _cancel is not None else None,
+    )
