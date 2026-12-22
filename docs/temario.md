@@ -2,7 +2,7 @@
 
 La etapa 0 prepara la validación de matrices. La meta de v0.1.0 abarca las dos primeras unidades de Visión I e incorpora histogramas. Las prácticas y sus comprobaciones son propuestas del proyecto. Las horas corresponden a los programas académicos de la Facultad de Ingeniería Eléctrica de la UMSNH.
 
-Las referencias por sección remiten a los [apuntes de Visión de Félix Calderón Solorio, 22 de noviembre de 2021](https://lc.fie.umich.mx/~calderon/vision/Notas/vision.pdf). El documento reúne métodos de varios temas en un solo volumen. Cada práctica deberá identificar la ecuación, sus supuestos, el cálculo manual y una prueba reproducible.
+Las referencias por sección remiten a los [apuntes de Visión de Félix Calderón Solorio, 22 de noviembre de 2021](https://lc.fie.umich.mx/~calderon/vision/Notas/vision.pdf). Si el servidor docente no está disponible, consulta la [copia de Internet Archive del 10 de julio de 2025](https://web.archive.org/web/20250710153946id_/https://lc.fie.umich.mx/~calderon/vision/Notas/vision.pdf). El documento reúne métodos de varios temas en un solo volumen. Cada práctica deberá identificar la ecuación, sus supuestos, el cálculo manual y una prueba reproducible.
 
 ## Visión Computacional I
 

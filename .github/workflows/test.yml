@@ -3,9 +3,6 @@ name: Image processing tests
 on:
   pull_request:
     branches: [main]
-  # Register unittest on the first branch before enforcing this check on main.
-  push:
-    branches: [codex/etapa-0-fundamentos]
 
 permissions:
   contents: read
