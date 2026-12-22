@@ -139,6 +139,23 @@ la promoción y las respuestas pendientes. El [editor](../image_processing/app/k
 trabaja sobre una copia de los valores hasta aceptar. La [práctica](convolucion.md)
 explica el signo de la suma, el desplazamiento y la saturación.
 
+## Etapa 8 · Fourier
+
+El [motor](../image_processing/operations/fourier.py) recibe un plano
+`uint8` o `complex128` y produce una matriz `complex128` independiente.
+Calcula cada eje con aritmética escalar de Python. Las [vistas](../image_processing/operations/spectrum.py)
+cuantizan magnitud y fase en matrices separadas. La inversa siempre recibe
+los coeficientes complejos originales.
+
+El [análisis](../image_processing/lab/fourier.py) selecciona el plano y
+mide tiempos y errores. El [diálogo](../image_processing/app/fourier.py)
+reutiliza el proceso de cálculo del laboratorio. Solo se envía la región
+seleccionada, de hasta 512 × 512. Cambiar el método, plano o región cancela
+el trabajo y descarta respuestas tardías. Centrar o cambiar la escala
+reutiliza los coeficientes. Al volver se conserva la entrada activa y el
+último resultado completo. Los datos espectrales no se promueven como
+imágenes de 8 bits.
+
 ## Componentes del laboratorio
 
 El motor puede probarse sin abrir ventanas. La aplicación de escritorio usa Python 3.13 y PyQt6.
@@ -155,7 +172,7 @@ El motor puede probarse sin abrir ventanas. La aplicación de escritorio usa Pyt
 
 - **Operaciones.** Cada transformación produce una imagen independiente de la entrada. El histograma entrega 256 conteos enteros por canal. La suma por canal debe igualar el número de píxeles.
 - **Cálculo manual.** NumPy permite reservar y copiar arreglos, consultar sus formas y tipos y acceder por índice. Los algoritmos usan recorridos propios y funciones escalares. Se excluyen las reducciones vectorizadas, `numpy.linalg`, `numpy.fft`, OpenCV y los filtros de Qt.
-- **Precisión.** Convertir cada muestra a entero o real de Python antes de operar. Acumular con precisión ampliada y cuantizar una sola vez al generar la imagen. Redondear los medios hacia arriba y saturar al intervalo de 0 a 255. Fourier requerirá un contrato posterior para datos reales y complejos.
+- **Precisión.** Convertir cada muestra a entero o real de Python antes de operar. Acumular con precisión ampliada y cuantizar una sola vez al generar la imagen. Redondear los medios hacia arriba y saturar al intervalo de 0 a 255. En [Fourier](fourier.md) se mide el error complejo antes de cuantizar.
 - **Coordenadas.** Leer la matriz como `imagen[y, x]`, con origen en el centro del píxel superior izquierdo, columna hacia la derecha y fila hacia abajo. El zoom solo modifica la vista.
 - **Geometría.** Compartir el recorrido inverso entre las transformaciones afines y proyectivas. Para cada píxel de destino, localizar su origen y aplicar vecino más cercano o interpolación bilineal. Mantener inicialmente las dimensiones de entrada. Rechazar matrices singulares y asignar fondo si la división homogénea es inválida. Explicitar el borde, el centro de giro, el sentido angular y el desempate del vecino.
 

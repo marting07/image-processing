@@ -14,6 +14,7 @@ from image_processing.adapters.images import channel_image, to_qimage
 from image_processing.app.canvas import ImageCanvas
 from image_processing.app.comparison import Comparison
 from image_processing.app.experiment import ExperimentPanel
+from image_processing.app.fourier import FourierDialog
 from image_processing.app.inspector import Inspector
 from image_processing.app.pattern_dialog import PATTERNS, PatternDialog
 from image_processing.app.style import STYLE
@@ -46,6 +47,7 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(920, 640)
         self.setStyleSheet(STYLE)
         self.session = None
+        self.fourier = None
         self.worker = Worker(self)
         self.worker.failed.connect(self._error)
         base = QWidget(objectName="base")
@@ -63,6 +65,8 @@ class MainWindow(QMainWindow):
         bar.addStretch()
         self.experiment_button = button("Experimentos", self._toggle_experiment, "Ctrl+E")
         bar.addWidget(self.experiment_button)
+        self.fourier_button = button("Fourier", self._open_fourier, "Ctrl+F")
+        bar.addWidget(self.fourier_button)
         if DEMO_PATH.is_file():
             bar.addWidget(button("Lena", self.start_demo))
         bar.addWidget(button("Generar patrón", self.choose_pattern, "Ctrl+N"))
@@ -134,6 +138,32 @@ class MainWindow(QMainWindow):
             canvas.zoomChanged.connect(self._zoom_changed)
         self._sync()
 
+    def _open_fourier(self):
+        experimenting = self.pages.currentWidget() is self.experiment
+        if experimenting:
+            self.experiment.stop()
+            image = self.experiment.state.input
+            source = f"Entrada · Paso {self.experiment.state.steps}"
+        else:
+            image, source = self.session.original, "Original"
+        self.worker.discard()
+        dialog = FourierDialog(image, self.worker, source, self)
+        self.fourier = dialog
+        dialog.finished.connect(self._finish_fourier)
+        dialog.open()
+        if not experimenting and self.session.mode in CHANNELS:
+            dialog.channel.setCurrentIndex(dialog.channel.findData(self.session.mode))
+        if dialog.method.currentData() == "fft" or max(dialog.region.currentData()) <= 128:
+            dialog.calculate()
+
+    def _finish_fourier(self):
+        self.worker.discard()
+        self.fourier.deleteLater()
+        self.fourier = None
+        self._sync()
+        if self.pages.currentWidget() is self.experiment:
+            self.experiment.refresh_histograms()
+
     def _toggle_experiment(self):
         self.worker.discard()
         if self.pages.currentWidget() is self.inspection:
@@ -176,6 +206,7 @@ class MainWindow(QMainWindow):
     def _sync(self):
         session = self.session
         self.experiment_button.setEnabled(session is not None)
+        self.fourier_button.setEnabled(session is not None)
         self.pages.setEnabled(True)
         self.inspector.setEnabled(session is not None)
         for mode, control in self.modes.items():
@@ -206,6 +237,9 @@ class MainWindow(QMainWindow):
             self.inspector.inspect(self.session)
 
     def _error(self, message):
+        if self.fourier is not None:
+            self.fourier.clear(f"Error · {message}")
+            return
         self.experiment.handle_error()
         self._sync()
         self.status.setText(f"Error · {message}")
@@ -232,6 +266,7 @@ class MainWindow(QMainWindow):
         self.experiment.stop()
         self.pages.setEnabled(False)
         self.experiment_button.setEnabled(False)
+        self.fourier_button.setEnabled(False)
         self.status.setText(message)
 
     def open_path(self, path):
@@ -311,6 +346,8 @@ class MainWindow(QMainWindow):
         self._sync()
 
     def closeEvent(self, event):
+        if self.fourier is not None:
+            self.fourier.reject()
         self.experiment.stop()
         self.worker.shutdown()
         super().closeEvent(event)

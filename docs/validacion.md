@@ -2,7 +2,7 @@
 
 La revisión de v0.1.0 cubre el visor, el encadenamiento explícito, la
 intensidad, las vecindades y la geometría. A partir de la etapa 7 el
-recorrido añade convolución y correlación. Registra el commit probado,
+recorrido añade convolución y correlación. La etapa 8 añade Fourier. Registra el commit probado,
 el sistema, las versiones y cualquier fallo antes de decidir la publicación.
 
 ## Empezar en un entorno limpio
@@ -48,6 +48,7 @@ python -B -m image_processing
 | [Vecindades](vecindades.md) | Media y binomial de 9 × 9 con los tres bordes. Comparar el cálculo directo en dos esquinas y el centro con el filtro de dos pasadas. | Revisar los productos y el divisor en **Ver cálculo**. |
 | [Geometría](geometria.md) | Identidad exacta, esquina negra en giro de 25° y correspondencia de (250, 0) con (200, 0) en la proyectiva para ambos interpoladores. | Seguir el marcador de origen y revisar los pesos. |
 | [Convolución y correlación](convolucion.md) | Comparar media y binomial con dos pasadas y comprobar el signo del relieve en el centro. | Alternar la operación sin promover el resultado y revisar el núcleo efectivo. |
+| [Fourier](fourier.md) | Reconstruir el plano gris con FFT, comparar DFT y FFT en el centro de 64 × 64 del canal rojo y conservar el resultado anterior. | Seleccionar una frecuencia y comprobar el aporte de una muestra. |
 
 La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
 de 641 columnas. Un impulso que queda entre centros de la vista previa
