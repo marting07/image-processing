@@ -10,7 +10,7 @@ IDENTITY: Matrix = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
 _TOL = 1e-12
 
 
-def _finite(value: float) -> float:
+def finite_real(value: float) -> float:
     if isinstance(value, bool) or not isinstance(value, Real):
         raise TypeError("Se esperaba un número real.")
     try:
@@ -26,7 +26,7 @@ def matrix(rows: Iterable[Iterable[float]]) -> Matrix:
     """Copia tres filas de tres reales finitos, conservando la escala."""
     def row(values: Iterable[float]) -> Row:
         x, y, z = values
-        return _finite(x), _finite(y), _finite(z)
+        return finite_real(x), finite_real(y), finite_real(z)
 
     try:
         first, second, third = map(row, rows)
@@ -91,7 +91,7 @@ def _translation(x: float, y: float) -> Matrix:
 
 
 def _shear(degrees: float) -> float:
-    degrees = math.remainder(_finite(degrees), 180)
+    degrees = math.remainder(finite_real(degrees), 180)
     if abs(degrees) == 90:
         raise ValueError("La cizalla no está definida a 90° ni a sus equivalentes.")
     return math.tan(math.radians(degrees))
@@ -107,9 +107,9 @@ def affine(
         raise TypeError("Las dimensiones deben ser enteras y centered debe ser booleano.")
     if width < 1 or height < 1:
         raise ValueError("Las dimensiones deben ser positivas.")
-    cx, cy = ((_finite(width - 1) / 2, _finite(height - 1) / 2)
+    cx, cy = ((finite_real(width - 1) / 2, finite_real(height - 1) / 2)
               if centered else (0.0, 0.0))
-    angle = math.remainder(_finite(angle), 360)
+    angle = math.remainder(finite_real(angle), 360)
     if angle % 90 == 0:
         cos, sin = ((1, 0), (0, 1), (-1, 0), (0, -1))[int(angle / 90)]
     else:
@@ -117,10 +117,10 @@ def affine(
 
     shear = ((1, _shear(shear_x), 0), (_shear(shear_y), 1, 0), IDENTITY[2])
     inverse(shear)
-    scale = ((_finite(sx), 0, 0), (0, _finite(sy), 0), IDENTITY[2])
+    scale = ((finite_real(sx), 0, 0), (0, finite_real(sy), 0), IDENTITY[2])
     rotation = ((cos, -sin, 0), (sin, cos, 0), IDENTITY[2])
     linear = multiply(rotation, multiply(scale, shear))
-    shift = _translation(_finite(tx) + cx, _finite(ty) + cy)
+    shift = _translation(finite_real(tx) + cx, finite_real(ty) + cy)
     result = multiply(shift, multiply(linear, _translation(-cx, -cy)))
     inverse(result)
     return result

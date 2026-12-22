@@ -125,3 +125,22 @@ def filtering(plane, coefficients, method, spec):
         plane, coefficients, method, spec,
         cancelled=_cancel.is_set if _cancel is not None else None,
     )
+
+
+def registration_pair(reference, original_size, truth, path):
+    from image_processing.lab.registration import prepare, region
+
+    moving = None
+    if path:
+        moving = read_file(path)
+        if moving.shape[:2] != original_size:
+            raise ValueError("La móvil debe tener el mismo ancho y alto que la referencia.")
+        moving = region(moving)
+    return prepare(reference, truth=truth, moving=moving,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def registration_fit(pair, method, iterations):
+    from image_processing.lab.registration import estimate
+
+    return estimate(pair, method, iterations, cancelled=_cancel.is_set if _cancel is not None else None)

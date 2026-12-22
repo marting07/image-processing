@@ -3,7 +3,7 @@
 La revisión de v0.1.0 cubre el visor, el encadenamiento explícito, la
 intensidad, las vecindades y la geometría. A partir de la etapa 7 el
 recorrido añade convolución y correlación. Las etapas 8 y 9 incorporan
-Fourier y filtrado. Registra el commit probado,
+Fourier y filtrado. La etapa 10 añade registro afín. Registra el commit probado,
 el sistema, las versiones y cualquier fallo antes de decidir la publicación.
 
 ## Empezar en un entorno limpio
@@ -51,6 +51,7 @@ python -B -m image_processing
 | [Convolución y correlación](convolucion.md) | Comparar media y binomial con dos pasadas y comprobar el signo del relieve en el centro. | Alternar la operación sin promover el resultado y revisar el núcleo efectivo. |
 | [Fourier](fourier.md) | Reconstruir el plano gris con FFT, comparar DFT y FFT en el centro de 64 × 64 del canal rojo y conservar el resultado anterior. | Seleccionar una frecuencia y comprobar el aporte de una muestra. |
 | [Filtrado](filtrado.md) | Comparar binomial de 9 × 9 en ambos dominios, sumar las bandas y comprobar que el pasa altas ideal elimina la continua. | Alternar la referencia y revisar el signo de la ganancia y la vista de altas. |
+| [Registro](registro.md) | Recuperar el movimiento combinado con error de esquina inferior a 0,3 px, cobertura mayor al 90 % y RMSE final menor a un cuarto del inicial. Comprobar la traslación con Gauss–Newton. | Alternar diferencias, ampliar ×8, revisar las matrices y seguir el error por nivel. |
 
 La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
 de 641 columnas. Un impulso que queda entre centros de la vista previa

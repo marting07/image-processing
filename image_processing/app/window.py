@@ -17,6 +17,7 @@ from image_processing.app.experiment import ExperimentPanel
 from image_processing.app.fourier import FourierDialog
 from image_processing.app.inspector import Inspector
 from image_processing.app.pattern_dialog import PATTERNS, PatternDialog
+from image_processing.app.registration import RegistrationDialog
 from image_processing.app.style import STYLE
 from image_processing.app.worker import Worker
 from image_processing.lab.session import Session
@@ -48,6 +49,7 @@ class MainWindow(QMainWindow):
         self.setStyleSheet(STYLE)
         self.session = None
         self.fourier = None
+        self.registration = None
         self.worker = Worker(self)
         self.worker.failed.connect(self._error)
         base = QWidget(objectName="base")
@@ -67,6 +69,8 @@ class MainWindow(QMainWindow):
         bar.addWidget(self.experiment_button)
         self.fourier_button = button("Fourier", self._open_fourier, "Ctrl+F")
         bar.addWidget(self.fourier_button)
+        self.registration_button = button("Registro", self._open_registration, "Ctrl+R")
+        bar.addWidget(self.registration_button)
         if DEMO_PATH.is_file():
             bar.addWidget(button("Lena", self.start_demo))
         bar.addWidget(button("Generar patrón", self.choose_pattern, "Ctrl+N"))
@@ -138,7 +142,7 @@ class MainWindow(QMainWindow):
             canvas.zoomChanged.connect(self._zoom_changed)
         self._sync()
 
-    def _open_fourier(self):
+    def _analysis_input(self):
         experimenting = self.pages.currentWidget() is self.experiment
         if experimenting:
             self.experiment.stop()
@@ -147,6 +151,28 @@ class MainWindow(QMainWindow):
         else:
             image, source = self.session.original, "Original"
         self.worker.discard()
+        return image, source, experimenting
+
+    def _open_registration(self):
+        image, source, experimenting = self._analysis_input()
+        try:
+            dialog = RegistrationDialog(image, self.worker, source, self, experimenting=experimenting)
+        except ValueError as error:
+            self.status.setText(str(error))
+            if experimenting:
+                self.experiment.refresh_histograms()
+            return
+        self.registration = dialog
+        dialog.finished.connect(self._finish_registration)
+        dialog.open()
+        dialog.calculate()
+
+    def _finish_registration(self):
+        dialog, self.registration = self.registration, None
+        self._finish_analysis(dialog)
+
+    def _open_fourier(self):
+        image, source, experimenting = self._analysis_input()
         dialog = FourierDialog(image, self.worker, source, self, experimenting=experimenting)
         self.fourier = dialog
         dialog.finished.connect(self._finish_fourier)
@@ -157,16 +183,19 @@ class MainWindow(QMainWindow):
             dialog.calculate()
 
     def _finish_fourier(self):
+        dialog, self.fourier = self.fourier, None
+        self._finish_analysis(dialog)
+
+    def _finish_analysis(self, dialog):
         self.worker.discard()
-        chosen = self.fourier.chosen
-        self.fourier.deleteLater()
-        self.fourier = None
+        chosen = dialog.chosen
+        dialog.deleteLater()
         self._sync()
         if chosen is not None:
             try:
-                self.experiment.use_filtered_plane(chosen)
+                self.experiment.use_complete_plane(chosen)
             except (ValueError, MemoryError) as error:
-                self._error(str(error) or "No hay memoria para usar la salida del filtro.")
+                self._error(str(error) or "No hay memoria para usar la imagen elegida.")
         elif self.pages.currentWidget() is self.experiment:
             self.experiment.refresh_histograms()
 
@@ -213,6 +242,7 @@ class MainWindow(QMainWindow):
         session = self.session
         self.experiment_button.setEnabled(session is not None)
         self.fourier_button.setEnabled(session is not None)
+        self.registration_button.setEnabled(session is not None)
         self.pages.setEnabled(True)
         self.inspector.setEnabled(session is not None)
         for mode, control in self.modes.items():
@@ -243,6 +273,9 @@ class MainWindow(QMainWindow):
             self.inspector.inspect(self.session)
 
     def _error(self, message):
+        if self.registration is not None:
+            self.registration.clear(f"Error · {message}")
+            return
         if self.fourier is not None:
             dialog = self.fourier.filter_dialog or self.fourier
             dialog.clear(f"Error · {message}")
@@ -274,6 +307,7 @@ class MainWindow(QMainWindow):
         self.pages.setEnabled(False)
         self.experiment_button.setEnabled(False)
         self.fourier_button.setEnabled(False)
+        self.registration_button.setEnabled(False)
         self.status.setText(message)
 
     def open_path(self, path):
@@ -353,6 +387,8 @@ class MainWindow(QMainWindow):
         self._sync()
 
     def closeEvent(self, event):
+        if self.registration is not None:
+            self.registration.reject()
         if self.fourier is not None:
             self.fourier.reject()
         self.experiment.stop()

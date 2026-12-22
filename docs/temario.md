@@ -15,7 +15,7 @@ El [programa IA7720-T](https://escolar.fie.umich.mx/20242024/coordacademia/progr
 | 3. Convolución y correlación · 10 h | [Desarrollar las sumas discretas](convolucion.md) y ensayar un núcleo asimétrico sobre un impulso. | Comprobar la orientación del núcleo y comparar el cálculo directo con el separable cuando proceda. | Caps. 2–4 |
 | 4. Fourier · 10 h | [Calcular la DFT y su inversa](fourier.md), visualizar magnitud y fase y construir una FFT. | Una constante solo tiene componente continua. Medir el error de reconstrucción y comparar ambas transformadas en tamaños compatibles. | Cap. 5 |
 | 5. Filtrado · 8 h | [Aplicar filtros pasa bajas y pasa altas](filtrado.md) en los dominios espacial y frecuencial. | Un pasa altas ideal anula una constante con borde periódico. Comparar métodos con la misma extensión de borde. | Caps. 5 y 7 |
-| 6. Aplicaciones · 8 h | Introducir registro paramétrico, estereoscopía, flujo óptico y segmentación. | Crear pares desplazados y máscaras sintéticas para contrastar alineación, disparidad, movimiento y regiones. | § 8.1 para registro |
+| 6. Aplicaciones · 8 h | [Estimar un registro afín](registro.md) e introducir estereoscopía, flujo óptico y segmentación. | Crear pares desplazados y máscaras sintéticas para contrastar alineación, disparidad, movimiento y regiones. | § 8.1 para registro |
 
 ## Visión Computacional II
 

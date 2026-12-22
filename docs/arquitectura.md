@@ -173,6 +173,25 @@ descarta el resultado previo. El original sigue disponible. Un recorte
 solo admite inspección. La [práctica](filtrado.md) define las escalas y
 la extensión periódica.
 
+## Etapa 10 · Registro paramétrico
+
+El [laboratorio](../image_processing/lab/registration.py) prepara la referencia
+y una móvil simulada o leída por el decodificador existente. La transformación
+conocida se usa para generar la móvil y evaluar la estimación. El
+[motor](../image_processing/operations/registration.py) recibe únicamente
+los dos planos grises y la configuración del ajuste. Acumula las ecuaciones
+normales en coordenadas centradas y conserva el historial de pasos aceptados.
+El [solucionador](../image_processing/operations/normal_equations.py) opera
+con escalares y comprueba el rango antes de aplicar la amortiguación.
+
+El [diálogo](../image_processing/app/registration.py) separa la preparación
+del par y el ajuste en dos trabajos cancelables. Cambiar el método permite
+reutilizar el par. Modificar la simulación o abrir otra móvil invalida
+también las imágenes. Las vistas de diferencias y la tabla de iteraciones
+usan el resultado vigente sin repetir el cálculo. Registro y Filtrado
+comparten la promoción explícita de un plano completo. La
+[guía](registro.md) documenta la dirección del mapa y el soporte común.
+
 ## Componentes del laboratorio
 
 El motor puede probarse sin abrir ventanas. La aplicación de escritorio usa Python 3.13 y PyQt6.
