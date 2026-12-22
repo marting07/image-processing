@@ -139,6 +139,11 @@ class ImageCanvas(QWidget):
         self._set_zoom(self._zoom * scale, self._sample_center(event.position()))
         event.accept()
 
+    def mark_source(self, position):
+        """Señala un origen fraccionario sin mover el visor de destino."""
+        self._selected = None if position is None else QPointF(position[0] + 0.5, position[1] + 0.5)
+        self.update()
+
     def select_pixel(self, x: int, y: int):
         if not self._image.valid(x, y):
             return
