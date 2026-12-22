@@ -1,0 +1,173 @@
+"""Repite las prácticas con Ondas RGB o, bajo petición, con la copia local de Lena."""
+
+from argparse import ArgumentParser
+from contextlib import contextmanager
+import os
+from time import monotonic
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+import numpy as np
+from PyQt6.QtWidgets import QApplication
+
+from image_processing.app.window import DEMO_PATH, MainWindow
+from image_processing.operations.detail import pixel_detail
+from validation.checks import require, wait
+
+
+@contextmanager
+def practice(name):
+    start = monotonic()
+    yield
+    print(f"{name} · {monotonic() - start:.3f} s", flush=True)
+
+
+def select(box, value):
+    index = box.findData(value)
+    require(index >= 0, f"Opción desconocida {value}.")
+    box.setCurrentIndex(index)
+
+
+def inspect(window, lena):
+    if lena:
+        require(DEMO_PATH.is_file(), "Falta la copia local de Lena.")
+        window.open_path(DEMO_PATH)
+    else:
+        window.generate("waves", 512, 512)
+    wait(window.worker, "la carga")
+    session = window.session
+    require(session is not None and session.original.shape == (512, 512, 3),
+            "Se necesita una referencia RGB de 512 × 512.")
+    original = session.original.copy()
+    for i, mode in enumerate(("r", "g", "b", "compare")):
+        window.modes[mode].click()
+        wait(window.worker, mode)
+        require(session.mode == mode, f"Falló la vista {mode}.")
+        expected = original if mode == "compare" else original[:, :, i]
+        for color in (False, True):
+            window.palettes[color].click()
+            require(window.color == color and np.array_equal(session.view, expected),
+                    f"Falló la separación o recomposición en {mode}.")
+    window.modes["original"].click()
+    window.experiment_button.click()
+    return original
+
+
+def apply(panel):
+    require(panel.apply_button.isEnabled(), "Aplicar está deshabilitado.")
+    panel.apply_button.click()
+    wait(panel.worker, panel.state.operation)
+    require(panel.state.can_promote, "Falta el resultado completo.")
+    if panel.histogram_button.isChecked():
+        require(panel.counts is not None, "Faltan histogramas.")
+        for counts, image in zip(panel.counts, (panel.state.input, panel.state.result), strict=True):
+            require(len(counts) == (3 if image.ndim == 3 else 1)
+                    and all(sum(channel) == 512 * 512 for channel in counts),
+                    "Los conteos por canal no cubren la imagen.")
+    return panel.state.result
+
+
+def chain(panel, original):
+    rgb = tuple(map(int, original[256, 256]))
+    panel.negative_button.click()
+    require(tuple(apply(panel)[256, 256]) == tuple(255 - v for v in rgb),
+            "Falló el negativo independiente.")
+    panel.brightness_button.click()
+    panel.delta.setValue(20)
+    apply(panel)
+    panel.promote_button.click()
+    panel.negative_button.click()
+    require(panel.state.steps == 1 and tuple(apply(panel)[256, 256])
+            == tuple(255 - min(255, v + 20) for v in rgb), "Falló el encadenamiento.")
+    panel.reset_button.click()
+    require(panel.state.steps == 0 and np.array_equal(panel.state.input, original),
+            "Falló la restauración.")
+
+
+def intensity(panel, original):
+    panel.histogram_button.click()
+    panel.contrast_button.click()
+    panel.delta.setValue(140)
+    apply(panel)
+    panel.buttons["gray"].click()
+    gray = apply(panel)
+    require(gray[256, 256] == (sum(map(int, original[256, 256])) + 1) // 3,
+            "El gris debe partir de la entrada original.")
+    panel.promote_button.click()
+    panel.buttons["range"].click()
+    apply(panel)
+    levels = panel.counts[1][0]
+    require(sum(levels[10:51]) == 512 * 512, "Rango fuera de 10–50.")
+    panel.buttons["sigmoid"].click()
+    for beta in (10, 100):
+        panel.delta.setValue(beta)
+        apply(panel)
+    panel.threshold_button.click()
+    panel.delta.setValue(128)
+    apply(panel)
+    levels = panel.counts[1][0]
+    require(levels[0] + levels[255] == 512 * 512, "El umbral dejó valores intermedios.")
+    panel.histogram_button.click()
+    panel.reset_button.click()
+
+
+def neighborhoods(panel, original):
+    panel.neighborhood_button.click()
+    select(panel.size_box, 9)
+    for kind in ("mean", "binomial"):
+        panel.buttons[kind].click()
+        for border in ("replicate", "zero", "reflect"):
+            select(panel.border_box, border)
+            result = apply(panel)
+            for x, y in ((0, 0), (256, 256), (511, 511)):
+                expected = tuple(pixel_detail(original, x, y, kind, 9, border, i).result
+                                 for i in range(3))
+                require(tuple(result[y, x]) == expected, f"Falló {kind} con borde {border}.")
+
+
+def geometry(panel, original):
+    panel.geometry_button.click()
+    controls = panel.geometry_controls
+    for method in ("nearest", "bilinear"):
+        select(controls.interpolation, method)
+        select(controls.method, "identity")
+        require(np.array_equal(apply(panel), original), f"Falló la identidad con {method}.")
+        select(controls.method, "rotation")
+        panel.delta.setValue(25)
+        require(tuple(apply(panel)[0, 0]) == (0, 0, 0), "Falló el fondo del giro.")
+        select(controls.method, "perspective")
+        panel.delta.setValue(10)
+        require(tuple(apply(panel)[0, 250]) == tuple(original[0, 200]),
+                "Falló el punto de control proyectivo.")
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
+    options = parser.parse_args()
+    app = QApplication([])
+    window = MainWindow()
+    errors = []
+    window.worker.failed.connect(errors.append)
+    window.show()
+    try:
+        with practice("1 · Carga, canales y recomposición"):
+            original = inspect(window, options.lena)
+        panel = window.experiment
+        with practice("2 · Brillo, negativo y cadena"):
+            chain(panel, original)
+        with practice("3 · Intensidad e histogramas"):
+            intensity(panel, original)
+        with practice("4 · Vecindades y bordes"):
+            neighborhoods(panel, original)
+        with practice("5 · Geometría e interpolación"):
+            geometry(panel, original)
+        require(not errors and np.array_equal(window.session.original, original),
+                "Hubo errores o cambió el original.")
+    finally:
+        window.close()
+        app.processEvents()
+
+
+if __name__ == "__main__":
+    main()

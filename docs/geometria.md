@@ -62,6 +62,21 @@ La suma da 12.5 y se redondea una sola vez a **13**. El cálculo se repite
 por canal en RGB. En el último centro de una fila o columna el vecino
 siguiente tiene peso cero y reutiliza el último índice válido.
 
+### Empates con escalas decimales
+
+En la fila `[0, 3, 6, 9, 12, 15, 18]`, una ampliación del 120 % alrededor
+de la columna 3 lleva el destino 0 al origen `3 − 3 / 1.2 = 0.5`.
+El vecino más cercano elige la columna 1 y devuelve **3**. La bilineal
+promedia 0 y 3 y devuelve **2**. La representación binaria de la inversa
+puede dejar la coordenada ligeramente por debajo de 0.5.
+
+El motor y **Ver cálculo** comparten el desempate. Para una cantidad z,
+con k = ⌊z⌋, eligen k + 1 si `z − k ≥ 0.5 − ε` y k en otro caso.
+Se usa ε = 10⁻¹² píxeles al elegir índices y 10⁻⁹ niveles al cuantizar la
+suma bilineal, porque el contraste entre vecinos amplifica el error.
+Los pesos mantienen su precisión hasta el final. Las [pruebas de regresión](../tests/test_validation.py)
+incluyen una transición de 0 a 255 y valores a ambos lados del empate.
+
 ## Componer una transformación afín
 
 Elige **Matriz 3 × 3…**. La parte superior muestra la matriz directa editable

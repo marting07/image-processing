@@ -31,6 +31,10 @@ traslación, escala, cizalla u homografía. Compara vecino más cercano y biline
 obtiene cada píxel de salida. La [práctica de geometría](docs/geometria.md)
 incluye el ejemplo proyectivo de Lena de la figura 1.20.
 
+**Etapa 6 · Validación.** La [guía de validación](docs/validacion.md) recorre
+las cinco prácticas con Lena local o con Ondas RGB. Incluye controles de
+precisión, cancelación, cierre y consumo de memoria.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un
@@ -39,7 +43,8 @@ entorno aislado.
 ```sh
 python3.13 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install --only-binary=:all: -r requirements.txt
+python -m pip check
 python -m image_processing
 ```
 

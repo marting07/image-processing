@@ -1,7 +1,6 @@
 """Prácticas interactivas sobre una entrada explícita."""
 
 from functools import partial
-from math import floor
 
 from PyQt6.QtCore import QSignalBlocker, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QImage
@@ -19,6 +18,7 @@ from image_processing.lab.experiment import (
     BORDERS, NEIGHBORHOODS, OPERATIONS, Experiment,
 )
 from image_processing.lab.geometry import PRESETS
+from image_processing.operations.geometry import nearest_index
 from image_processing.operations.matrix import project
 from image_processing.operations.neighborhood import WINDOW_SIZES, normalization, weights
 
@@ -357,7 +357,7 @@ class ExperimentPanel(QWidget):
             target = project(self._mapping.direct, x * self._stride, y * self._stride)
             h, w = self._output.shape[:2]
             if target is not None:
-                x, y = (floor(v / self._stride + 0.5) for v in target)
+                x, y = (nearest_index(v / self._stride) for v in target)
             if target is None or not (0 <= x < w and 0 <= y < h):
                 self._readout()
                 self.message.emit("El punto elegido se proyecta fuera de la salida visible.")

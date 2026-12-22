@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from concurrent.futures import CancelledError
+from math import floor
 
 import numpy as np
 
@@ -11,6 +12,23 @@ from image_processing.operations.matrix import Matrix, inverse, project
 
 Points = tuple[tuple[int, int, float], ...]
 _EDGE_EPSILON = 1e-9
+_INDEX_EPSILON = 1e-12
+# Una diferencia de 255 entre vecinos amplifica el error de la coordenada.
+_SAMPLE_EPSILON = 1e-9
+
+
+def _round_half_up(value: float, tolerance: float) -> int:
+    """Desempata hacia arriba incluso si la proyección perdió unas cifras."""
+    lower = floor(value)
+    return lower + int(value - lower >= 0.5 - tolerance)
+
+
+def nearest_index(value: float) -> int:
+    return _round_half_up(value, _INDEX_EPSILON)
+
+
+def round_sample(value: float) -> int:
+    return _round_half_up(value, _SAMPLE_EPSILON)
 
 
 def _check_interpolation(interpolation: str) -> None:
@@ -42,7 +60,7 @@ def _points(u: float, v: float, right: int, bottom: int, interpolation: str) -> 
     if v < 0 or v > bottom:
         v = 0.0 if v < 0 else float(bottom)
     if interpolation == "nearest":
-        return ((int(u + 0.5), int(v + 0.5), 1.0),)
+        return ((nearest_index(u), nearest_index(v), 1.0),)
 
     x, y = int(u), int(v)
     dx, dy = u - x, v - y
@@ -112,8 +130,8 @@ def warp(
             # Una combinación convexa de muestras uint8 permanece en [0, 255].
             values = _values(source, points)
             if gray:
-                destination[j, i] = int(values[0] + 0.5)
+                destination[j, i] = round_sample(values[0])
             else:
                 for channel, value in enumerate(values):
-                    destination[j, i, channel] = int(value + 0.5)
+                    destination[j, i, channel] = round_sample(value)
     return output

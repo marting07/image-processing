@@ -76,6 +76,19 @@ class GeometryWindowTests(unittest.TestCase):
         self.assertEqual(panel.state.geometry.interpolation, "nearest")
         np.testing.assert_array_equal(self.apply(panel), [[40, 40, 100]])
 
+    def test_decimal_scale_inspector_matches_pixel(self):
+        from image_processing.app.geometry import SamplingDialog
+
+        source = np.array([[0, 3, 6, 9, 12, 15, 18]], dtype=np.uint8)
+        panel = self.open_panel(source)
+        self.select(panel.geometry_controls.method, "scale")
+        self.select(panel.geometry_controls.interpolation, "bilinear")
+        panel.delta.setValue(120)
+        self.assertEqual(self.apply(panel)[0, 0], 2)
+        detail = SamplingDialog(source, panel.state.geometry, 0, 0, self.win)
+        self.assertIn("Suma = 1.5", detail.summary.text())
+        self.assertIn("Salida = 2", detail.summary.text())
+
     def test_translation_then_brightness_and_reset(self):
         source = np.array([[[10, 20, 250], [70, 80, 90]]], dtype=np.uint8)
         panel = self.open_panel(source)
