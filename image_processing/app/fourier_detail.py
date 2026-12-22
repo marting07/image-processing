@@ -7,16 +7,8 @@ from PyQt6.QtWidgets import (
     QDialog, QHBoxLayout, QLabel, QPushButton, QSpinBox, QVBoxLayout,
 )
 
+from image_processing.app.complex_text import complex_text, number_text
 from image_processing.app.style import STYLE
-
-
-def _number(value):
-    return f"{value:z.6f}"
-
-
-def _complex(real, imag):
-    sign = "−" if round(imag, 6) < 0 else "+"
-    return f"{_number(real)} {sign} {_number(abs(imag))} i"
 
 
 class FourierDetail(QDialog):
@@ -58,9 +50,9 @@ class FourierDetail(QDialog):
         self.weights = label("", "value")
         self.term = label("", "note")
         label(f"Suma completa del motor · {w * h} términos", "heading")
-        self.total = label(f"F({u}, {v}) ≈ {_complex(coefficient.real, coefficient.imag)}", "note")
+        self.total = label(f"F({u}, {v}) ≈ {complex_text(coefficient.real, coefficient.imag)}", "note")
         label(f"Por simetría conjugada, F({-u % w}, {-v % h}) ≈ "
-              f"{_complex(coefficient.real, -coefficient.imag)}", "muted")
+              f"{complex_text(coefficient.real, -coefficient.imag)}", "muted")
         close = QPushButton("Cerrar")
         close.clicked.connect(self.accept)
         layout.addWidget(close, alignment=Qt.AlignmentFlag.AlignRight)
@@ -74,6 +66,6 @@ class FourierDetail(QDialog):
         theta = -tau * (u * x / w + v * y / h)
         c, s = cos(theta), sin(theta)
         self.intensity.setText(f"f({x}, {y}) = {value}")
-        self.angle.setText(f"θ = −2π ({u} × {x}/{w} + {v} × {y}/{h}) ≈ {_number(theta)} rad")
-        self.weights.setText(f"cos θ ≈ {_number(c)}    ·    sen θ ≈ {_number(s)}")
-        self.term.setText(f"Aporte de esta muestra ≈ {_complex(value * c, value * s)}")
+        self.angle.setText(f"θ = −2π ({u} × {x}/{w} + {v} × {y}/{h}) ≈ {number_text(theta)} rad")
+        self.weights.setText(f"cos θ ≈ {number_text(c)}    ·    sen θ ≈ {number_text(s)}")
+        self.term.setText(f"Aporte de esta muestra ≈ {complex_text(value * c, value * s)}")

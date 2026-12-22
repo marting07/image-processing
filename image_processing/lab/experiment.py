@@ -198,9 +198,19 @@ class Experiment:
         """Usar el último resultado completo vigente como nueva entrada."""
         if not self.can_promote or self.result is None:
             return False
-        self.input = self.result
+        self._use_input(self.result)
+        return True
+
+    def use_filtered_plane(self, plane: np.ndarray) -> None:
+        """Encadena la vista completa solicitada explícitamente desde Filtrado."""
+        validate_image(plane)
+        if plane.shape != self.input.shape[:2]:
+            raise ValueError("El plano debe cubrir toda la entrada.")
+        self._use_input(_snapshot(plane))
+
+    def _use_input(self, image):
+        self.input = image
         if self.operation == "gray":
             self.operation = "brightness"
         self.steps += 1
         self._clear_outputs()
-        return True

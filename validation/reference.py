@@ -190,6 +190,40 @@ def fourier(window, original):
     require(window.experiment.state.result is previous, "El análisis cambió el experimento.")
 
 
+def filtering(window):
+    previous = window.experiment.state.result
+    window.fourier_button.click()
+    dialog = window.fourier
+    try:
+        wait(window.worker, "la FFT de la entrada")
+        dialog.filter_button.click()
+        panel = dialog.filter_dialog
+        select(panel.size, 9)
+        for band in (False, True):
+            select(panel.band, band)
+            panel.run.click()
+            wait(window.worker, "el filtro binomial")
+            result = panel.data
+            require(result is not None and result.difference < 1e-8
+                    and np.array_equal(result.output, result.spatial_view),
+                    "No coinciden la convolución circular y el filtrado por Fourier.")
+            if not band:
+                low = result.inverse
+        for y, row in enumerate(dialog.analysis.plane):
+            for x, value in enumerate(row):
+                total = complex(low[y, x]) + complex(result.inverse[y, x])
+                require(abs(total - int(value)) < 1e-8, "Las dos bandas no recuperan la entrada.")
+        select(panel.family, "ideal")
+        panel.cutoff.setValue(0.06)
+        panel.run.click()
+        wait(window.worker, "el pasa altas ideal")
+        require(panel.data is not None and panel.data.filtered[0, 0] == 0
+                and panel.data.imaginary < 1e-8, "Falló el rechazo de la continua.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "El filtro alteró el resultado anterior.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -215,6 +249,8 @@ def main():
             kernels(panel, original)
         with practice("8 · FFT, DFT e inversa"):
             fourier(window, original)
+        with practice("9 · Filtrado espacial y frecuencial"):
+            filtering(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

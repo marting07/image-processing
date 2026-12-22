@@ -11,7 +11,7 @@ QLabel { background:transparent; }
 #muted { color:#aebdd1; font-size:12px; }
 #status { background:#111922; color:#b7c8db; padding:8px 16px; }
 #note { background:#202f3d; color:#91e5d7; padding:10px; border-radius:6px; }
-QPushButton, QSpinBox, QComboBox {
+QPushButton, QSpinBox, QDoubleSpinBox, QComboBox {
   border:1px solid #39495c; background:#253140; border-radius:6px;
   padding:6px 10px; min-height:18px;
 }
@@ -24,6 +24,6 @@ QPushButton:hover { background:#334257; }
 QPushButton:checked { background:#164741; color:#91f1dd; border-color:#2f9988; }
 QPushButton#primary { background:#65e3cc; color:#102a29; font-weight:600; border-color:#65e3cc; }
 QPushButton#primary:hover { background:#93f4e2; }
-QPushButton:disabled, QSpinBox:disabled { color:#758399; }
-QPushButton:focus, QSpinBox:focus, QComboBox:focus { border-color:#75e2d3; }
+QPushButton:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled { color:#758399; }
+QPushButton:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border-color:#75e2d3; }
 """

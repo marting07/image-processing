@@ -10,17 +10,21 @@ from PyQt6.QtWidgets import (
 
 from image_processing.adapters import jobs
 from image_processing.adapters.images import to_qimage
-from image_processing.app.canvas import ImageCanvas
+from image_processing.app.canvas import canvas_pair
+from image_processing.app.filtering import FilterDialog
 from image_processing.app.fourier_detail import FourierDetail
 from image_processing.lab.fourier import center_region, regions
 from image_processing.operations.spectrum import frequency_index, signed_frequency
 
 
 class FourierDialog(QDialog):
-    def __init__(self, image, worker, source, parent):
+    def __init__(self, image, worker, source, parent, *, experimenting=False):
         super().__init__(parent)
         self.setWindowTitle("Visión I · Transformada de Fourier")
         self.resize(1160, 820)
+        self.experimenting = experimenting
+        self.filter_dialog = None
+        self.chosen = None
         self.image = image
         self.worker = worker
         self.analysis = None
@@ -41,6 +45,10 @@ class FourierDialog(QDialog):
         fit = QPushButton("Ajustar")
         fit.clicked.connect(self._fit)
         title.addWidget(fit)
+        self.filter_button = QPushButton("Filtrado…")
+        self.filter_button.setToolTip("Comparar filtros espaciales y frecuenciales en el plano actual")
+        self.filter_button.clicked.connect(self._open_filter)
+        title.addWidget(self.filter_button)
         layout.addLayout(title)
         layout.addLayout(self._toolbar(w, h))
         body = QHBoxLayout()
@@ -48,8 +56,8 @@ class FourierDialog(QDialog):
         grid = QGridLayout()
         grid.setSpacing(10)
         body.addLayout(grid, 1)
-        self.input_view, self.restored = self._pair(grid, 0, "Entrada", "Reconstrucción", self._pixel)
-        self.magnitude, self.phase = self._pair(grid, 1, "Magnitud", "Fase  ·  −π a π", self._frequency)
+        self.input_view, self.restored = canvas_pair(grid, 0, "Entrada", "Reconstrucción", self._pixel)
+        self.magnitude, self.phase = canvas_pair(grid, 1, "Magnitud", "Fase  ·  −π a π", self._frequency)
         body.addWidget(self._inspector())
         bottom = QHBoxLayout()
         self.status = QLabel(objectName="muted")
@@ -96,22 +104,6 @@ class FourierDialog(QDialog):
         row.addWidget(self.run)
         return row
 
-    def _pair(self, grid, column, first, second, select):
-        canvases = []
-        for i, name in enumerate((first, second)):
-            view = ImageCanvas()
-            view.setAccessibleName(name)
-            view.setMinimumSize(160, 135)
-            view.pixelSelected.connect(select)
-            grid.addWidget(QLabel(name, objectName="heading"), 2 * i, column)
-            grid.addWidget(view, 2 * i + 1, column)
-            grid.setRowStretch(2 * i + 1, 1)
-            canvases.append(view)
-        a, b = canvases
-        a.viewportChanged.connect(b.sync_viewport)
-        b.viewportChanged.connect(a.sync_viewport)
-        return a, b
-
     def _inspector(self):
         panel = QWidget()
         panel.setFixedWidth(263)
@@ -152,6 +144,7 @@ class FourierDialog(QDialog):
         self.progress.setVisible(busy)
         self.cancel.setEnabled(busy)
         self.run.setEnabled(not busy)
+        self.filter_button.setEnabled(not busy and self.analysis is not None)
         for control in (self.center, self.log, self.detail, self.u_spin, self.v_spin):
             control.setEnabled(not busy and self.analysis is not None)
 
@@ -272,6 +265,31 @@ class FourierDialog(QDialog):
             f"\nReal    {value.real:.7g}\nImaginaria    {value.imag:.7g}"
             f"\nMagnitud    {abs(value):.7g}\nFase    {angle}"
         )
+
+    def _open_filter(self):
+        method = "dft" if self.method.currentData() == "dft" else "fft"
+        full = self.analysis.plane.shape == self.image.shape[:2]
+        dialog = FilterDialog(self.analysis, method, self.channel.currentText(), self.worker,
+                              self.experimenting and full, self)
+        self.filter_dialog = dialog
+        dialog.u, dialog.v = self.u, self.v
+        dialog.x, dialog.y = self.x, self.y
+        dialog.finished.connect(self._finish_filter)
+        dialog.open()
+        dialog.calculate()
+
+    def _finish_filter(self):
+        self.worker.discard()
+        self.chosen = self.filter_dialog.chosen
+        self.filter_dialog.deleteLater()
+        self.filter_dialog = None
+        if self.chosen is not None:
+            self.accept()
+
+    def done(self, result):
+        if self.filter_dialog is not None:
+            self.filter_dialog.reject()
+        super().done(result)
 
     def _detail(self):
         dialog = FourierDetail(self.analysis.plane, self.u, self.v,

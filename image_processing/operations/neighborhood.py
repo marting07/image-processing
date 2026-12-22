@@ -72,7 +72,7 @@ def _neighbors(center: int, length: int, border: str, kernel: tuple[int, ...]):
     return pairs
 
 
-def _horizontal(source: memoryview, y: int, columns: list) -> list[int]:
+def horizontal_sums(source: memoryview, y: int, columns: list) -> list[int]:
     """Guarda las sumas enteras de una franja, sin redondeo intermedio."""
     row = []
     if source.ndim == 2:
@@ -133,7 +133,7 @@ def filter_image(
             rows = []
             for i, weight in neighbors:
                 if i not in cache:
-                    cache[i] = _horizontal(source, i, columns)
+                    cache[i] = horizontal_sums(source, i, columns)
                 rows.append((cache[i], weight))
 
             base = (out_y * len(xs) + start) * channels

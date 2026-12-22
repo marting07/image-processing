@@ -156,6 +156,23 @@ reutiliza los coeficientes. Al volver se conserva la entrada activa y el
 último resultado completo. Los datos espectrales no se promueven como
 imágenes de 8 bits.
 
+## Etapa 9 · Filtrado
+
+El [diálogo de filtrado](../image_processing/app/filtering.py) toma del
+análisis vigente el plano, la transformada y el método de inversión.
+El [laboratorio](../image_processing/lab/filtering.py) combina dos cálculos
+independientes, la convolución periódica en doble precisión y el producto
+complejo por una respuesta real. Solo la media y el binomial tienen
+referencia espacial. El [inspector](../image_processing/app/filter_detail.py)
+usa los valores sin cuantizar para mostrar el aporte de una frecuencia.
+
+El proceso hijo calcula las salidas y las vistas de 8 bits. Cambiar
+parámetros, cancelar o volver descarta la tarea. Al promover la vista de
+una imagen completa, la sesión guarda una copia inmutable en gris y
+descarta el resultado previo. El original sigue disponible. Un recorte
+solo admite inspección. La [práctica](filtrado.md) define las escalas y
+la extensión periódica.
+
 ## Componentes del laboratorio
 
 El motor puede probarse sin abrir ventanas. La aplicación de escritorio usa Python 3.13 y PyQt6.

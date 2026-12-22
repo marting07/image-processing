@@ -40,7 +40,14 @@ fase y mide la reconstrucción con la transformada inversa. Una constante
 solo aporta continua. En dimensiones compatibles se contrastan ambas
 transformadas sobre las mismas muestras.
 
-Después se abordarán filtrado y aplicaciones. El [temario](docs/temario.md) detalla los cursos y la ruta de
+## Unidad 5 de Visión I · Filtrado
+
+La [etapa 9](docs/filtrado.md) compara el filtrado espacial y frecuencial
+con borde periódico. Las bandas complementarias deben recuperar la entrada
+antes de cuantizar. Se estudian también las máscaras ideal, gaussiana y
+Butterworth.
+
+La unidad 6 abordará aplicaciones. El [temario](docs/temario.md) detalla los cursos y la ruta de
 reconocimiento posterior.
 
 ## Inicio de Visión Computacional II
