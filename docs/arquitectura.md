@@ -11,6 +11,34 @@ La única función pública de esta etapa es `image_processing.core.image.valida
 
 Una entrada válida devuelve `None`. Una matriz gris de 1 × 1 es válida. Se rechazan, por ejemplo, una matriz vacía, una imagen de cuatro canales y una matriz de números flotantes. La validación comprueba la estructura. El orden real de los canales depende de quien proporciona la matriz.
 
+## Etapa 1 · Del archivo al píxel
+
+La [ventana](../image_processing/app/window.py) muestra una sesión en memoria.
+[Session](../image_processing/lab/session.py) conserva el original de solo
+lectura, la vista y las coordenadas. Los cambios de canal vuelven a tomar los
+valores del original. La entrada encadenada corresponde a la siguiente etapa.
+
+En **Comparar RGB**, el proceso de cálculo extrae tres planos independientes
+y los vuelve a reunir con `compose_rgb`. La sesión conserva esa reconstrucción.
+El [adaptador de imagen](../image_processing/adapters/images.py) interpreta la
+muestra de un canal como intensidad o como índice de una paleta de 256 colores.
+El selector actúa solo sobre la representación. Los cuatro visores comparten
+coordenadas y propagan los cambios de zoom y desplazamiento una sola vez.
+
+El [ejecutor](../image_processing/app/worker.py) usa un único proceso iniciado
+con `spawn`. Asocia una devolución de llamada a la tarea en curso. Una solicitud
+posterior retira esa devolución y reemplaza cualquier solicitud pendiente.
+Un temporizador entrega los resultados al hilo de Qt. El promedio de gris
+consulta una señal de cancelación al empezar cada fila. La lectura y los
+patrones pueden terminar en segundo plano, pero se descartan si caducaron.
+
+El [lector](../image_processing/adapters/images.py) valida la cabecera y
+las dimensiones antes de decodificar. Solo la transferencia al visor y la
+entrada de archivos usan QImage. El cálculo de color es independiente de Qt.
+El límite de 16 millones de píxeles equivale a 48 MB de muestras RGB por
+matriz. Entre procesos y vistas pueden coexistir varias copias. Hay que
+medir el consumo antes de elevar ese límite.
+
 ## Diseño previsto para v0.1.0
 
 Las siguientes responsabilidades describen el destino de la aplicación de escritorio en Python 3.13 y PyQt6. El cálculo deberá poder probarse sin abrir ventanas.

@@ -1,0 +1,120 @@
+"""Decodificación y transferencia de píxeles entre Qt y NumPy."""
+
+import numpy as np
+from PyQt6.QtCore import QFile, QIODevice
+from PyQt6.QtGui import QImage, QImageReader
+
+from image_processing.core.image import validate_image
+
+_MAX_PIXELS = 16_000_000
+_GRAY = QImage.Format.Format_Grayscale8
+_RGB = QImage.Format.Format_RGB888
+_INVALID = "La imagen está dañada o incompleta."
+_UNSUPPORTED = "Se admite PNG o JPEG estático de 8 bits en gris o RGB sin transparencia."
+
+
+def _check_png(file: QFile) -> None:
+    # Qt puede expandir paletas o leer solo el primer cuadro de un APNG.
+    header = bytes(file.peek(26))
+    if len(header) < 26 or header[8:16] != b"\x00\x00\x00\rIHDR":
+        raise ValueError(_INVALID)
+    if header[24] != 8 or header[25] not in (0, 2):
+        raise ValueError(_UNSUPPORTED)
+    offset = 8
+    size = file.size()
+    while offset + 12 <= size and file.seek(offset):
+        chunk = bytes(file.read(8))
+        if chunk[4:] in (b"acTL", b"tRNS"):
+            raise ValueError(_UNSUPPORTED)
+        if chunk[4:] == b"IEND":
+            if chunk[:4] == bytes(4) and bytes(file.read(4)) == bytes.fromhex("ae426082"):
+                return
+            break
+        offset += 12 + int.from_bytes(chunk[:4], "big")
+    raise ValueError(_INVALID)
+
+
+def _decode(file: QFile) -> QImage:
+    signature = bytes(file.peek(8))
+    if signature == b"\x89PNG\r\n\x1a\n":
+        _check_png(file)
+        codec = b"png"
+    elif signature.startswith(b"\xff\xd8"):
+        # El lector JPEG puede recuperar parcialmente una imagen truncada.
+        if not file.seek(file.size() - 2) or bytes(file.read(2)) != b"\xff\xd9":
+            raise ValueError(_INVALID)
+        codec = b"jpeg"
+    else:
+        raise ValueError(_UNSUPPORTED)
+    if not file.seek(0):
+        raise ValueError(_INVALID)
+    reader = QImageReader(file, codec)
+    reader.setAutoDetectImageFormat(False)
+    size = reader.size()
+    if size.isEmpty():
+        raise ValueError(_INVALID)
+    if size.width() * size.height() > _MAX_PIXELS:
+        raise ValueError("La imagen supera el límite de 16 megapíxeles.")
+    decoded = reader.read()
+    if decoded.isNull() or decoded.size() != size:
+        raise ValueError(_INVALID)
+    if decoded.format() == _GRAY:
+        return decoded
+    if decoded.format() not in (_RGB, QImage.Format.Format_RGB32):
+        raise ValueError(_UNSUPPORTED)
+    # Quitar el byte de relleno de RGB32 y conservar el orden R, G, B.
+    return decoded.convertToFormat(_RGB)
+
+
+def read_image(path: str) -> np.ndarray:
+    """Lee un PNG o JPEG local y devuelve una copia uint8 sin relleno de filas."""
+    file = QFile(path)
+    if not file.open(QIODevice.OpenModeFlag.ReadOnly):
+        raise ValueError("No se pudo abrir el archivo de imagen.")
+    try:
+        decoded = _decode(file)
+    finally:
+        file.close()
+    if decoded.isNull():
+        raise ValueError("No hay memoria suficiente para copiar la imagen.")
+    height, width = decoded.height(), decoded.width()
+    gray = decoded.format() == _GRAY
+    data = decoded.constBits()
+    data.setsize(decoded.sizeInBytes())
+    return np.ndarray(
+        (height, width) if gray else (height, width, 3),
+        dtype=np.uint8,
+        buffer=data,
+        strides=(decoded.bytesPerLine(), 1) if gray else (decoded.bytesPerLine(), 3, 1),
+    ).copy()
+
+
+def to_qimage(image: np.ndarray) -> QImage:
+    """Copia incluso vistas no contiguas a una imagen con memoria propia."""
+    validate_image(image)
+    height, width = image.shape[:2]
+    pixels = image.tobytes(order="C")
+    stride = width if image.ndim == 2 else width * 3
+    fmt = _GRAY if image.ndim == 2 else _RGB
+    result = QImage(pixels, width, height, stride, fmt).copy()
+    if result.isNull():
+        raise ValueError("No hay memoria suficiente para mostrar la imagen.")
+    return result
+
+
+def channel_image(plane: np.ndarray, channel: int, color: bool) -> QImage:
+    """Usa el valor de cada muestra como índice de la paleta de presentación."""
+    validate_image(plane)
+    if plane.ndim != 2 or channel not in (0, 1, 2):
+        raise ValueError("Se necesita un plano de intensidad y un canal R, G o B.")
+    if not color:
+        return to_qimage(plane)
+    height, width = plane.shape
+    pixels = plane.tobytes(order="C")
+    result = QImage(pixels, width, height, width, QImage.Format.Format_Indexed8).copy()
+    if result.isNull():
+        raise ValueError("No hay memoria suficiente para mostrar el canal.")
+    # Entradas opacas en orden ARGB. Solo se enciende el componente elegido.
+    shift = (16, 8, 0)[channel]
+    result.setColorTable([0xFF000000 | (v << shift) for v in range(256)])
+    return result

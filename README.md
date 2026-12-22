@@ -4,20 +4,32 @@ Laboratorio de procesamiento digital de imágenes y visión computacional. Cada
 práctica conectará una ecuación, un cálculo pequeño que se pueda comprobar a
 mano y un experimento interactivo.
 
-**Etapa 0 · Contrato de imágenes.** Ya se pueden validar matrices de píxeles y
-ejecutar las pruebas. La ventana PyQt6 y la lectura de archivos se incorporarán
-en la siguiente etapa.
+**Etapa 1 · Del archivo al píxel.** El visor PyQt6 permite abrir imágenes,
+generar cinco patrones, separar canales RGB, calcular el promedio en gris e
+inspeccionar la matriz de 5 × 5 que rodea al píxel seleccionado.
+**Comparar RGB** muestra los tres canales en color o en intensidad junto con
+la imagen recompuesta. El zoom y la selección se sincronizan en los cuatro paneles.
 
-## Primera comprobación
+## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un
-entorno aislado y ejecuta la suite.
+entorno aislado.
 
 ```sh
 python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -B -m unittest discover -s tests -v
+python -m image_processing
+```
+
+Elige **Generar patrón → Barras RGB** y selecciona la barra roja. Cambia a
+**Gris** y comprueba que la intensidad sea 85. La [primera práctica](docs/del-archivo-al-pixel.md)
+explica los controles, los límites de lectura y las operaciones paso a paso.
+
+## Pruebas
+
+```sh
+QT_QPA_PLATFORM=offscreen python -B -m unittest discover -s tests -v
 ```
 
 Prueba con una imagen gris de dos filas y tres columnas en el intérprete de Python.

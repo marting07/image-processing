@@ -1,0 +1,261 @@
+"""Ventana de inspección del laboratorio."""
+
+from functools import partial
+from pathlib import Path
+
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QKeySequence
+from PyQt6.QtWidgets import (
+    QFileDialog, QHBoxLayout, QLabel, QMainWindow, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
+)
+
+from image_processing.adapters import jobs
+from image_processing.adapters.images import channel_image, to_qimage
+from image_processing.app.canvas import ImageCanvas
+from image_processing.app.comparison import Comparison
+from image_processing.app.inspector import Inspector
+from image_processing.app.pattern_dialog import PATTERNS, PatternDialog
+from image_processing.app.style import STYLE
+from image_processing.app.worker import Worker
+from image_processing.lab.session import Session
+
+MODES = {
+    "original": "Original", "gray": "Gris", "r": "Rojo", "g": "Verde", "b": "Azul",
+    "compare": "Comparar RGB",
+}
+CHANNELS = ("r", "g", "b")
+
+
+def button(text, action, shortcut=None):
+    control = QPushButton(text)
+    control.setCursor(Qt.CursorShape.PointingHandCursor)
+    control.clicked.connect(lambda: action())
+    if shortcut:
+        control.setShortcut(QKeySequence(shortcut))
+        control.setToolTip(control.shortcut().toString(QKeySequence.SequenceFormat.NativeText))
+    return control
+
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Image Processing · Visión I")
+        self.resize(1160, 760)
+        self.setMinimumSize(920, 640)
+        self.setStyleSheet(STYLE)
+        self.session = None
+        self.worker = Worker(self)
+        self.worker.failed.connect(self._error)
+        base = QWidget(objectName="base")
+        self.setCentralWidget(base)
+        layout = QVBoxLayout(base)
+        layout.setSpacing(0)
+        layout.setContentsMargins(0, 0, 0, 0)
+        top = QWidget(objectName="top")
+        bar = QHBoxLayout(top)
+        bar.setContentsMargins(18, 13, 18, 13)
+        bar.addWidget(QLabel("Image Processing", objectName="brand"))
+        bar.addSpacing(12)
+        bar.addWidget(QLabel("Visión I   /   Del archivo al píxel", objectName="muted"))
+        bar.addStretch()
+        bar.addWidget(button("Generar patrón", self.choose_pattern, "Ctrl+N"))
+        open_button = button("Abrir imagen", self.choose_image, "Ctrl+O")
+        open_button.setObjectName("primary")
+        bar.addWidget(open_button)
+        layout.addWidget(top)
+
+        body = QHBoxLayout()
+        body.setSpacing(0)
+        layout.addLayout(body, 1)
+        stage = QVBoxLayout()
+        stage.setContentsMargins(18, 14, 0, 12)
+        stage.setSpacing(12)
+        body.addLayout(stage, 1)
+        self.canvas = ImageCanvas()
+        self.comparison = Comparison()
+        self.views = QStackedWidget()
+        self.views.addWidget(self.canvas)
+        self.views.addWidget(self.comparison)
+        self.inspector = Inspector()
+        body.addWidget(self.inspector)
+        toolbar = QHBoxLayout()
+        self.modes = {}
+        for key, label in MODES.items():
+            control = button(label, partial(self.show_mode, key))
+            control.setCheckable(True)
+            self.modes[key] = control
+            toolbar.addWidget(control)
+        toolbar.addStretch()
+        self.color = True
+        self.palettes = {}
+        for use_color, text in ((False, "Intensidad"), (True, "Color")):
+            control = button(text, partial(self.set_palette, use_color))
+            control.setCheckable(True)
+            control.setToolTip("Mostrar el componente aislado en su color" if use_color
+                               else "Mostrar cada componente como intensidad de gris")
+            self.palettes[use_color] = control
+            toolbar.addWidget(control)
+        stage.addLayout(toolbar)
+        stage.addWidget(self.views, 1)
+        footer = QHBoxLayout()
+        self.info = QLabel("Sin imagen", objectName="muted")
+        self.info.setTextFormat(Qt.TextFormat.PlainText)
+        footer.addWidget(self.info, 1)
+        self.zoom = QLabel("100 %", alignment=Qt.AlignmentFlag.AlignCenter)
+        self.zoom.setMinimumWidth(64)
+        footer.addWidget(button("−", lambda: self.active_canvas.zoom_out(), "Ctrl+-"))
+        footer.addWidget(self.zoom)
+        footer.addWidget(button("+", lambda: self.active_canvas.zoom_in(), "Ctrl++"))
+        footer.addWidget(button("1:1", lambda: self.active_canvas.actual_size(), "Ctrl+1"))
+        footer.addWidget(button("Ajustar", lambda: self.active_canvas.fit_image(), "Ctrl+0"))
+        stage.addLayout(footer)
+        self.status = QLabel(objectName="status")
+        self.status.setTextFormat(Qt.TextFormat.PlainText)
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.canvas.pixelSelected.connect(self.select_pixel)
+        self.inspector.selected.connect(self.select_pixel)
+        self.comparison.pixelSelected.connect(self.select_pixel)
+        for canvas in (self.canvas, self.comparison.canvases[0]):
+            canvas.zoomChanged.connect(self._zoom_changed)
+        self._sync()
+
+    def start_demo(self):
+        self.generate("waves", 640, 448)
+
+    @property
+    def active_canvas(self):
+        return self.canvas if self.views.currentWidget() is self.canvas else self.comparison.canvases[0]
+
+    def _zoom_changed(self, factor):
+        if self.sender() is not self.active_canvas:
+            return
+        self._show_zoom(factor)
+
+    def _show_zoom(self, factor):
+        self.zoom.setText(f"{100 * factor:.1f} %" if factor < 1 else f"{100 * factor:.0f} %")
+
+    def _sync(self):
+        session = self.session
+        self.inspector.setEnabled(session is not None)
+        for mode, control in self.modes.items():
+            control.setEnabled(session is not None and (mode == "original" or session.original.ndim == 3))
+            control.setChecked(session is not None and session.mode == mode)
+        for color, control in self.palettes.items():
+            active = session is not None and session.mode in (*CHANNELS, "compare")
+            control.setChecked(active and self.color == color)
+            control.setEnabled(active)
+        if session:
+            h, w = session.original.shape[:2]
+            fmt = "RGB" if session.original.ndim == 3 else "Gris"
+            short_name = self.info.fontMetrics().elidedText(session.name, Qt.TextElideMode.ElideMiddle, 250)
+            self.info.setText(f"{short_name}     ·     {w} × {h} px     ·     {fmt}     ·     uint8")
+            self.inspector.inspect(session)
+        self.status.setText("Clic para inspeccionar    ·    Arrastra para desplazar    ·    Rueda para ampliar")
+
+    def select_pixel(self, x, y):
+        if self.session is not None:
+            self.session.select(x, y)
+            if self.session.mode == "compare":
+                self.comparison.select(self.session)
+            else:
+                self.canvas.select_pixel(x, y)
+            self.inspector.inspect(self.session)
+
+    def _error(self, message):
+        self._sync()
+        self.status.setText(f"Error · {message}")
+
+    def _loaded(self, name, image):
+        try:
+            session = Session.open(name, image)
+            rendered = to_qimage(session.original)
+        except (ValueError, TypeError, MemoryError) as error:
+            self._error(str(error) or "Memoria insuficiente.")
+            return
+        self.session = session
+        self.views.setCurrentWidget(self.canvas)
+        self.comparison.clear()
+        self.canvas.set_image(rendered)
+        self.canvas.select_pixel(session.x, session.y)
+        self._sync()
+
+    def open_path(self, path):
+        self.status.setText("Cargando imagen…")
+        self.worker.submit(jobs.read_file, (str(path),), partial(self._loaded, Path(path).name))
+
+    def choose_image(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Abrir imagen", "", "Imágenes (*.png *.jpg *.jpeg *.PNG *.JPG *.JPEG)")
+        if path:
+            self.open_path(path)
+
+    def generate(self, kind, width, height):
+        self.status.setText("Generando patrón…")
+        self.worker.submit(jobs.generate, (kind, width, height), partial(self._loaded, PATTERNS[kind]))
+
+    def choose_pattern(self):
+        dialog = PatternDialog(self)
+        if dialog.exec():
+            self.generate(*dialog.parameters())
+
+    def show_mode(self, mode):
+        self._sync()
+        if self.session is None or (self.session.original.ndim == 2 and mode != "original"):
+            return
+        if mode == "original":
+            self.worker.discard()
+            self._display(mode, self.session.original)
+        else:
+            self.status.setText(f"Calculando vista · {MODES[mode]}…")
+            self.worker.submit(jobs.convert, (self.session.original, mode), partial(self._display, mode))
+
+    def set_palette(self, color):
+        """Cambia la representación sin alterar las matrices ni repetir el cálculo."""
+        session = self.session
+        if session is None or session.mode not in (*CHANNELS, "compare") or color == self.color:
+            self._sync()
+            return
+        try:
+            if session.mode == "compare":
+                images = self.comparison.frames(session.view, color, channels_only=True)
+                self.comparison.display(images, reset=False)
+            elif session.mode in CHANNELS:
+                image = channel_image(session.view, CHANNELS.index(session.mode), color)
+                self.canvas.set_image(image, reset=False)
+            self.color = color
+            self._sync()
+        except (ValueError, MemoryError) as error:
+            self._error(str(error) or "Memoria insuficiente.")
+
+    def _display(self, mode, image):
+        try:
+            if mode == "compare":
+                images = self.comparison.frames(image, self.color)
+            elif mode in CHANNELS:
+                rendered = channel_image(image, CHANNELS.index(mode), self.color)
+            else:
+                rendered = to_qimage(image)
+            if mode == "original":
+                self.session.restore()
+            else:
+                self.session.set_view(mode, image)
+        except (ValueError, TypeError, MemoryError) as error:
+            self._error(str(error) or "Memoria insuficiente.")
+            return
+        if mode == "compare":
+            self.views.setCurrentWidget(self.comparison)
+            self.comparison.display(images)
+            self.comparison.select(self.session)
+        else:
+            returning = self.views.currentWidget() is self.comparison
+            self.views.setCurrentWidget(self.canvas)
+            self.canvas.set_image(rendered, reset=False)
+            if returning:
+                self.comparison.clear()
+                self.canvas.select_pixel(self.session.x, self.session.y)
+                self._show_zoom(self.canvas.zoom_factor)
+        self._sync()
+
+    def closeEvent(self, event):
+        self.worker.shutdown()
+        super().closeEvent(event)
