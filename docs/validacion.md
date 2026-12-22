@@ -1,0 +1,86 @@
+# Etapa 6 · Validación del laboratorio
+
+La revisión de v0.1.0 cubre el visor, el encadenamiento explícito, la
+intensidad, las vecindades y la geometría. Registra el commit probado,
+el sistema, las versiones y cualquier fallo antes de decidir la publicación.
+
+## Empezar en un entorno limpio
+
+Desde la raíz del repositorio en macOS o Linux, elige un directorio nuevo
+fuera del repositorio para el entorno. En Linux hacen falta también las
+[bibliotecas del sistema que instala CI](../.github/workflows/test.yml).
+
+```sh
+git rev-parse HEAD
+python3.13 -m venv ../venv-validacion
+source ../venv-validacion/bin/activate
+python -VV
+python -m pip install --no-cache-dir --only-binary=:all: -r requirements.txt
+python -m pip check
+python -m pip freeze
+QT_QPA_PLATFORM=offscreen python -B -m unittest discover -s tests -v
+python -B -m validation.reference
+```
+
+Comprueba que se ejecutaron pruebas y que las cinco prácticas terminaron
+con código de salida 0. GitHub Actions usa el patrón sintético **Ondas RGB**
+de 512 × 512. El [recorrido](../validation/reference.py) activa los controles
+de PyQt6 y espera al proceso real. Cada tiempo incluye la aplicación de las
+operaciones, las transferencias y las verificaciones de esa práctica.
+
+## Repetir con Lena en local
+
+Usa la [copia local](../README.md#ejecutar-el-laboratorio) de 512 × 512.
+El primer comando exige esa muestra. El segundo abre la interfaz para
+revisar el zoom, las etiquetas y los diálogos con el ratón y el teclado.
+
+```sh
+python -B -m validation.reference --lena
+python -B -m image_processing
+```
+
+| Práctica | Control automático | Revisión visual |
+| --- | --- | --- |
+| [Visor](del-archivo-al-pixel.md) | Igualdad de cada plano y de la recomposición al alternar las paletas | El zoom y la selección se sincronizan en los cuatro paneles. |
+| [Experimentos](experimentos.md) | En el centro, comparar 255 − v con 255 − mín(255, v + 20). Restablecer recupera toda la entrada. | Solo la promoción cambia la entrada. |
+| [Intensidad](intensidad.md) | Contraste, gris, rango, dos sigmoides y umbral. Cada canal suma 262 144 muestras. | Inspeccionar las barras antes y después de activar Log. |
+| [Vecindades](vecindades.md) | Media y binomial de 9 × 9 con los tres bordes. Comparar el cálculo directo en dos esquinas y el centro con el filtro de dos pasadas. | Revisar los productos y el divisor en **Ver cálculo**. |
+| [Geometría](geometria.md) | Identidad exacta, esquina negra en giro de 25° y correspondencia de (250, 0) con (200, 0) en la proyectiva para ambos interpoladores. | Seguir el marcador de origen y revisar los pesos. |
+
+La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
+de 641 columnas. Un impulso que queda entre centros de la vista previa
+debe contribuir al filtrado. Se comprueban los empates de interpolación
+con resultados calculados a mano. Las [pruebas del ejecutor](../tests/test_worker.py)
+verifican actividad del bucle de Qt, cancelación, descarte de respuestas
+tardías, recuperación tras errores y cierre con tareas pendientes o activas.
+
+## Medir el límite de carga
+
+Ejecuta este control local por separado con memoria disponible. Crea dos
+PNG temporales y puede ocupar varios cientos de MiB por proceso.
+
+```sh
+python -B -m validation.memory
+```
+
+Una matriz RGB de 4000 × 4000 ocupa 48 000 000 bytes. El [control](../validation/memory.py)
+abre esa imagen, aplica el negativo y promueve el resultado. Una segunda
+imagen de 4001 × 4000 debe rechazarse sin perder la cadena. Después verifica
+la restauración y la salida normal del proceso al cerrar la ventana.
+
+El máximo de memoria residente (RSS) se mide por proceso con
+`getrusage(RUSAGE_SELF)`. El principal incluye la creación de los PNG.
+El hijo informa antes de cerrar. Los picos pueden ocurrir en momentos
+distintos y no deben sumarse como si fueran simultáneos. Esta medición
+solo cubre el flujo descrito. Conserva el límite de 16 millones de píxeles
+hasta evaluar otros tamaños, operaciones y equipos.
+
+## Antes de publicar
+
+- Revisar las pruebas y CodeQL del commit que se va a integrar.
+- Conservar fuera del repositorio la referencia, sus derivados y los registros
+  locales según la [política de seguridad](../SECURITY.md).
+- Registrar las comprobaciones manuales pendientes. La ejecución sin pantalla
+  no evalúa la legibilidad ni sustituye la revisión interactiva.
+- Verificar la revisión aprobada en `main` antes de crear una etiqueta.
+  Estos comandos no publican versiones.

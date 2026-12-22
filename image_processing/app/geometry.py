@@ -7,7 +7,7 @@ from PyQt6.QtWidgets import (
 
 from image_processing.app.matrix_editor import MatrixEditor, display_number
 from image_processing.lab.geometry import Geometry, INTERPOLATIONS, PRESETS
-from image_processing.operations.geometry import sampled_values, sampling_points
+from image_processing.operations.geometry import round_sample, sampled_values, sampling_points
 from image_processing.operations.matrix import IDENTITY, project
 
 
@@ -127,7 +127,7 @@ class SamplingDialog(QDialog):
                     table.addWidget(QLabel(text), i, j)
             layout.addLayout(table)
             values = sampled_values(image, points)
-            rounded = _numbers(int(v + 0.5) for v in values)
+            rounded = _numbers(round_sample(v) for v in values)
             text = f"Suma = {_numbers(values)}     →     Salida = {rounded}"
         else:
             text = "Fondo negro · El origen está fuera de la imagen o la división no es válida."

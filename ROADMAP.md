@@ -23,6 +23,9 @@ La [práctica de la etapa 4](docs/vecindades.md) compara la media y los pesos bi
 
 La [práctica de la etapa 5](docs/geometria.md) recorre las transformaciones afines y proyectivas y la interpolación.
 
+La [validación de la etapa 6](docs/validacion.md) distingue las pruebas
+automáticas de las comprobaciones locales previas a publicar v0.1.0.
+
 Después de v0.1.0 se abordarán convolución, correlación, Fourier, filtrado y
 aplicaciones. El [temario](docs/temario.md) detalla los cursos y la ruta de
 reconocimiento posterior.

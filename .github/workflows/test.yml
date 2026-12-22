@@ -25,9 +25,12 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0
       - name: Install dependencies
-        run: >-
+        run: |
           python -m pip install --only-binary=:all: -r requirements.txt
+          python -m pip check
       - name: Test core and headless desktop
         run: |
           python -B -c "import unittest; assert unittest.defaultTestLoader.discover('tests').countTestCases() > 0"
           python -B -m unittest discover -s tests -v
+      - name: Replay the five practices with synthetic RGB
+        run: python -B -m validation.reference

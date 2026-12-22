@@ -118,24 +118,29 @@ de entregarla al experimento. El [inspector](../image_processing/app/geometry.py
 reutiliza los vecinos y pesos del motor. La [práctica](geometria.md) especifica
 el centro, los ejes, el borde y la cuantización.
 
-## Diseño previsto para v0.1.0
+## Etapa 6 · Validación
 
-Las siguientes responsabilidades describen el destino de la aplicación de escritorio en Python 3.13 y PyQt6. El cálculo deberá poder probarse sin abrir ventanas.
+Los [controles de validación](validacion.md) utilizan la misma ventana y el
+mismo proceso que el laboratorio. Solo se invocan desde pruebas y comandos
+independientes. La aplicación no depende de `validation/`. El inspector y
+el motor comparten la [regla de desempate](geometria.md#empates-con-escalas-decimales).
 
-| Componente previsto | Responsabilidad y límite |
+## Diseño de v0.1.0
+
+El motor puede probarse sin abrir ventanas. La aplicación de escritorio usa Python 3.13 y PyQt6.
+
+| Componente | Responsabilidad y límite |
 | --- | --- |
-| `image_processing/core/` | Validación, saturación, coordenadas y bordes. Independiente de Qt, archivos y sesiones. |
+| `image_processing/core/` | Contrato de forma y tipo de imagen. Independiente de Qt, archivos y sesiones. |
 | `image_processing/operations/` | Funciones puras de color, estadísticas, intensidad, ventanas, interpolación y geometría. Dependen del núcleo y de aritmética básica. |
-| `image_processing/lab/` | Mantiene la sesión y decide qué solicitudes y respuestas siguen vigentes. Admite un ejecutor simulado. |
-| `image_processing/adapters/` | Decodifica imágenes, genera patrones y ejecuta tareas. El lector de Qt permanece fuera del proceso de cálculo. |
+| `image_processing/lab/` | Mantiene la sesión y decide qué solicitudes y respuestas siguen vigentes. |
+| `image_processing/adapters/` | Decodifica imágenes, genera patrones y ejecuta tareas. El proceso hijo decodifica con Qt y entrega matrices al visor. |
 | `image_processing/app/` | Presenta controles, vistas, histograma e inspector. Envía acciones a la sesión y representa el estado confirmado. |
 
-El arranque conectará lector, sesión y ejecutor. Las pruebas usarán patrones deterministas de impulso, rampa o tablero. Para PNG y JPEG se prevé limitar el lector a la decodificación y verificar formato, dimensiones y memoria antes de reemplazar la sesión.
+### Contratos numéricos
 
-### Contratos numéricos previstos
-
-- **Operaciones.** Cada transformación recibirá parámetros validados y producirá una imagen independiente de la entrada. Consultar un histograma entregará 256 conteos enteros por canal. La suma de los conteos de cada canal deberá igualar el número de píxeles.
-- **Cálculo manual.** NumPy servirá para reservar y copiar arreglos, consultar sus formas y tipos y acceder por índice. Las sumas, productos, histogramas, transformadas y operaciones matriciales se desarrollarán con recorridos propios y funciones escalares. Se excluyen las reducciones vectorizadas, `numpy.linalg`, `numpy.fft`, OpenCV y los filtros de Qt.
+- **Operaciones.** Cada transformación produce una imagen independiente de la entrada. El histograma entrega 256 conteos enteros por canal. La suma por canal debe igualar el número de píxeles.
+- **Cálculo manual.** NumPy permite reservar y copiar arreglos, consultar sus formas y tipos y acceder por índice. Los algoritmos usan recorridos propios y funciones escalares. Se excluyen las reducciones vectorizadas, `numpy.linalg`, `numpy.fft`, OpenCV y los filtros de Qt.
 - **Precisión.** Convertir cada muestra a entero o real de Python antes de operar. Acumular con precisión ampliada y cuantizar una sola vez al generar la imagen. Redondear los medios hacia arriba y saturar al intervalo de 0 a 255. Fourier requerirá un contrato posterior para datos reales y complejos.
 - **Coordenadas.** Leer la matriz como `imagen[y, x]`, con origen en el centro del píxel superior izquierdo, columna hacia la derecha y fila hacia abajo. El zoom solo modifica la vista.
 - **Geometría.** Compartir el recorrido inverso entre las transformaciones afines y proyectivas. Para cada píxel de destino, localizar su origen y aplicar vecino más cercano o interpolación bilineal. Mantener inicialmente las dimensiones de entrada. Rechazar matrices singulares y asignar fondo si la división homogénea es inválida. Explicitar el borde, el centro de giro, el sentido angular y el desempate del vecino.
@@ -154,7 +159,7 @@ El experimento distingue original, entrada activa, vista previa y resultado comp
 | Aplicar negativo | 130 | 125 |
 | Restablecer | 100 | Ninguno |
 
-### Comprobaciones propuestas
+### Casos de control
 
 - En una imagen constante de 90, la media de 3 × 3 en una esquina da 40 con extensión de ceros y 90 con réplica del borde.
 - En `[[0,10],[20,30]]`, la interpolación bilineal en `(0.25, 0.5)` da 12.5 antes de cuantizar y 13 después. Comparar cálculos flotantes pequeños con tolerancia absoluta de 10⁻⁹ y enteros por igualdad exacta.
