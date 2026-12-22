@@ -1,4 +1,4 @@
-"""Estado de un experimento de intensidad o vecindad, independiente de la interfaz."""
+"""Estado de un experimento, independiente de la interfaz."""
 
 from dataclasses import dataclass
 from itertools import count
@@ -6,6 +6,7 @@ from itertools import count
 import numpy as np
 
 from image_processing.core.image import validate_image
+from image_processing.lab.geometry import Geometry
 from image_processing.operations.neighborhood import WINDOW_SIZES
 
 
@@ -55,6 +56,8 @@ class Experiment:
     def reset(self) -> None:
         """Volver al original y a los parámetros iniciales."""
         self.operation = "brightness"
+        height, width = self.original.shape[:2]
+        self.geometry = Geometry.create(width, height)
         self.border = "replicate"
         self._settings = {key: op.default for key, op in OPERATIONS.items()}
         self.input = self.original
@@ -73,6 +76,8 @@ class Experiment:
 
     @property
     def delta(self) -> int:
+        if self.operation == "geometry":
+            return self.geometry.amount
         return self._settings[self.operation]
 
     @property
@@ -88,6 +93,19 @@ class Experiment:
     @property
     def neighborhood(self) -> bool:
         return self.operation in NEIGHBORHOODS
+
+    def configure_geometry(self, geometry: Geometry) -> bool:
+        if self.operation == "geometry" and self.geometry == geometry:
+            return False
+        self.geometry = geometry
+        self.operation = "geometry"
+        self._invalidate()
+        return True
+
+    def _invalidate(self):
+        self.cancel()
+        self.preview = None
+        self.can_promote = False
 
     def configure(self, operation: str, delta: int, *, border: str | None = None) -> bool:
         """Conservar el resultado anterior como referencia al cambiar parámetros."""
@@ -105,19 +123,19 @@ class Experiment:
             raise ValueError("El lado de la ventana debe ser impar.")
         if (operation, delta, border) == (self.operation, self.delta, self.border):
             return False
-        self.cancel()
+        self._invalidate()
         self.operation = operation
         self.border = border
         # Comparar los dos filtros sobre la misma ventana y el mismo borde.
         keys = NEIGHBORHOODS if self.neighborhood else (operation,)
         for key in keys:
             self._settings[key] = delta
-        self.preview = None
-        self.can_promote = False
         return True
 
     @property
     def label(self) -> str:
+        if self.operation == "geometry":
+            return self.geometry.label
         spec = OPERATIONS[self.operation]
         if self.neighborhood:
             return f"{spec.name} {self.delta} × {self.delta} · {BORDERS[self.border]}"

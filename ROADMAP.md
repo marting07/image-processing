@@ -21,6 +21,8 @@ La [práctica de la etapa 3](docs/intensidad.md) relaciona los cambios de intens
 
 La [práctica de la etapa 4](docs/vecindades.md) compara la media y los pesos binomiales con Lena.
 
+La [práctica de la etapa 5](docs/geometria.md) recorre las transformaciones afines y proyectivas y la interpolación.
+
 Después de v0.1.0 se abordarán convolución, correlación, Fourier, filtrado y
 aplicaciones. El [temario](docs/temario.md) detalla los cursos y la ruta de
 reconocimiento posterior.

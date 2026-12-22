@@ -25,6 +25,12 @@ y el filtro binomial con ventanas impares de 1 × 1 a 15 × 15. Elige entre
 ceros, réplica y reflexión. **Ver cálculo** muestra las muestras, los pesos
 y los productos del píxel seleccionado. Sigue la [práctica con Lena](docs/vecindades.md).
 
+**Etapa 5 · Geometría.** En **Experimentos → Geometría** aplica una rotación,
+traslación, escala, cizalla u homografía. Compara vecino más cercano y bilineal.
+**Matriz 3 × 3…** permite componer operaciones. **Ver cálculo** explica cómo se
+obtiene cada píxel de salida. La [práctica de geometría](docs/geometria.md)
+incluye el ejemplo proyectivo de Lena de la figura 1.20.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

@@ -1,6 +1,7 @@
-"""Práctica interactiva de intensidad y vecindades sobre una entrada explícita."""
+"""Prácticas interactivas sobre una entrada explícita."""
 
 from functools import partial
+from math import floor
 
 from PyQt6.QtCore import QSignalBlocker, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QImage
@@ -11,11 +12,14 @@ from PyQt6.QtWidgets import (
 from image_processing.adapters import jobs
 from image_processing.adapters.images import to_qimage
 from image_processing.app.canvas import ImageCanvas
+from image_processing.app.geometry import GeometryControls, SamplingDialog, source_at
 from image_processing.app.histogram import HistogramView
 from image_processing.app.neighborhood import NeighborhoodDialog
 from image_processing.lab.experiment import (
     BORDERS, NEIGHBORHOODS, OPERATIONS, Experiment,
 )
+from image_processing.lab.geometry import PRESETS
+from image_processing.operations.matrix import project
 from image_processing.operations.neighborhood import WINDOW_SIZES, normalization, weights
 
 
@@ -58,10 +62,12 @@ class ExperimentPanel(QWidget):
         groups = QHBoxLayout()
         self.intensity_button = QPushButton("Intensidad", checkable=True)
         self.neighborhood_button = QPushButton("Vecindades", checkable=True)
-        self.intensity_button.clicked.connect(partial(self._select_group, False))
-        self.neighborhood_button.clicked.connect(partial(self._select_group, True))
-        groups.addWidget(self.intensity_button)
-        groups.addWidget(self.neighborhood_button)
+        self.geometry_button = QPushButton("Geometría", checkable=True)
+        for button, group in ((self.intensity_button, "intensity"),
+                              (self.neighborhood_button, "neighborhood"),
+                              (self.geometry_button, "geometry")):
+            button.clicked.connect(partial(self._select_group, group))
+            groups.addWidget(button)
         groups.addStretch()
         self.histogram_button = QPushButton("Histogramas", checkable=True)
         self.histogram_button.toggled.connect(self._toggle_histograms)
@@ -93,7 +99,6 @@ class ExperimentPanel(QWidget):
         self.slider.valueChanged.connect(self.delta.setValue)
         self.delta.valueChanged.connect(self._change_delta)
         self.detail_button = QPushButton("Ver cálculo")
-        self.detail_button.setToolTip("Examinar las muestras, pesos y productos del píxel seleccionado")
         self.detail_button.clicked.connect(self._show_detail)
         tools.addWidget(self.detail_button)
         tools.addSpacing(14)
@@ -182,14 +187,21 @@ class ExperimentPanel(QWidget):
             options.addWidget(box)
             options.addSpacing(10)
         methods.addWidget(self.window_options)
+        self.geometry_controls = GeometryControls()
+        self.geometry_controls.changed.connect(self._configure_geometry)
+        methods.addWidget(self.geometry_controls)
         methods.addStretch()
         return methods
 
-    def _select_group(self, neighborhood):
-        if self.state.neighborhood == neighborhood:
+    def _select_group(self, group):
+        if group == "geometry":
+            self._configure_geometry(self.state.geometry)
+            return
+        active = "neighborhood" if self.state.neighborhood else "intensity"
+        if self.state.operation != "geometry" and group == active:
             self._controls()
-        else:
-            self._choose("mean" if neighborhood else "brightness")
+            return
+        self._choose("mean" if group == "neighborhood" else "brightness")
 
     def _change_window(self):
         self._configure(self.state.operation, self.size_box.currentData(), self.border_box.currentData())
@@ -198,9 +210,12 @@ class ExperimentPanel(QWidget):
         # La selección de la vista previa se expresa en coordenadas de la entrada.
         x, y = self._selected_center()
         state = self.state
-        dialog = NeighborhoodDialog(
-            state.input, x, y, state.operation, state.delta, state.border, self,
-        )
+        if state.operation == "geometry":
+            dialog = SamplingDialog(state.input, state.geometry, x, y, self)
+        else:
+            dialog = NeighborhoodDialog(
+                state.input, x, y, state.operation, state.delta, state.border, self,
+            )
         dialog.exec()
         dialog.deleteLater()
 
@@ -220,18 +235,25 @@ class ExperimentPanel(QWidget):
         self._original_frame = frame
         self.stop()
         self.state = state
+        self.geometry_controls.reset()
         self._x, self._y = x, y
         self._base(frame)
 
     def _controls(self):
         key = self.state.operation
-        spec = OPERATIONS[key]
+        geometry = key == "geometry"
         rgb = self.state.input.ndim == 3
         local = self.state.neighborhood
-        self.intensity_button.setChecked(not local)
+        self.intensity_button.setChecked(not local and not geometry)
+        self.geometry_button.setChecked(geometry)
+        self.geometry_controls.setVisible(geometry)
+        if geometry:
+            self.geometry_controls.sync(self.state)
         self.neighborhood_button.setChecked(local)
         self.window_options.setVisible(local)
-        self.detail_button.setVisible(local)
+        self.detail_button.setVisible(local or geometry)
+        self.detail_button.setToolTip("Inspeccionar el origen y los pesos de interpolación" if geometry
+                                      else "Examinar las muestras, pesos y productos del píxel seleccionado")
         current = self.state.result if self.state.can_promote else self.state.preview
         self.detail_button.setEnabled(not self._busy and current is not None and self._output is current)
         self.left.set_window_size(self.state.delta if local and self._stride == 1 else 0)
@@ -240,22 +262,33 @@ class ExperimentPanel(QWidget):
                 self.size_box.setCurrentIndex(self.size_box.findData(self.state.delta))
                 self.border_box.setCurrentIndex(self.border_box.findData(self.state.border))
         for name, button in self.buttons.items():
-            button.setVisible((name in NEIGHBORHOODS) == local)
+            button.setVisible(not geometry and (name in NEIGHBORHOODS) == local)
             button.setChecked(name == key)
         self.buttons["gray"].setEnabled(rgb)
         self.channel.setVisible(self.histogram_button.isChecked() and rgb)
+        if geometry:
+            spec = PRESETS[self.state.geometry.key]
+            suffix = spec.unit
+            adjustable = bool(spec.unit)
+        else:
+            spec = OPERATIONS[key]
+            suffix = " %" if key == "contrast" else ""
+            adjustable = bool(spec.parameter)
         with QSignalBlocker(self.delta), QSignalBlocker(self.slider):
-            self.delta.setSuffix(" %" if key == "contrast" else "")
+            self.delta.setSuffix(suffix)
             self.delta.setPrefix("β " if key == "sigmoid" else "")
             for control in (self.slider, self.delta):
-                control.setVisible(bool(spec.parameter))
-                control.setEnabled(bool(spec.parameter))
+                control.setVisible(adjustable)
+                control.setEnabled(adjustable)
                 control.setAccessibleName(spec.name)
                 control.setRange(spec.low, spec.high)
                 control.setValue(self.state.delta)
         self.cancel_button.setEnabled(self._busy)
         self.promote_button.setEnabled(self.state.can_promote and not self._busy)
-        if local:
+        if geometry:
+            self.formula.setText(self.state.geometry.formula)
+            self.formula.setToolTip("Recorrido inverso · Lienzo fijo, fondo negro fuera de la imagen")
+        elif local:
             vector = weights(key, self.state.delta)
             divisor = normalization(vector)
             numerator = "Σ v" if key == "mean" else "Σ (peso × v)"
@@ -306,6 +339,7 @@ class ExperimentPanel(QWidget):
         self._stride = 1
         self._output = None
         self._displayed_label = ""
+        self._mapping = self._result_mapping = None
         self._result_frame = None
         self._input_frame = frame
         self.left.set_image(frame)
@@ -319,8 +353,18 @@ class ExperimentPanel(QWidget):
         self.message.emit("Elige una operación y ajusta sus parámetros. Aplicar calcula la imagen completa.")
 
     def _select(self, x, y):
+        if self._mapping and self.sender() is self.left:
+            target = project(self._mapping.direct, x * self._stride, y * self._stride)
+            h, w = self._output.shape[:2]
+            if target is not None:
+                x, y = (floor(v / self._stride + 0.5) for v in target)
+            if target is None or not (0 <= x < w and 0 <= y < h):
+                self._readout()
+                self.message.emit("El punto elegido se proyecta fuera de la salida visible.")
+                return
         self._x, self._y = x * self._stride, y * self._stride
-        self.left.select_pixel(x, y)
+        if not self._mapping:
+            self.left.select_pixel(x, y)
         self.right.select_pixel(x, y)
         self._readout()
 
@@ -334,7 +378,14 @@ class ExperimentPanel(QWidget):
         pos = f"[{row}, {column}]"
         before = _value(self.state.input, column, row)
         after = before if self._output is None else _value(self._output, x, y)
-        self.input_value.setText(f"{pos}     {before}")
+        if self._mapping:
+            uv, points = source_at(self.state.input, self._mapping, column, row)
+            marker = (uv[0] / self._stride, uv[1] / self._stride) if points else None
+            self.left.mark_source(marker)
+            text = f"Origen (x, y) = ({uv[0]:.3f}, {uv[1]:.3f})" if points else "Sin muestra · Fondo negro"
+            self.input_value.setText(text)
+        else:
+            self.input_value.setText(f"{pos}     {before}")
         self.output_value.setText(f"{pos}     {after}")
         h, w = self.state.input.shape[:2]
         size = f"{w} × {h} px"
@@ -343,13 +394,22 @@ class ExperimentPanel(QWidget):
         self.dimensions.setText(size)
 
     def _change_delta(self, delta):
-        self._configure(self.state.operation, delta)
+        if self.state.operation == "geometry":
+            self.geometry_controls.adjust(delta)
+        else:
+            self._configure(self.state.operation, delta)
 
     def _choose(self, operation):
         self._configure(operation, self.state.setting(operation))
 
     def _configure(self, operation, delta, border=None):
-        if not self.state.configure(operation, delta, border=border):
+        self._schedule(self.state.configure(operation, delta, border=border))
+
+    def _configure_geometry(self, geometry):
+        self._schedule(self.state.configure_geometry(geometry))
+
+    def _schedule(self, changed):
+        if not changed:
             self._controls()
             return
         self._timer.stop()
@@ -373,8 +433,11 @@ class ExperimentPanel(QWidget):
         if not preview:
             self.message.emit("Aplicando a resolución completa…")
         receive = partial(self._receive, token, preview)
-        if state.neighborhood:
-            stride = state.stride if preview else 1
+        stride = state.stride if preview else 1
+        if state.operation == "geometry":
+            args = (state.input, state.geometry.direct, state.geometry.interpolation, stride)
+            self.worker.submit(jobs.geometry, args, receive)
+        elif state.neighborhood:
             args = (state.input, state.operation, state.delta, state.border, stride)
             self.worker.submit(jobs.neighborhood, args, receive)
         else:
@@ -394,10 +457,12 @@ class ExperimentPanel(QWidget):
             self.message.emit(f"Error · {error or 'Memoria insuficiente.'}")
             return
         self._busy = False
+        self._mapping = state.geometry if state.operation == "geometry" else None
         self._output = state.preview if preview else state.result
         self._show_pair(source, output, stride)
         if not preview:
             self._result_frame = output
+            self._result_mapping = self._mapping
         self._displayed_label = state.label
         kind = "Vista previa" if preview else "Resultado"
         self.output_title.setText(f"{kind}  ·  {self._displayed_label}")
@@ -412,8 +477,9 @@ class ExperimentPanel(QWidget):
         self.left.set_image(source, reset=reset)
         self.right.set_image(output, reset=reset)
         if reset:
-            for canvas in (self.left, self.right):
-                canvas.select_pixel(self._x // stride, self._y // stride)
+            self.right.select_pixel(self._x // stride, self._y // stride)
+        if not self._mapping:
+            self.left.mark_source((self._x // stride, self._y // stride))
         self._readout()
 
     def stop(self):
@@ -425,6 +491,7 @@ class ExperimentPanel(QWidget):
             self.state.cancel()
             self._busy = False
             if self.state.result is not None and not self.state.can_promote:
+                self._mapping = self._result_mapping
                 self._output = self.state.result
                 self._displayed_label = self.state.result_label
                 self._show_pair(self._input_frame, self._result_frame, 1)
@@ -451,4 +518,5 @@ class ExperimentPanel(QWidget):
     def _reset(self):
         self.stop()
         self.state.reset()
+        self.geometry_controls.reset()
         self._base(self._original_frame)
