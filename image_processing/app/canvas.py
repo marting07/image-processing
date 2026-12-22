@@ -19,6 +19,7 @@ class ImageCanvas(QWidget):
         self._zoom = 1.0
         self._fit = True
         self._center = QPointF()
+        self._window_size = 0
         self._selected = None
         self._press = None
         self._dragging = False
@@ -182,6 +183,11 @@ class ImageCanvas(QWidget):
             self.select_pixel(x, y)
             self.pixelSelected.emit(x, y)
 
+    def set_window_size(self, size):
+        """Marca la región de entrada cuando su lado permite distinguir el centro."""
+        self._window_size = size
+        self.update()
+
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.fillRect(self.rect(), QColor("#10151d"))
@@ -194,6 +200,13 @@ class ImageCanvas(QWidget):
         if self._selected is not None:
             marker = origin + self._selected * self._zoom
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            side = self._window_size * self._zoom
+            if side >= 14:
+                bounds = QRectF(0, 0, side, side)
+                bounds.moveCenter(marker)
+                for color, width in ((Qt.GlobalColor.black, 3), (QColor("#65e3cc"), 1.5)):
+                    painter.setPen(QPen(color, width))
+                    painter.drawRect(bounds)
             for color, width in ((Qt.GlobalColor.black, 3), (Qt.GlobalColor.white, 1)):
                 painter.setPen(QPen(color, width))
                 painter.drawEllipse(marker, 5.0, 5.0)

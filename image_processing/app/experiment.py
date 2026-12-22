@@ -1,4 +1,4 @@
-"""Práctica interactiva de operadores puntuales sobre una entrada explícita."""
+"""Práctica interactiva de intensidad y vecindades sobre una entrada explícita."""
 
 from functools import partial
 
@@ -12,7 +12,11 @@ from image_processing.adapters import jobs
 from image_processing.adapters.images import to_qimage
 from image_processing.app.canvas import ImageCanvas
 from image_processing.app.histogram import HistogramView
-from image_processing.lab.experiment import OPERATIONS, Experiment
+from image_processing.app.neighborhood import NeighborhoodDialog
+from image_processing.lab.experiment import (
+    BORDERS, NEIGHBORHOODS, OPERATIONS, Experiment,
+)
+from image_processing.operations.neighborhood import WINDOW_SIZES, normalization, weights
 
 
 def _value(image, x, y):
@@ -51,18 +55,14 @@ class ExperimentPanel(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(18, 16, 18, 14)
         layout.setSpacing(10)
-        methods = QHBoxLayout()
-        self.buttons = {}
-        for key, spec in OPERATIONS.items():
-            button = QPushButton(spec.name, checkable=True)
-            button.clicked.connect(partial(self._choose, key))
-            self.buttons[key] = button
-            methods.addWidget(button)
-        self.brightness_button = self.buttons["brightness"]
-        self.negative_button = self.buttons["negative"]
-        self.contrast_button = self.buttons["contrast"]
-        self.threshold_button = self.buttons["threshold"]
-        methods.addStretch()
+        groups = QHBoxLayout()
+        self.intensity_button = QPushButton("Intensidad", checkable=True)
+        self.neighborhood_button = QPushButton("Vecindades", checkable=True)
+        self.intensity_button.clicked.connect(partial(self._select_group, False))
+        self.neighborhood_button.clicked.connect(partial(self._select_group, True))
+        groups.addWidget(self.intensity_button)
+        groups.addWidget(self.neighborhood_button)
+        groups.addStretch()
         self.histogram_button = QPushButton("Histogramas", checkable=True)
         self.histogram_button.toggled.connect(self._toggle_histograms)
         self.channel = QComboBox()
@@ -71,13 +71,14 @@ class ExperimentPanel(QWidget):
             self.channel.addItem(name, key)
         self.channel.currentIndexChanged.connect(self._draw_counts)
         self.channel.hide()
-        methods.addWidget(self.histogram_button)
-        methods.addWidget(self.channel)
+        groups.addWidget(self.histogram_button)
+        groups.addWidget(self.channel)
         self.log_button = QPushButton("Log", checkable=True)
         self.log_button.setToolTip("Escala logarítmica en ambos histogramas. Conserva los conteos.")
         self.log_button.hide()
-        methods.addWidget(self.log_button)
-        layout.addLayout(methods)
+        groups.addWidget(self.log_button)
+        layout.addLayout(groups)
+        layout.addLayout(self._build_methods())
 
         tools = QHBoxLayout()
         self.formula = QLabel(objectName="note")
@@ -91,6 +92,10 @@ class ExperimentPanel(QWidget):
             tools.addWidget(control, 1 if control is self.slider else 0)
         self.slider.valueChanged.connect(self.delta.setValue)
         self.delta.valueChanged.connect(self._change_delta)
+        self.detail_button = QPushButton("Ver cálculo")
+        self.detail_button.setToolTip("Examinar las muestras, pesos y productos del píxel seleccionado")
+        self.detail_button.clicked.connect(self._show_detail)
+        tools.addWidget(self.detail_button)
         tools.addSpacing(14)
         self.cancel_button = QPushButton("Cancelar")
         self.cancel_button.clicked.connect(self.cancel)
@@ -148,6 +153,57 @@ class ExperimentPanel(QWidget):
         actions.addWidget(self.promote_button)
         layout.addLayout(actions)
 
+    def _build_methods(self):
+        methods = QHBoxLayout()
+        self.buttons = {}
+        for key, spec in OPERATIONS.items():
+            button = QPushButton(spec.name, checkable=True)
+            button.clicked.connect(partial(self._choose, key))
+            self.buttons[key] = button
+            methods.addWidget(button)
+        self.brightness_button = self.buttons["brightness"]
+        self.negative_button = self.buttons["negative"]
+        self.contrast_button = self.buttons["contrast"]
+        self.threshold_button = self.buttons["threshold"]
+
+        self.size_box = QComboBox()
+        self.border_box = QComboBox()
+        for size in WINDOW_SIZES:
+            self.size_box.addItem(f"{size} × {size}", size)
+        for key, name in BORDERS.items():
+            self.border_box.addItem(name, key)
+        self.window_options = QWidget()
+        options = QHBoxLayout(self.window_options)
+        options.setContentsMargins(12, 0, 0, 0)
+        for title, box in (("Ventana", self.size_box), ("Borde", self.border_box)):
+            box.setAccessibleName(title)
+            box.currentIndexChanged.connect(self._change_window)
+            options.addWidget(QLabel(title))
+            options.addWidget(box)
+            options.addSpacing(10)
+        methods.addWidget(self.window_options)
+        methods.addStretch()
+        return methods
+
+    def _select_group(self, neighborhood):
+        if self.state.neighborhood == neighborhood:
+            self._controls()
+        else:
+            self._choose("mean" if neighborhood else "brightness")
+
+    def _change_window(self):
+        self._configure(self.state.operation, self.size_box.currentData(), self.border_box.currentData())
+
+    def _show_detail(self):
+        # La selección de la vista previa se expresa en coordenadas de la entrada.
+        x, y = self._selected_center()
+        state = self.state
+        dialog = NeighborhoodDialog(
+            state.input, x, y, state.operation, state.delta, state.border, self,
+        )
+        dialog.exec()
+        dialog.deleteLater()
+
     def clear(self):
         self.stop()
         self._clear_counts()
@@ -171,7 +227,20 @@ class ExperimentPanel(QWidget):
         key = self.state.operation
         spec = OPERATIONS[key]
         rgb = self.state.input.ndim == 3
+        local = self.state.neighborhood
+        self.intensity_button.setChecked(not local)
+        self.neighborhood_button.setChecked(local)
+        self.window_options.setVisible(local)
+        self.detail_button.setVisible(local)
+        current = self.state.result if self.state.can_promote else self.state.preview
+        self.detail_button.setEnabled(not self._busy and current is not None and self._output is current)
+        self.left.set_window_size(self.state.delta if local and self._stride == 1 else 0)
+        if local:
+            with QSignalBlocker(self.size_box), QSignalBlocker(self.border_box):
+                self.size_box.setCurrentIndex(self.size_box.findData(self.state.delta))
+                self.border_box.setCurrentIndex(self.border_box.findData(self.state.border))
         for name, button in self.buttons.items():
+            button.setVisible((name in NEIGHBORHOODS) == local)
             button.setChecked(name == key)
         self.buttons["gray"].setEnabled(rgb)
         self.channel.setVisible(self.histogram_button.isChecked() and rgb)
@@ -186,8 +255,15 @@ class ExperimentPanel(QWidget):
                 control.setValue(self.state.delta)
         self.cancel_button.setEnabled(self._busy)
         self.promote_button.setEnabled(self.state.can_promote and not self._busy)
-        self.formula.setText("Salida = " + _formula(key, self.state.delta))
-        self.formula.setToolTip("v representa la intensidad de cada canal de entrada.")
+        if local:
+            vector = weights(key, self.state.delta)
+            divisor = normalization(vector)
+            numerator = "Σ v" if key == "mean" else "Σ (peso × v)"
+            self.formula.setText(f"Salida = {numerator} / {divisor}     ·     Por canal")
+            self.formula.setToolTip("Cada peso es el producto de los coeficientes de fila y columna.")
+        else:
+            self.formula.setText("Salida = " + _formula(key, self.state.delta))
+            self.formula.setToolTip("v representa la intensidad de cada canal de entrada.")
 
     def _toggle_histograms(self, visible):
         for chart in self.charts:
@@ -229,6 +305,7 @@ class ExperimentPanel(QWidget):
         self._clear_counts()
         self._stride = 1
         self._output = None
+        self._displayed_label = ""
         self._result_frame = None
         self._input_frame = frame
         self.left.set_image(frame)
@@ -247,9 +324,13 @@ class ExperimentPanel(QWidget):
         self.right.select_pixel(x, y)
         self._readout()
 
+    def _selected_center(self):
+        step = self._stride
+        return self._x // step * step, self._y // step * step
+
     def _readout(self):
-        x, y = self._x // self._stride, self._y // self._stride
-        row, column = y * self._stride, x * self._stride
+        column, row = self._selected_center()
+        x, y = column // self._stride, row // self._stride
         pos = f"[{row}, {column}]"
         before = _value(self.state.input, column, row)
         after = before if self._output is None else _value(self._output, x, y)
@@ -267,15 +348,14 @@ class ExperimentPanel(QWidget):
     def _choose(self, operation):
         self._configure(operation, self.state.setting(operation))
 
-    def _configure(self, operation, delta):
-        if (operation, delta) == (self.state.operation, self.state.delta):
+    def _configure(self, operation, delta, border=None):
+        if not self.state.configure(operation, delta, border=border):
             self._controls()
             return
         self._timer.stop()
         if self._busy:
             self.worker.discard()
         self._clear_counts()
-        self.state.configure(operation, delta)
         if self._output is not None:
             self.output_title.setText(f"Anterior  ·  {self._displayed_label}")
         self._busy = True
@@ -288,15 +368,18 @@ class ExperimentPanel(QWidget):
         self._timer.stop()
         state = self.state
         token = state.begin(preview)
-        source = state.sample() if preview else state.input
         self._busy = True
         self._controls()
         if not preview:
             self.message.emit("Aplicando a resolución completa…")
-        self.worker.submit(
-            jobs.transform, (source, state.operation, state.delta),
-            partial(self._receive, token, preview),
-        )
+        receive = partial(self._receive, token, preview)
+        if state.neighborhood:
+            stride = state.stride if preview else 1
+            args = (state.input, state.operation, state.delta, state.border, stride)
+            self.worker.submit(jobs.neighborhood, args, receive)
+        else:
+            source = state.sample() if preview else state.input
+            self.worker.submit(jobs.transform, (source, state.operation, state.delta), receive)
 
     def _receive(self, token, preview, image):
         state = self.state

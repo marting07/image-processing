@@ -20,6 +20,11 @@ sigmoide y el umbral. Activa **Histogramas** para inspeccionar los 256
 niveles de la entrada y la salida. La [tercera práctica](docs/intensidad.md)
 incluye experimentos con Lena en RGB y en gris.
 
+**Etapa 4 · Vecindades.** En **Experimentos → Vecindades** compara la media
+y el filtro binomial con ventanas impares de 1 × 1 a 15 × 15. Elige entre
+ceros, réplica y reflexión. **Ver cálculo** muestra las muestras, los pesos
+y los productos del píxel seleccionado. Sigue la [práctica con Lena](docs/vecindades.md).
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un
