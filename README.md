@@ -10,6 +10,12 @@ inspeccionar la matriz de 5 × 5 que rodea al píxel seleccionado.
 **Comparar RGB** muestra los tres canales en color o en intensidad junto con
 la imagen recompuesta. El zoom y la selección se sincronizan en los cuatro paneles.
 
+**Etapa 1B · Representación.** En el inspector de una imagen RGB, abre
+**Matriz RGB y PPM…**. Elige seis píxeles de Lena o el ejemplo de colores,
+edita una copia y compara las tripletas con su texto P3. La
+[práctica de representación](docs/representacion.md) muestra cómo abrir
+archivos PPM ASCII y contrastar operadores puntuales y de ventana.
+
 **Etapa 2 · Experimentos.** Compara la entrada y la salida de brillo o
 negativo. **Aplicar** calcula a resolución completa y **Usar resultado como
 entrada** permite encadenar. La [segunda práctica](docs/experimentos.md)
