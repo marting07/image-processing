@@ -98,3 +98,21 @@ def geometry(image, direct, interpolation, stride):
         image, direct, interpolation, stride=stride,
         cancelled=_cancel.is_set if _cancel is not None else None,
     )
+
+
+def fourier(region, channel, method, centered, logarithmic):
+    from image_processing.lab.fourier import analyze
+
+    return analyze(
+        region, channel, method, centered, logarithmic,
+        cancelled=_cancel.is_set if _cancel is not None else None,
+    )
+
+
+def fourier_views(coefficients, centered, logarithmic):
+    from image_processing.operations.spectrum import spectrum_views
+
+    return spectrum_views(
+        coefficients, centered=centered, logarithmic=logarithmic,
+        cancelled=_cancel.is_set if _cancel is not None else None,
+    )

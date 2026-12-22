@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-La primera versión prevista, v0.1.0, reúne las unidades 1 y 2 de Visión
+La primera versión publicada, [v0.1.0](https://github.com/marting07/image-processing/releases/tag/v0.1.0), reúne las unidades 1 y 2 de Visión
 Computacional I y añade histogramas. Cada etapa tiene su propia solicitud
 de cambios y se verifica sobre el último commit.
 
@@ -33,7 +33,14 @@ bidimensionales. Se comprueba la orientación con un impulso y un núcleo
 asimétrico. La media y el binomial directos deben coincidir píxel por píxel
 con las dos pasadas separables de la etapa 4.
 
-Después se abordarán Fourier, filtrado y aplicaciones. El [temario](docs/temario.md) detalla los cursos y la ruta de
+## Unidad 4 de Visión I · Fourier
+
+La [etapa 8](docs/fourier.md) compara DFT y FFT, inspecciona magnitud y
+fase y mide la reconstrucción con la transformada inversa. Una constante
+solo aporta continua. En dimensiones compatibles se contrastan ambas
+transformadas sobre las mismas muestras.
+
+Después se abordarán filtrado y aplicaciones. El [temario](docs/temario.md) detalla los cursos y la ruta de
 reconocimiento posterior.
 
 ## Inicio de Visión Computacional II

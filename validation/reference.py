@@ -24,7 +24,7 @@ def practice(name):
 
 
 def select(box, value):
-    index = box.findData(value)
+    index = next((i for i in range(box.count()) if box.itemData(i) == value), -1)
     require(index >= 0, f"Opción desconocida {value}.")
     box.setCurrentIndex(index)
 
@@ -166,6 +166,30 @@ def kernels(panel, original):
             require(result[256, 256, channel] == expected, f"Orientación incorrecta en {method}.")
 
 
+def fourier(window, original):
+    previous = window.experiment.state.result
+    window.fourier_button.click()
+    dialog = window.fourier
+    try:
+        wait(window.worker, "la FFT")
+        result = dialog.analysis
+        require(result is not None and result.plane.shape == (512, 512)
+                and np.array_equal(result.plane, result.restored) and result.maximum < 1e-8,
+                "La inversa de la FFT no recuperó el plano completo.")
+        select(dialog.region, (64, 64))
+        select(dialog.channel, "r")
+        select(dialog.method, "compare")
+        dialog.run.click()
+        wait(window.worker, "la comparación de Fourier")
+        sample = dialog.analysis
+        require(sample is not None and sample.difference < 1e-7
+                and np.array_equal(sample.restored, original[224:288, 224:288, 0]),
+                "Diferencia inesperada en la región central de 64 × 64.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "El análisis cambió el experimento.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -189,6 +213,8 @@ def main():
             geometry(panel, original)
         with practice("7 · Convolución y correlación"):
             kernels(panel, original)
+        with practice("8 · FFT, DFT e inversa"):
+            fourier(window, original)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

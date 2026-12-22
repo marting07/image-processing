@@ -40,6 +40,11 @@ núcleo de 3 × 3, edita los pesos y comprueba cómo cambia el relieve de
 Lena al girar el núcleo. La [práctica de convolución](docs/convolucion.md)
 incluye un impulso para comprobar la orientación a mano.
 
+**Etapa 8 · Fourier.** Abre **Fourier** para comparar la DFT directa con
+la FFT radix 2. Inspecciona la magnitud, la fase, el aporte de un píxel
+y el error de la inversa. La [práctica con Lena](docs/fourier.md) comienza
+con la imagen completa y después compara los métodos en un recorte central.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un
