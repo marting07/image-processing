@@ -1,0 +1,45 @@
+# Itinerario de procesamiento de imágenes
+
+La etapa 0 prepara la validación de matrices. La meta de v0.1.0 abarca las dos primeras unidades de Visión I e incorpora histogramas. Las prácticas y sus comprobaciones son propuestas del proyecto. Las horas corresponden a los programas académicos de la Facultad de Ingeniería Eléctrica de la UMSNH.
+
+Las referencias por sección remiten a los [apuntes de Visión de Félix Calderón Solorio, 22 de noviembre de 2021](https://lc.fie.umich.mx/~calderon/vision/Notas/vision.pdf). Si el servidor docente no está disponible, consulta la [copia de Internet Archive del 10 de julio de 2025](https://web.archive.org/web/20250710153946id_/https://lc.fie.umich.mx/~calderon/vision/Notas/vision.pdf). El documento reúne métodos de varios temas en un solo volumen. Cada práctica deberá identificar la ecuación, sus supuestos, el cálculo manual y una prueba reproducible.
+
+## Visión Computacional I
+
+El [programa IA7720-T](https://escolar.fie.umich.mx/20242024/coordacademia/programa.php?materia=IA7720-T&nombre_materia=Visi%C3%B3n%20Computacional%20I) distribuye 48 horas en seis unidades.
+
+| Unidad | Práctica propuesta | Cómo comprobarla | Apuntes |
+| --- | --- | --- | --- |
+| 1. Representación y visualización · 4 h | Generar un patrón RGB, inspeccionar sus canales y calcular el gris por promedio. | El rojo puro da 85 y un tono neutro conserva su intensidad con cualquier zoom. | §§ 1.1 y 1.2.1 |
+| 2. Operadores y geometría · 8 h | Explorar brillo, negativo, contraste lineal y sigmoide, umbral, ventanas e interpolación. Componer transformaciones afines y aplicar una homografía dada. | Comparar el histograma antes y después. Verificar una media local, la identidad y una traslación entera. | §§ 1.2 y 1.3 |
+| 3. Convolución y correlación · 10 h | Desarrollar las sumas discretas y ensayar un núcleo asimétrico sobre un impulso. | Comprobar la orientación del núcleo y comparar el cálculo directo con el separable cuando proceda. | Caps. 2–4 |
+| 4. Fourier · 10 h | Calcular la DFT y su inversa, visualizar magnitud y fase y construir una FFT. | Una constante solo tiene componente continua. Medir el error de reconstrucción y comparar ambas transformadas en tamaños compatibles. | Cap. 5 |
+| 5. Filtrado · 8 h | Aplicar filtros pasa bajas y pasa altas en los dominios espacial y frecuencial. | Un pasa altas ideal anula una constante con borde periódico. Comparar métodos con la misma extensión de borde. | Caps. 5 y 7 |
+| 6. Aplicaciones · 8 h | Introducir registro paramétrico, estereoscopía, flujo óptico y segmentación. | Crear pares desplazados y máscaras sintéticas para contrastar alineación, disparidad, movimiento y regiones. | § 8.1 para registro |
+
+## Visión Computacional II
+
+El [programa IA7721-T](https://escolar.fie.umich.mx/20242024/coordacademia/programa.php?materia=IA7721-T&nombre_materia=Visi%C3%B3n%20Computacional%20II) requiere Visión I. Sus cinco unidades suman 48 horas.
+
+| Unidad | Práctica propuesta | Cómo comprobarla |
+| --- | --- | --- |
+| 1. Puntos y líneas · 9 h | Obtener derivadas, tensor de estructura y valores propios de una matriz simétrica de 2 × 2. | Comparar una zona uniforme, un borde y una esquina. Medir la orientación de una línea conocida. |
+| 2. Regularización · 9 h | Resolver un mismo problema por Gauss-Seidel, gradiente conjugado y Fourier cuando el modelo y los bordes lo permitan. | Comparar residuos, convergencia y error de reconstrucción. |
+| 3. Flujo óptico · 10 h | Estudiar el método de Horn y su extensión multiescala. | Medir el error del desplazamiento en regiones con textura y sin oclusiones. |
+| 4. Registro · 10 h | Alinear pares deformados mediante modelos afines, proyectivos y no paramétricos. | Reservar puntos de control para medir el error después de la alineación. |
+| 5. Segmentación · 10 h | Delimitar regiones mediante histogramas y grafos. | Dividir el área de intersección con la máscara esperada entre el área de unión. |
+
+La sección 7.11 aporta un ejemplo de regularización con membrana. Las secciones 1.3 y 8.1 y el [tutorial de registro paramétrico de Romero y Calderón](https://dep.fie.umich.mx/~calderon/personales/Articulos/2007_tutorial.pdf) apoyan el estudio del registro. Queda por documentar la bibliografía específica de estereoscopía y de los métodos de Visión II que exceden estos materiales.
+
+Como ampliaciones se prevén el mapa log-polar, la estimación de homografías por correspondencias, las imágenes integrales, el muestreo, la transformada de coseno, las wavelets y la calibración de cámara.
+
+## Tercer plan del proyecto · Reconocimiento general y facial
+
+Esta extensión independiente propone construir los métodos paso a paso a partir de los resultados de Visión I y II.
+
+1. **Reconocimiento general.** Segmentar figuras sintéticas, describirlas mediante área y proporciones, calcular distancias y asignar la clase más cercana. Evaluar con figuras reservadas y una matriz de confusión.
+2. **Reconocimiento facial.** Trabajar localmente con rostros sintéticos o muestras autorizadas. Alinear puntos de referencia, normalizar intensidad, extraer descriptores y comparar distancias manualmente. Fijar el umbral con ejemplos de validación y medir falsas aceptaciones y rechazos en pares distintos. Mantener las muestras personales fuera del repositorio.
+3. **Caracteres manuscritos y objetos.** Comparar métodos estadísticos con un perceptrón multicapa y una red convolucional pequeña. Implementar a mano la propagación, la pérdida, los gradientes y la actualización de pesos. Verificar gradientes con diferencias finitas antes de entrenar.
+4. **Identificación facial.** Distinguir verificación de pares e identificación en una galería. Separar las sesiones de inscripción y consulta, y reservar personas ausentes de la galería para evaluar el rechazo de desconocidos. Usar muestras de voluntarios con consentimiento. Mantener las imágenes y sus derivados fuera de GitHub.
+
+En cada experimento se separarán entrenamiento, validación y prueba antes de producir variaciones. Las versiones de una misma imagen permanecerán juntas.
