@@ -13,6 +13,7 @@ from image_processing.adapters import jobs
 from image_processing.adapters.images import channel_image, to_qimage
 from image_processing.app.canvas import ImageCanvas
 from image_processing.app.comparison import Comparison
+from image_processing.app.experiment import ExperimentPanel
 from image_processing.app.inspector import Inspector
 from image_processing.app.pattern_dialog import PATTERNS, PatternDialog
 from image_processing.app.style import STYLE
@@ -56,17 +57,26 @@ class MainWindow(QMainWindow):
         bar.setContentsMargins(18, 13, 18, 13)
         bar.addWidget(QLabel("Image Processing", objectName="brand"))
         bar.addSpacing(12)
-        bar.addWidget(QLabel("Visión I   /   Del archivo al píxel", objectName="muted"))
+        self.section = QLabel("Visión I   /   Del archivo al píxel", objectName="muted")
+        bar.addWidget(self.section)
         bar.addStretch()
+        self.experiment_button = button("Experimentos", self._toggle_experiment, "Ctrl+E")
+        bar.addWidget(self.experiment_button)
         bar.addWidget(button("Generar patrón", self.choose_pattern, "Ctrl+N"))
         open_button = button("Abrir imagen", self.choose_image, "Ctrl+O")
         open_button.setObjectName("primary")
         bar.addWidget(open_button)
         layout.addWidget(top)
 
-        body = QHBoxLayout()
+        self.pages = QStackedWidget()
+        layout.addWidget(self.pages, 1)
+        self.inspection = QWidget()
+        self.experiment = ExperimentPanel(self.worker)
+        self.pages.addWidget(self.inspection)
+        self.pages.addWidget(self.experiment)
+        body = QHBoxLayout(self.inspection)
+        body.setContentsMargins(0, 0, 0, 0)
         body.setSpacing(0)
-        layout.addLayout(body, 1)
         stage = QVBoxLayout()
         stage.setContentsMargins(18, 14, 0, 12)
         stage.setSpacing(12)
@@ -113,11 +123,32 @@ class MainWindow(QMainWindow):
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
+        self.experiment.message.connect(self.status.setText)
         self.canvas.pixelSelected.connect(self.select_pixel)
         self.inspector.selected.connect(self.select_pixel)
         self.comparison.pixelSelected.connect(self.select_pixel)
         for canvas in (self.canvas, self.comparison.canvases[0]):
             canvas.zoomChanged.connect(self._zoom_changed)
+        self._sync()
+
+    def _toggle_experiment(self):
+        self.worker.discard()
+        if self.pages.currentWidget() is self.inspection:
+            if self.experiment.state is None:
+                try:
+                    self.experiment.load(self.session.original, self.session.x, self.session.y)
+                except (MemoryError, ValueError, TypeError) as error:
+                    self._error(str(error) or "Memoria insuficiente.")
+                    return
+            self.pages.setCurrentWidget(self.experiment)
+            self.experiment_button.setText("Volver al visor")
+            self.section.setText("Visión I   /   Experimentos")
+        else:
+            self.experiment.stop()
+            self.pages.setCurrentWidget(self.inspection)
+            self.experiment_button.setText("Experimentos")
+            self.section.setText("Visión I   /   Del archivo al píxel")
+        self.experiment_button.setShortcut(QKeySequence("Ctrl+E"))
         self._sync()
 
     def start_demo(self):
@@ -137,6 +168,8 @@ class MainWindow(QMainWindow):
 
     def _sync(self):
         session = self.session
+        self.experiment_button.setEnabled(session is not None)
+        self.pages.setEnabled(True)
         self.inspector.setEnabled(session is not None)
         for mode, control in self.modes.items():
             control.setEnabled(session is not None and (mode == "original" or session.original.ndim == 3))
@@ -151,7 +184,10 @@ class MainWindow(QMainWindow):
             short_name = self.info.fontMetrics().elidedText(session.name, Qt.TextElideMode.ElideMiddle, 250)
             self.info.setText(f"{short_name}     ·     {w} × {h} px     ·     {fmt}     ·     uint8")
             self.inspector.inspect(session)
-        self.status.setText("Clic para inspeccionar    ·    Arrastra para desplazar    ·    Rueda para ampliar")
+        if self.pages.currentWidget() is self.experiment:
+            self.status.setText("Ajusta el brillo o elige Negativo. Aplicar calcula la imagen completa.")
+        else:
+            self.status.setText("Clic para inspeccionar    ·    Arrastra para desplazar    ·    Rueda para ampliar")
 
     def select_pixel(self, x, y):
         if self.session is not None:
@@ -163,6 +199,7 @@ class MainWindow(QMainWindow):
             self.inspector.inspect(self.session)
 
     def _error(self, message):
+        self.experiment.stop()
         self._sync()
         self.status.setText(f"Error · {message}")
 
@@ -170,6 +207,10 @@ class MainWindow(QMainWindow):
         try:
             session = Session.open(name, image)
             rendered = to_qimage(session.original)
+            if self.pages.currentWidget() is self.experiment:
+                self.experiment.load(session.original, session.x, session.y, rendered)
+            else:
+                self.experiment.clear()
         except (ValueError, TypeError, MemoryError) as error:
             self._error(str(error) or "Memoria insuficiente.")
             return
@@ -180,8 +221,14 @@ class MainWindow(QMainWindow):
         self.canvas.select_pixel(session.x, session.y)
         self._sync()
 
+    def _start_loading(self, message):
+        self.experiment.stop()
+        self.pages.setEnabled(False)
+        self.experiment_button.setEnabled(False)
+        self.status.setText(message)
+
     def open_path(self, path):
-        self.status.setText("Cargando imagen…")
+        self._start_loading("Cargando imagen…")
         self.worker.submit(jobs.read_file, (str(path),), partial(self._loaded, Path(path).name))
 
     def choose_image(self):
@@ -190,7 +237,7 @@ class MainWindow(QMainWindow):
             self.open_path(path)
 
     def generate(self, kind, width, height):
-        self.status.setText("Generando patrón…")
+        self._start_loading("Generando patrón…")
         self.worker.submit(jobs.generate, (kind, width, height), partial(self._loaded, PATTERNS[kind]))
 
     def choose_pattern(self):
@@ -257,5 +304,6 @@ class MainWindow(QMainWindow):
         self._sync()
 
     def closeEvent(self, event):
+        self.experiment.stop()
         self.worker.shutdown()
         super().closeEvent(event)

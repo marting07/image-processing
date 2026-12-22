@@ -1,7 +1,7 @@
 # image-processing
 
 Laboratorio de procesamiento digital de imágenes y visión computacional. Cada
-práctica conectará una ecuación, un cálculo pequeño que se pueda comprobar a
+práctica conecta una ecuación, un cálculo pequeño que se pueda comprobar a
 mano y un experimento interactivo.
 
 **Etapa 1 · Del archivo al píxel.** El visor PyQt6 permite abrir imágenes,
@@ -9,6 +9,11 @@ generar cinco patrones, separar canales RGB, calcular el promedio en gris e
 inspeccionar la matriz de 5 × 5 que rodea al píxel seleccionado.
 **Comparar RGB** muestra los tres canales en color o en intensidad junto con
 la imagen recompuesta. El zoom y la selección se sincronizan en los cuatro paneles.
+
+**Etapa 2 · Experimentos.** Compara la entrada y la salida de brillo o
+negativo. **Aplicar** calcula a resolución completa y **Usar resultado como
+entrada** permite encadenar. La [segunda práctica](docs/experimentos.md)
+muestra por qué el negativo de 100 da 155 y el de 100 con brillo +20 da 135.
 
 ## Ejecutar el laboratorio
 
