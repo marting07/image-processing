@@ -61,14 +61,14 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 
 | Apartado | Pág. | Tema | Etapa | Estado inicial | Evidencia | Control de cierre |
 | --- | ---: | --- | --- | --- | --- | --- |
-| 1.1 | 1 | Creación de Imágenes | 1B | Parcial | [PAT](#ref-pat) | Generar una matriz y explicar su traducción a píxeles. Completar PPM. |
-| 1.1.1 | 1 | Manejo de colores RGB | 1B | Con evidencia | [RGB](#ref-rgb) | Separar y recomponer canales sin alterar ninguna muestra. |
-| 1.1.2 | 3 | La escala de gris | 1B | Con evidencia | [RGB](#ref-rgb) | Verificar gris 85 para rojo puro y conservar grises neutros. |
-| 1.1.3 | 3 | Formato PPM para imágenes | 1B | Pendiente | — | Interpretar P3 con comentarios y seis tripletas. Detectar datos truncados. |
-| 1.1.4 | 4 | Interfase para desplegar imágenes en Java | 1B | Adaptado | [GUI](#ref-gui) | Mostrar la matriz en PyQt6 y verificar el píxel al ampliar. Registrar la equivalencia con Java. |
-| 1.2 | 4 | Operadores Sobre imágenes | 1B | Con evidencia | [INT](#ref-int) · [WIN](#ref-win) | Comparar una operación puntual con otra que lee vecinos. |
-| 1.2.1 | 4 | Operadores puntuales sobre Imágenes | 1B | Con evidencia | [INT](#ref-int) | Comprobar extremos del rango 10–50 y punto medio de la sigmoide. |
-| 1.2.2 | 6 | Operadores de Ventana sobre imágenes | 1B | Con evidencia | [WIN](#ref-win) | Obtener nueve valores de 20 con una media 3 × 3 sobre un impulso de 180. |
+| 1.1 | 1 | Creación de Imágenes | 1B | Parcial | [PAT](#ref-pat) · [Verificado](#apartado-11) | Generar una matriz y explicar su traducción a píxeles. Completar PPM. |
+| 1.1.1 | 1 | Manejo de colores RGB | 1B | Con evidencia | [RGB](#ref-rgb) · [Verificado](#apartado-111) | Separar y recomponer canales sin alterar ninguna muestra. |
+| 1.1.2 | 3 | La escala de gris | 1B | Con evidencia | [RGB](#ref-rgb) · [Verificado](#apartado-112) | Verificar gris 85 para rojo puro y conservar grises neutros. |
+| 1.1.3 | 3 | Formato PPM para imágenes | 1B | Pendiente | [Verificado](#apartado-113) | Interpretar P3 con comentarios y seis tripletas. Detectar datos truncados. |
+| 1.1.4 | 4 | Interfase para desplegar imágenes en Java | 1B | Adaptado | [GUI](#ref-gui) · [Verificado](#apartado-114) | Mostrar la matriz en PyQt6 y verificar el píxel al ampliar. Registrar la equivalencia con Java. |
+| 1.2 | 4 | Operadores Sobre imágenes | 1B | Con evidencia | [INT](#ref-int) · [WIN](#ref-win) · [Verificado](#apartado-12) | Comparar una operación puntual con otra que lee vecinos. |
+| 1.2.1 | 4 | Operadores puntuales sobre Imágenes | 1B | Con evidencia | [INT](#ref-int) · [Verificado](#apartado-121) | Comprobar extremos del rango 10–50 y punto medio de la sigmoide. |
+| 1.2.2 | 6 | Operadores de Ventana sobre imágenes | 1B | Con evidencia | [WIN](#ref-win) · [Verificado](#apartado-122) | Obtener nueve valores de 20 con una media 3 × 3 sobre un impulso de 180. |
 | 1.3 | 7 | Transformaciones Geométricas | 5B | Parcial | [GEO](#ref-geo) | Completar log-polar y estimación a partir de puntos. |
 | 1.3.1 | 7 | Transformación Afín | 5B | Con evidencia | [GEO](#ref-geo) | Componer giro y traslación y comprobar los centros resultantes. |
 | 1.3.2 | 11 | Interpolación | 5B | Con evidencia | [GEO](#ref-geo) | Contrastar vecino y bilineal en índices fraccionarios y en la última fila. |
@@ -247,3 +247,84 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 | 9.4.3 | 185 | Ejemplo | 11B | Pendiente | — | Reproducir la matriz de la página 185 y acotar el residuo del producto RQ. |
 | 9.4.4 | 186 | Cálculo del modelo utilizando puntos 3D - 2D | 11B | Pendiente | — | Construir el sistema 3D–2D normalizado y detectar rango insuficiente y configuraciones degeneradas. |
 | 9.4.5 | 187 | Ejemplo | 11B | Pendiente | — | Reproyectar las correspondencias del ejemplo y medir el error en píxeles tras deshomogeneizar. |
+
+## Seguimiento 1B
+
+[PR #18](https://github.com/marting07/image-processing/pull/18) · [Revisión probada 61bee54](https://github.com/marting07/image-processing/commit/61bee542b4240a2f6fe56a8173b683874a3ce3cf) · [Comandos de reproducción](representacion.md#repetir-las-comprobaciones)
+
+Se comprobaron los ocho criterios de representación con imágenes sintéticas,
+igualdad exacta después de cuantizar y la convención de redondeo de la
+[práctica](representacion.md). Pasaron las 30 pruebas dirigidas y las
+289 de la suite local con Qt sin pantalla a 1× y 2×. Los resultados
+observados coincidieron con los esperados en cada caso. Se conservan los
+estados iniciales de la tabla y los recuentos de partida.
+
+<a id="apartado-11"></a>
+
+### 1.1 · Muestra y matriz
+
+Parcial → **Verificado**. El recorte de hasta 3 × 2 reprodujo exactamente las tripletas del centro y de las cuatro esquinas de una vista invertida. Se verificó también el texto P3 de la matriz de seis colores.
+
+[Muestra y matriz](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/image_processing/lab/representation.py) · [test_center_and_corners_in_reversed_read_only_view](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/tests/test_rgb_patch.py#L25) · [test_example_and_canonical_text](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/tests/test_rgb_patch.py#L12) · [Experimento](representacion.md#a-tomar-una-muestra-de-la-imagen)
+
+<a id="apartado-111"></a>
+
+### 1.1.1 · Canales
+
+Con evidencia → **Verificado**. Los tres planos extraídos coincidieron con los esperados. La recomposición recuperó las 18 muestras RGB sin cambios.
+
+[Canales](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/image_processing/operations/color.py) · [test_rgb_round_trip_and_equal_gray_for_distinct_colors](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/tests/test_representation.py#L13) · [Experimento](representacion.md#c-verificar-el-visor-y-los-canales)
+
+<a id="apartado-112"></a>
+
+### 1.1.2 · Gris
+
+Con evidencia → **Verificado**. El rojo puro y (30, 90, 135) dieron 85. Los neutros 0, 127, 128 y 255 conservaron su valor.
+
+[Gris](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/image_processing/operations/color.py) · [test_rgb_round_trip_and_equal_gray_for_distinct_colors](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/tests/test_representation.py#L13) · [Experimento](representacion.md#c-verificar-el-visor-y-los-canales)
+
+<a id="apartado-113"></a>
+
+### 1.1.3 · Lector P3
+
+Pendiente → **Verificado**. Se recuperaron los seis píxeles en orden RGB con comentarios y separadores mixtos. Se rechazaron datos truncados y sobrantes. La sesión y el resultado anterior sobrevivieron al rechazo.
+
+[Lector P3](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/image_processing/adapters/ppm.py) · [test_six_rgb_triplets](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/tests/test_ppm.py#L14) · [test_missing_extra_and_invalid_samples](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/tests/test_ppm.py#L55) · [test_truncated_file_preserves_experiment](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/tests/test_representation_window.py#L113) · [Experimento](representacion.md#b-leer-las-seis-tripletas)
+
+<a id="apartado-114"></a>
+
+### 1.1.4 · Visor PyQt6
+
+Adaptado → **Verificado**. A 32× se seleccionaron los seis centros y coincidieron las seis coordenadas y colores. Se comprobó en PyQt6 la función de visualización del ejemplo Java.
+
+[Visor PyQt6](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/image_processing/app/window.py) · [test_six_pixels_at_zoom_match_inspector](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/tests/test_representation_window.py#L43) · [Lienzo](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/image_processing/app/canvas.py) · [Experimento](representacion.md#c-verificar-el-visor-y-los-canales)
+
+<a id="apartado-12"></a>
+
+### 1.2 · Operadores
+
+Con evidencia → **Verificado**. Ante el mismo impulso, la sigmoide con β = 10 produjo 251 solo en el centro y la media afectó nueve posiciones. La sigmoide seguida de media dio nueve valores de 28. El orden inverso dio todo cero.
+
+[Operadores](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/image_processing/adapters/jobs.py) · [test_point_and_window_support_and_order_on_one_impulse](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/tests/test_representation.py#L45) · [Puntual](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/image_processing/operations/point.py) · [Ventana](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/image_processing/operations/neighborhood.py) · [Experimento](representacion.md#d-comparar-un-punto-y-una-ventana)
+
+<a id="apartado-121"></a>
+
+### 1.2.1 · Rango y sigmoide
+
+Con evidencia → **Verificado**. El rango llevó 0 y 255 a 10 y 50. El punto medio 127,5 se redondeó a 128 con β = 0. Con β = 100 las entradas 127 y 128 dieron 103 y 152.
+
+[Rango y sigmoide](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/image_processing/operations/point.py) · [test_range_and_sigmoid_on_the_same_gray_levels](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/tests/test_representation.py#L34) · [test_sigmoid_endpoints_and_center](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/tests/test_intensity.py#L99) · [Experimento](representacion.md#d-comparar-un-punto-y-una-ventana)
+
+<a id="apartado-122"></a>
+
+### 1.2.2 · Media
+
+Con evidencia → **Verificado**. El impulso de 180 en 5 × 5 produjo nueve valores centrales de 20 al aplicar una media 3 × 3 con borde cero. Las otras 16 posiciones conservaron cero.
+
+[Media](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/image_processing/operations/neighborhood.py) · [test_point_and_window_support_and_order_on_one_impulse](https://github.com/marting07/image-processing/blob/61bee542b4240a2f6fe56a8173b683874a3ce3cf/tests/test_representation.py#L45) · [Experimento](representacion.md#d-comparar-un-punto-y-una-ventana)
+
+**Pendientes.** Ninguno de los ocho controles de 1B queda abierto.
+La práctica limita la edición a una copia de hasta seis tripletas y la
+lectura a P3 ASCII. El siguiente bloque, 5B, empieza en el apartado 1.3.
+Los selectores de archivos de Registro y Estéreo reutilizan el lector
+sin cambiar sus algoritmos ni la cobertura de sus apartados.
