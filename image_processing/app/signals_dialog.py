@@ -5,8 +5,9 @@ from PyQt6.QtWidgets import (
     QDialog, QHBoxLayout, QLabel, QPushButton, QSlider, QStackedWidget, QVBoxLayout,
 )
 
+from image_processing.app.sequence_dialog import SequenceDialog
 from image_processing.app.signal_controls import ProfileControls, SystemControls, WaveControls, choice
-from image_processing.app.signal_plot import COLORS, SignalPlot
+from image_processing.app.signal_plot import SignalPlot, legend_text, neighborhood_text
 
 
 class SignalsDialog(QDialog):
@@ -74,6 +75,11 @@ class SignalsDialog(QDialog):
         footer = QHBoxLayout()
         footer.addWidget(QLabel("Selecciona una muestra en cualquiera de las gráficas. "
                                 "El análisis conserva la imagen y la cadena.", objectName="muted"), 1)
+        self.explore = QPushButton("Explorar 7C…")
+        self.explore.setToolTip("Correlación y convolución del perfil activo")
+        self.explore.clicked.connect(self._open_sequence)
+        footer.addWidget(self.explore)
+        self.sequence = None
         close = QPushButton("Volver")
         close.clicked.connect(self.reject)
         footer.addWidget(close)
@@ -86,9 +92,19 @@ class SignalsDialog(QDialog):
         self.bottom.sampleSelected.connect(self._select)
         self._refresh()
 
+    def _open_sequence(self):
+        self.sequence = SequenceDialog(self.profile, self.data.source.series[0], self.slider.value(), self)
+        self.sequence.finished.connect(self._finish_sequence)
+        self.sequence.open()
+
+    def _finish_sequence(self):
+        self.sequence.deleteLater()
+        self.sequence = None
+
     def _refresh(self):
         self.controls.setCurrentIndex(self.mode.currentIndex())
         panel = self.controls.currentWidget()
+        self.explore.setVisible(panel is self.profile)
         self.data, selected = panel.build()
         self.formula.setText(self.data.formula)
         self.detail.setText(self.data.detail)
@@ -114,23 +130,7 @@ class SignalsDialog(QDialog):
         elif self.controls.currentWidget() is self.wave:
             caption += f"    ·    t = {self.data.source.axis[j]:.6g} s"
         if self.controls.currentWidget() is not self.profile:
-            self._neighborhood(i)
+            self.controls.currentWidget().samples.setText(neighborhood_text(self.data.result, i))
         self.index.setText(caption)
         for label, graph, position in zip(self.legends, (self.data.source, self.data.result), (j, i)):
-            values = []
-            for name, series, color in zip(graph.names, graph.series, COLORS):
-                values.append(f'<span style="color:{color}">● &nbsp;{name} &nbsp;<b>{series[position]:.6g}</b></span>')
-            label.setText("&nbsp; &nbsp; ".join(values))
-
-    def _neighborhood(self, index):
-        graph = self.data.result
-        start = max(0, min(index - 2, len(graph.axis) - 5))
-        labels = ("n", *graph.names)
-        rows = ["<tr>" + "".join(f"<th>{name}</th>" for name in labels) + "</tr>"]
-        for i in range(start, min(start + 5, len(graph.axis))):
-            bg = ' bgcolor="#23504e"' if i == index else ""
-            cells = (graph.axis[i], *(trace[i] for trace in graph.series))
-            rows.append(f"<tr{bg}>" + "".join(
-                f'<td align="center">{v:.5g}</td>' for v in cells) + "</tr>")
-        table = '<table width="100%" cellspacing="2" cellpadding="3">' + "".join(rows) + "</table>"
-        self.controls.currentWidget().samples.setText(table)
+            label.setText(legend_text(graph, position))

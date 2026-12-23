@@ -4,6 +4,10 @@
 Esta práctica abre la unidad 3 de Visión I. Sigue los apartados 4.1.3,
 4.2, 4.4, 4.5 y 4.6 de los [apuntes de Félix Calderón](temario.md).
 
+La [etapa 7C](laboratorio-7c.md) añade sumas 1D sobre el perfil, explica
+cómo alinear los índices con el núcleo centrado y desglosa la suma por
+filas en **Ver cálculo**.
+
 ## Comparar con Lena
 
 1. Abre la [referencia local](../README.md#ejecutar-el-laboratorio) y entra en

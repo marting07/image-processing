@@ -56,6 +56,12 @@ o columna, separar las partes par e impar y comparar operadores. La
 [práctica interactiva](docs/laboratorio-7b.md) enlaza las gráficas con
 los ejemplos de [señales](docs/senales.md) y [sistemas](docs/sistemas.md).
 
+**Etapa 7C · Correlación y convolución.** En **Señales → Perfil de imagen →
+Explorar 7C…** recorre cada producto, compara tres políticas de borde y
+localiza máximos empatados. La [práctica 7C](docs/laboratorio-7c.md)
+conecta los perfiles con las sumas por fila del inspector 2D y permite
+medir ganancia y fase de un filtro.
+
 **Etapa 8 · Fourier.** Abre **Fourier** para comparar la DFT directa con
 la FFT radix 2. Inspecciona la magnitud, la fase, el aporte de un píxel
 y el error de la inversa. La [práctica con Lena](docs/fourier.md) comienza

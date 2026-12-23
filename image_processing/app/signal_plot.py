@@ -12,6 +12,30 @@ COLORS = ("#65e3cc", "#ffc36a", "#c4a0ff", "#73adff")
 _BACKGROUND = "#111922"
 
 
+def legend_text(graph, index):
+    values = []
+    for name, trace, color in zip(graph.names, graph.series, COLORS):
+        value = "—" if index is None else f"{trace[index]:.6g}"
+        values.append(f'<span style="color:{color}">● {name} &nbsp;<b>{value}</b></span>')
+    return " &nbsp; ".join(values)
+
+
+def sample_table(names, rows, active=None):
+    lines = ["<tr>" + "".join(f"<th>{name}</th>" for name in names) + "</tr>"]
+    for row in rows:
+        bg = ' bgcolor="#23504e"' if row[0] == active else ""
+        cells = "".join(f'<td align="center">{v}</td>' for v in row)
+        lines.append(f"<tr{bg}>{cells}</tr>")
+    return '<table width="100%" cellpadding="3" cellspacing="2">' + "".join(lines) + "</table>"
+
+
+def neighborhood_text(graph, index):
+    start = max(0, min(index - 2, len(graph.axis) - 5))
+    rows = [(graph.axis[i], *(f"{s[i]:.5g}" for s in graph.series))
+            for i in range(start, min(start + 5, len(graph.axis)))]
+    return sample_table(("n", *graph.names), rows, graph.axis[index])
+
+
 def _ticks(low, high, divisions):
     """Graduaciones en múltiplos de 1, 2 o 5 por potencia de diez."""
     target = (high - low) / divisions
@@ -33,20 +57,22 @@ class SignalPlot(QWidget):
         self.setAccessibleName("Gráfica de señales")
         self.setCursor(Qt.CursorShape.CrossCursor)
         self._xs = ()
+        self._marks = ()
         self._selected = None
 
-    def set_series(self, xs, traces, xlabel, *, stems=False, selected=None):
+    def set_series(self, xs, traces, xlabel, *, stems=False, selected=None, extent=0):
         """Recibe abscisas crecientes y de una a cuatro trazas de igual longitud."""
         if not xs or not 1 <= len(traces) <= len(COLORS) or any(
             len(trace) != len(xs) for trace in traces
         ):
             raise ValueError("Se necesitan de una a cuatro trazas completas.")
+        self._marks = ()
         self._xs = xs
         self._traces = traces
         self._xlabel = xlabel
         self._stems = stems
-        self._low = min(0, *(min(trace) for trace in traces))
-        self._high = max(0, *(max(trace) for trace in traces))
+        self._low = min(-extent, *(min(trace) for trace in traces))
+        self._high = max(extent, *(max(trace) for trace in traces))
         if self._low == self._high:
             self._low, self._high = -1, 1
         self.set_selected(selected)
@@ -61,6 +87,11 @@ class SignalPlot(QWidget):
             values = ", ".join(f"{trace[index]:g}" for trace in self._traces)
             description += f" · {self._xs[index]:g} → {values}"
         self.setAccessibleDescription(description)
+        self.update()
+
+    def mark_samples(self, positions):
+        """Resalta muestras que intervienen en la suma seleccionada."""
+        self._marks = tuple(positions)
         self.update()
 
     def _plot(self):
@@ -157,6 +188,12 @@ class SignalPlot(QWidget):
             else:
                 painter.setPen(QPen(QColor(color), 1.8))
                 painter.drawPolyline(points)
+
+        if self._marks:
+            painter.setPen(QPen(QColor(COLORS[1]), 2))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            for i in self._marks:
+                painter.drawEllipse(QPointF(columns[i], py(self._traces[0][i])), 6.5, 6.5)
 
         if self._selected is not None:
             x = columns[self._selected]
