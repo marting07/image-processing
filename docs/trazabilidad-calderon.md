@@ -196,12 +196,12 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 | 6.2.3 | 136 | Ejemplo de aplicación | 8D | Pendiente | [Verificado](#apartado-623) | Filtrar la sinusoidal con ruido reproducible y medir el error antes y después. |
 | 6.2.4 | 137 | Transformada Discreta Coseno en dos Dimensiones | 8D | Pendiente | [Verificado](#apartado-624) | Comparar suma 2D directa con dos pasadas 1D sobre una matriz rectangular. |
 | 6.2.5 | 138 | Compresión de Imágenes utilizando TDC | 8D | Pendiente | [Verificado](#apartado-625) | Variar los coeficientes retenidos en bloques y medir error y proporción retenida. |
-| 6.3 | 139 | Transformada Wavelet | 8E | Pendiente | — | Separar aproximación y detalle mediante filtros de análisis y submuestreo. |
-| 6.3.1 | 141 | Ejemplo | 8E | Pendiente | — | Resolver las ocho muestras con semisuma y semidiferencia. Registrar la discrepancia final 10/16 entre texto y tabla. |
-| 6.3.2 | 141 | Antitransformada Wavelet | 8E | Pendiente | — | Invertir cada nivel y reconstruir incluso un impulso en el extremo. |
-| 6.3.3 | 142 | Transformada Wavelet para compresión de señales | 8E | Pendiente | — | Umbralizar detalles y medir error de reconstrucción frente a coeficientes retenidos. |
-| 6.3.4 | 142 | Transformada Wavelet en dos dimensiones | 8E | Pendiente | — | Verificar las cuatro subbandas con franjas horizontales y verticales. |
-| 6.3.5 | 146 | Ejemplo de compresión de Imágenes | 8E | Pendiente | — | Comparar máscaras y niveles sobre Lena local y una matriz de referencia sintética. |
+| 6.3 | 139 | Transformada Wavelet | 8E | Pendiente | [Verificado](#apartado-63) | Separar aproximación y detalle mediante filtros de análisis y submuestreo. |
+| 6.3.1 | 141 | Ejemplo | 8E | Pendiente | [Verificado](#apartado-631) | Resolver las ocho muestras con semisuma y semidiferencia. Registrar la discrepancia final 10/16 entre texto y tabla. |
+| 6.3.2 | 141 | Antitransformada Wavelet | 8E | Pendiente | [Verificado](#apartado-632) | Invertir cada nivel y reconstruir incluso un impulso en el extremo. |
+| 6.3.3 | 142 | Transformada Wavelet para compresión de señales | 8E | Pendiente | [Verificado](#apartado-633) | Umbralizar detalles y medir error de reconstrucción frente a coeficientes retenidos. |
+| 6.3.4 | 142 | Transformada Wavelet en dos dimensiones | 8E | Pendiente | [Verificado](#apartado-634) | Verificar las cuatro subbandas con franjas horizontales y verticales. |
+| 6.3.5 | 146 | Ejemplo de compresión de Imágenes | 8E | Pendiente | [Verificado](#apartado-635) | Comparar máscaras y niveles sobre Lena local y una matriz de referencia sintética. |
 
 ## 7. Filtros
 
@@ -1373,3 +1373,93 @@ sin cambiar su cobertura. Las fracciones miden posiciones. La cuantización
 y la codificación de archivos quedan fuera de la práctica. En 8E se
 compararán las wavelets con la DCT a igual fracción retenida. El flujo
 óptico permanece en pausa.
+
+## Seguimiento 8E
+
+[PR #27](https://github.com/marting07/image-processing/pull/27) · [Revisión probada 4dd2313](https://github.com/marting07/image-processing/commit/4dd23138e7a7ac15d11e534da0bfee7df64418c2) · [Controles reproducibles](laboratorio-8e.md#controles-reproducibles) · [wavelet_examples](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/validation/reference.py#L473) · [Señal](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/image_processing/app/wavelet_signal.py) · [Visor 2D](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/image_processing/app/wavelets.py) · [study](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/image_processing/lab/wavelet_study.py#L34)
+
+Las seis filas 6.3–6.3.5 incorporan su estado vigente en Evidencia sin
+modificar el estado histórico. Pasaron 590 pruebas, incluidas 30 nuevas,
+a escalas 1× y 2×. El recorrido público usa Ondas RGB. Se repitió con la
+copia local de Lena sin publicar archivos ni resultados derivados de ella.
+
+<a id="apartado-63"></a>
+
+### 6.3 · Análisis y submuestreo
+
+Pendiente → **Verificado**. En (0, 1) la semisuma fue 0,5 y
+la semidiferencia −0,5. Sobre 24 muestras, cada aproximación coincidió
+con el promedio independiente por bloques de 2, 4 y 8 muestras dentro de
+10⁻¹². Se divide únicamente la aproximación, conservando los detalles.
+
+[haar_analysis](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/image_processing/operations/wavelet.py#L28) · [test_filter_phase](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet.py#L23) · [test_block_means_and_roundtrip](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet.py#L51) · [Derivación y experimento](senal-8e.md#s63)
+
+<a id="apartado-631"></a>
+
+### 6.3.1 · Dos lecturas del ejemplo
+
+Pendiente → **Verificado**. Con la última muestra 16 del
+cuadro 6.5 se obtuvo (35, −3, 16, 10, 8, −8, 0, 12). Al sustituirla por
+el 10 del enunciado, el primer coeficiente pasó a 34,25 y el último a
+15. El selector permite comprobar ambas variantes nivel a nivel.
+
+[haar_analysis](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/image_processing/operations/wavelet.py#L28) · [test_table_65](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet.py#L28) · [test_text_ending_in_ten](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet.py#L34) · [test_steps_and_alternative_ending](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet_signal.py#L33) · [Derivación y experimento](senal-8e.md#s631)
+
+<a id="apartado-632"></a>
+
+### 6.3.2 · Síntesis de las ocho muestras
+
+Pendiente → **Verificado**. Se invirtieron exactamente
+las tres filas del cuadro 6.6 y el impulso en la última posición. Su
+detalle final de −0,5 restituye el impulso en el índice 7. Se usa la
+inversa de la semisuma y semidiferencia, con factor 1/(2c) para c = ½.
+
+[haar_synthesis](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/image_processing/operations/wavelet.py#L48) · [test_table_66](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet.py#L40) · [test_end_impulse](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet.py#L45) · [Derivación y experimento](senal-8e.md#s632)
+
+<a id="apartado-633"></a>
+
+### 6.3.3 · Umbral de los detalles
+
+Pendiente → **Verificado**. Con última muestra 16 y tres niveles,
+anular los detalles de magnitud menor o igual a 0, 4 y 9 dejó 7, 6 y 4
+valores no nulos de 8. El RMSE fue 0, 3 y √41 respectivamente. El cero
+del vector inicial de coeficientes ya estaba presente. Se conserva la
+aproximación incluso por debajo del umbral.
+
+[threshold_details](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/image_processing/operations/wavelet.py#L65) · [count_nonzero](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/image_processing/operations/wavelet.py#L79) · [signal_rmse](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/image_processing/operations/wavelet.py#L84) · [test_compression](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet.py#L63) · [test_inclusive_threshold_preserves_all_approximations](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet.py#L80) · [test_threshold_at_detail_magnitude](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet_signal.py#L65) · [Derivación y experimento](senal-8e.md#s633)
+
+<a id="apartado-634"></a>
+
+### 6.3.4 · Haar ortonormal en dos dimensiones
+
+Pendiente → **Verificado**. Una constante de 3 y
+patrones alternantes de amplitud 3 aislaron LL, Hx (franjas verticales),
+Hy (horizontales) y HH (damero), con 6 en la banda activa y cero en el
+resto. Se documenta el signo frente al listado Java. En el plano 16 × 24
+el error máximo de inversión fue 2,84 × 10⁻¹³ hasta el nivel 3. La
+desviación relativa de energía quedó por debajo de 10⁻¹².
+
+[wavelet2d](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/image_processing/operations/wavelet_planes.py#L62) · [band_at](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/image_processing/operations/wavelet_planes.py#L24) · [test_four_bands](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet_planes.py#L32) · [test_signs_and_impulses](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet_planes.py#L42) · [test_rectangular_levels_and_energy](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet_planes.py#L54) · [test_maximum_depth_and_band_boundaries](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet_planes.py#L71) · [Derivación y experimento](planos-8e.md#s634)
+
+<a id="apartado-635"></a>
+
+### 6.3.5 · Máscaras de la figura 6.20 y comparación con 8D
+
+Pendiente → **Verificado**. En la rampa
+8 × 16, conservar solo LL retuvo 32, 8 y 2 posiciones. El RMSE de Haar
+fue 27,463612, 47,023930 y 66,627697. Al nivel 3, con dos posiciones,
+la DCT global dio 67,113610 y la DCT por bloques 66,627697. Se comprobó
+la igualdad de las medias de 8 × 8 con la continua de cada bloque.
+En Ondas RGB de 512 × 512, los tres niveles recuperaron todos los píxeles
+con todas las bandas, con error máximo inferior a 10⁻⁹ antes de redondear.
+El recorrido local de referencia verificó las mismas condiciones.
+
+[compress](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/image_processing/operations/wavelet_compression.py#L29) · [apply_mask](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/image_processing/operations/compression.py#L43) · [measure](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/image_processing/operations/compression.py#L60) · [compare_count](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/image_processing/operations/dct_compression.py#L106) · [test_figure_620](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet_compression.py#L20) · [test_equal_positions_and_input](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet_compression.py#L40) · [test_keep_oriented_band](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet_compression.py#L62) · [test_reflection_and_zero_energy](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet_compression.py#L73) · [test_comparison_and_chain](https://github.com/marting07/image-processing/blob/4dd23138e7a7ac15d11e534da0bfee7df64418c2/tests/test_wavelet_window.py#L66) · [Derivación y experimento](laboratorio-8e.md#s635)
+
+**Pendientes y límites.** Se cumplieron los seis criterios de 8E. El
+motor 2D admite hasta nueve niveles en 512 × 512. El visor reproduce
+los tres de la figura. La comparación cuenta posiciones en un soporte
+común, incluidas las de valor cero. No estima el tamaño codificado.
+Se revalidaron las dos DCT y el encadenamiento tras compartir las
+métricas con 8D, sin cambios de estado en esos apartados. Sigue 9B,
+bandas y orientación. El flujo óptico permanece en pausa.
