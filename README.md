@@ -102,6 +102,11 @@ compara la convolución circular con la inversa del espectro filtrado.
 La [práctica con Lena](docs/filtrado.md) separa detalles y fondo con los
 filtros de media, binomial, ideal, gaussiano y Butterworth.
 
+**Etapa 9B · Bandas y orientación.** En **Fourier → Bandas 9B…** gira
+una pareja de gaussianas, separa paso y rechazo, explora la respuesta
+compleja de Gabor y recupera un tono de 100 Hz. La [guía 9B](docs/laboratorio-9b.md)
+relaciona frecuencias, franjas y posiciones en la DFT.
+
 **Etapa 10 · Registro paramétrico.** Abre **Registro** para alinear una
 segunda imagen o simular movimiento con seis controles afines. La
 [práctica con Lena](docs/registro.md) compara Gauss–Newton y

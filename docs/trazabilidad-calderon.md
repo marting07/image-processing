@@ -207,17 +207,17 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 
 | Apartado | Pág. | Tema | Etapa | Estado inicial | Evidencia | Control de cierre |
 | --- | ---: | --- | --- | --- | --- | --- |
-| 7.1 | 149 | Filtros Pasa bajas | 9B | Con evidencia | [FF](#ref-ff) · [ESP](#ref-esp) | Preservar una constante bajo borde periódico y medir atenuación sobre un tono. |
-| 7.2 | 151 | Filtros Pasa Altas | 9B | Con evidencia | [FF](#ref-ff) · [ESP](#ref-esp) | Anular la continua y reconstruir la entrada al sumar las bandas sin cuantizar. |
-| 7.3 | 152 | Filtro pasa bajas Butterworth | 9B | Con evidencia | [FF](#ref-ff) | Comprobar ganancia 0,5 en el corte con la convención del laboratorio y variar el orden. |
-| 7.4 | 153 | Filtros de pasa banda | 9B | Pendiente | — | Aislar el tono central de una mezcla de tres tonos. |
-| 7.4.1 | 154 | Ejemplo | 9B | Pendiente | — | Desplazar una gaussiana y contrastar frecuencia central y ancho de banda. |
-| 7.5 | 155 | Filtro de Gabor | 9B | Pendiente | — | Construir las partes real e imaginaria de una gaussiana modulada y verificar sintonía. |
-| 7.5.1 | 156 | Filtro de Gabor en dos dimensiones | 9B | Pendiente | — | Distinguir orientaciones de franjas y comparar cálculo directo con separable. |
+| 7.1 | 149 | Filtros Pasa bajas | 9B | Con evidencia | [FF](#ref-ff) · [ESP](#ref-esp) · [Verificado](#apartado-71) | Preservar una constante bajo borde periódico y medir atenuación sobre un tono. |
+| 7.2 | 151 | Filtros Pasa Altas | 9B | Con evidencia | [FF](#ref-ff) · [ESP](#ref-esp) · [Verificado](#apartado-72) | Anular la continua y reconstruir la entrada al sumar las bandas sin cuantizar. |
+| 7.3 | 152 | Filtro pasa bajas Butterworth | 9B | Con evidencia | [FF](#ref-ff) · [Verificado](#apartado-73) | Comprobar ganancia 0,5 en el corte con la convención del laboratorio y variar el orden. |
+| 7.4 | 153 | Filtros de pasa banda | 9B | Pendiente | [Verificado](#apartado-74) | Aislar el tono central de una mezcla de tres tonos. |
+| 7.4.1 | 154 | Ejemplo | 9B | Pendiente | [Verificado](#apartado-741) | Desplazar una gaussiana y contrastar frecuencia central y ancho de banda. |
+| 7.5 | 155 | Filtro de Gabor | 9B | Pendiente | [Verificado](#apartado-75) | Construir las partes real e imaginaria de una gaussiana modulada y verificar sintonía. |
+| 7.5.1 | 156 | Filtro de Gabor en dos dimensiones | 9B | Pendiente | [Verificado](#apartado-751) | Distinguir orientaciones de franjas y comparar cálculo directo con separable. |
 | 7.6 | 159 | Filtro de Wiener | 9C | Pendiente | — | Restaurar una degradación conocida con ruido fijo. Proteger ceros del denominador y medir error. |
-| 7.7 | 162 | Cómo entonar un filtro | 9B | Pendiente | — | Convertir Hz a índices de DFT y ciclos por píxel a índices por eje. |
-| 7.7.1 | 162 | Ejemplo | 9B | Pendiente | — | Recuperar el tono de 100 Hz y mostrar cómo cambia su índice al variar el muestreo. |
-| 7.8 | 163 | Filtro Elimina Banda | 9B | Pendiente | — | Suprimir la interferencia elegida y conservar una frecuencia de control. |
+| 7.7 | 162 | Cómo entonar un filtro | 9B | Pendiente | [Verificado](#apartado-77) | Convertir Hz a índices de DFT y ciclos por píxel a índices por eje. |
+| 7.7.1 | 162 | Ejemplo | 9B | Pendiente | [Verificado](#apartado-771) | Recuperar el tono de 100 Hz y mostrar cómo cambia su índice al variar el muestreo. |
+| 7.8 | 163 | Filtro Elimina Banda | 9B | Pendiente | [Verificado](#apartado-78) | Suprimir la interferencia elegida y conservar una frecuencia de control. |
 | 7.9 | 164 | Filtro de Mediana | 9D | Pendiente | — | Inyectar sal y pimienta con semilla fija y comparar mediana manual y media. |
 | 7.10 | 166 | Filtro Binario | 9D | Pendiente | — | Validar dilatación, erosión, apertura y cierre sobre máscaras binarias con borde explícito. |
 | 7.11 | 167 | Filtro de Membrana | 9E | Pendiente | — | Plantear fidelidad y suavidad. Comparar energía inicial y final a distintos pesos. |
@@ -1463,3 +1463,133 @@ común, incluidas las de valor cero. No estima el tamaño codificado.
 Se revalidaron las dos DCT y el encadenamiento tras compartir las
 métricas con 8D, sin cambios de estado en esos apartados. Sigue 9B,
 bandas y orientación. El flujo óptico permanece en pausa.
+
+## Seguimiento 9B
+
+[PR #28](https://github.com/marting07/image-processing/pull/28) · [Revisión probada 4d29cb4](https://github.com/marting07/image-processing/commit/4d29cb47409aa4bc9f04488485cdc0a13810dbd9) · [Controles reproducibles](laboratorio-9b.md#controles-reproducibles) · [band_examples](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/validation/reference.py#L511) · [Visor de imágenes](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/app/orientation.py) · [Visor de señales](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/app/band_signals.py)
+
+Las filas 7.1–7.3 mantienen sus referencias iniciales y añaden mediciones.
+En 7.4–7.5.1 y 7.7–7.8 se verificaron siete filas antes pendientes. Se
+conserva la columna de partida. Pasaron 618 pruebas (28 nuevas) a escalas
+1× y 2× y los recorridos con Ondas RGB y la referencia privada local.
+Las magnitudes se comparan antes de cuantizar. Los ejemplos numéricos
+de este registro se reproducen con datos sintéticos.
+
+<a id="apartado-71"></a>
+
+### 7.1 · Paso bajo
+
+Con evidencia → **Verificado**. En el plano periódico 4 × 8 las cinco familias
+conservaron 128. En los tonos de 0,25 y 0,5 ciclos/píxel, la media 3 × 3
+dio ganancias con signo 1/3 y −1/3. La binomial dio 1/2 y 0. La guía
+repite también la media de dos muestras y precisa el índice del escalón.
+
+[convolve](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/sequence_filter.py#L97) · [spatial_filter](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/spatial_filter.py#L18) · [frequency_response](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/frequency_filter.py#L41) · [filter_plane](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/lab/filtering.py#L50) · [test_periodic_two_tap_examples](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_filter_gains.py#L29) · [test_constant_and_complementary_tones](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_filter_gains.py#L39) · [Derivación y experimento](ganancias-9b.md#s71)
+
+<a id="apartado-72"></a>
+
+### 7.2 · Paso alto
+
+Con evidencia → **Verificado**. Las cinco altas anularon la constante. El complemento
+de la media dio ganancias 2/3 y 4/3 en los dos tonos. La suma compleja de
+bajas y altas recuperó el plano con error máximo de 1,42 × 10⁻¹⁴. El
+desplazamiento de gris del visor solo interviene al presentar los datos.
+
+[convolve](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/sequence_filter.py#L97) · [frequency_response](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/frequency_filter.py#L41) · [apply_response](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/frequency_filter.py#L95) · [filter_plane](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/lab/filtering.py#L50) · [test_periodic_two_tap_examples](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_filter_gains.py#L29) · [test_constant_and_complementary_tones](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_filter_gains.py#L39) · [Derivación y experimento](ganancias-9b.md#s72)
+
+<a id="apartado-73"></a>
+
+### 7.3 · Corte de Butterworth
+
+Con evidencia → **Verificado**. Para órdenes 1, 2, 4 y 8 la amplitud
+en el corte fue 0,5. Al doble del corte pasó de 1/5 a 1/65537.
+Se comprobó la convención de amplitud de la etapa 9 con tolerancia
+10⁻¹⁰. La guía explica el 0,5 de potencia de los apuntes, que equivale
+a una amplitud de 1/√2.
+
+[frequency_response](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/frequency_filter.py#L41) · [filter_plane](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/lab/filtering.py#L50) · [test_butterworth_order_and_cutoff](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_filter_gains.py#L72) · [Derivación y experimento](ganancias-9b.md#s73)
+
+<a id="apartado-74"></a>
+
+### 7.4 · Seleccionar una banda
+
+Pendiente → **Verificado**. En 64 muestras de una mezcla de
+4, 12 y 24 Hz a 64 Hz de muestreo, el par conjugado centrado en ±12 con
+σ = 0,5 recuperó el tono central con RMSE de 1,77 × 10⁻¹⁵. La ganancia
+de paso fue 0, 1 y 0 dentro de 10⁻¹².
+
+[band_gain](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/bands.py#L33) · [split_bands](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/bands.py#L59) · [oriented_gain](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/oriented_band.py#L21) · [example](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/lab/band_signals.py#L24) · [study](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/lab/band_signals.py#L48) · [test_pass_and_notch_on_three_tones](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_bands.py#L45) · [test_periodicity_overlap_and_self_conjugate_centers](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_bands.py#L29) · [test_periodic_pair](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_orientation.py#L16) · [Derivación y experimento](bandas-9b.md#s74)
+
+<a id="apartado-741"></a>
+
+### 7.4.1 · Seno de frecuencia angular 10
+
+Pendiente → **Verificado**. Con 64 muestras, Ts = 0,05 s,
+ruido de varianza 0,3 y semilla 741, el centro fue 5,092958. Con σ = 0,5
+el RMSE bajó de 0,516309 a 0,153538. Con σ = 2 se obtuvo 0,179228 y al
+mover dos posiciones el centro inicial se obtuvo 0,703647.
+
+[tone_bin](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/bands.py#L17) · [band_gain](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/bands.py#L33) · [example](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/lab/band_signals.py#L24) · [study](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/lab/band_signals.py#L48) · [test_fractional_tone_shift_and_width](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_bands.py#L55) · [test_adjust_and_restore](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_band_signals.py#L36) · [Derivación y experimento](bandas-9b.md#s741)
+
+<a id="apartado-75"></a>
+
+### 7.5 · Gabor en cuadratura
+
+Pendiente → **Verificado**. Con un tono complejo de 1/8 de ciclo
+por muestra, fase 0,37 y σ espacial 2, la ganancia en sintonía fue 1.
+El máximo de la diferencia compleja fue inferior a 10⁻¹³. Con la
+portadora opuesta el módulo bajó a 0,007066771.
+
+[kernel1d](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/gabor.py#L11) · [gabor1d](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/gabor.py#L55) · [test_kernel_quadrature](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_gabor.py#L12) · [test_tone_gain_and_phase](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_gabor.py#L22) · [test_nyquist](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_gabor.py#L32) · [Derivación y experimento](gabor-9b.md#s75)
+
+<a id="apartado-751"></a>
+
+### 7.5.1 · Orientación en dos ejes
+
+Pendiente → **Verificado**. En cos(2π(x−y)/8) de 16 × 16,
+el módulo en el origen fue 0,500024970 con normal (1/8, −1/8) y
+0,007066771 con (1/8, 1/8). Para ambas la diferencia máxima entre la suma
+doble y las dos pasadas fue inferior a 2,5 × 10⁻¹⁶. Se usa borde circular
+y se trunca la envolvente a radio ceil(3σ).
+
+[gabor2d](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/gabor.py#L88) · [study](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/lab/orientation.py#L40) · [test_stripe_orientation](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_gabor.py#L37) · [test_direct_matches_separable](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_gabor.py#L48) · [test_periodic_impulse](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_gabor.py#L59) · [test_gabor_and_reference](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_orientation_window.py#L64) · [Derivación y experimento](gabor-9b.md#s751)
+
+<a id="apartado-77"></a>
+
+### 7.7 · Conversión de unidades
+
+Pendiente → **Verificado**. Para 128 muestras a 800 Hz, −100 Hz
+dio k = −16. En una matriz 20 × 30, (0,25, −0,125) ciclos/píxel dio
+(u,v) = (7,5, −2,5). La máscara conserva el centro fraccionario y el
+signo en ejes impares y rectangulares.
+
+[tone_bin](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/bands.py#L17) · [image_bins](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/bands.py#L27) · [oriented_gain](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/oriented_band.py#L21) · [tuning](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/lab/orientation.py#L25) · [test_signed_units_and_rectangular_shape](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_bands.py#L12) · [test_fractional_center_and_odd_shape](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_orientation.py#L45) · [test_defaults_and_rotation](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_orientation_window.py#L45) · [Derivación y experimento](bandas-9b.md#s77)
+
+<a id="apartado-771"></a>
+
+### 7.7.1 · Recuperar 100 Hz
+
+Pendiente → **Verificado**. Para N = 128 y semilla 771, al pasar de
+800 a 1600 muestras/s el máximo positivo se desplazó de 16 a 8.
+Con σ = 0,5 los RMSE fueron 0,035844 y 0,076046 respectivamente frente
+a 0,541791 en la entrada.
+
+[tone_bin](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/bands.py#L17) · [split_bands](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/bands.py#L59) · [example](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/lab/band_signals.py#L24) · [study](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/lab/band_signals.py#L48) · [test_recover_100_hz](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_bands.py#L68) · [test_sampling_and_switch_to_shorter_example](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_band_signals.py#L47) · [Derivación y experimento](bandas-9b.md#s771)
+
+<a id="apartado-78"></a>
+
+### 7.8 · Rechazo de banda
+
+Pendiente → **Verificado**. El complemento suprimió 12 Hz y conservó
+4 y 24 Hz a 10⁻¹². La suma de las dos inversas difirió de la entrada
+en 4,44 × 10⁻¹⁶ como máximo. En el patrón 8 × 16, girar la normal 90°
+intercambió la trama eliminada y la conservada sin eliminar la constante
+de 120, con tolerancia 10⁻¹⁰.
+
+[split_bands](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/bands.py#L59) · [oriented_gain](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/oriented_band.py#L21) · [apply_response](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/operations/frequency_filter.py#L95) · [study](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/image_processing/lab/orientation.py#L40) · [test_pass_and_notch_on_three_tones](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_bands.py#L45) · [test_oriented_notch](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_orientation.py#L27) · [test_promote_current_notch_only](https://github.com/marting07/image-processing/blob/4d29cb47409aa4bc9f04488485cdc0a13810dbd9/tests/test_orientation_window.py#L84) · [Derivación y experimento](bandas-9b.md#s78)
+
+**Pendientes y límites.** Se cumplieron los diez criterios de 9B.
+La envolvente de Gabor es isotrópica y puede dejar pasar continua.
+Se reutilizan las transformadas, la convolución y el visor de Fourier
+sin modificar la cobertura de esos temas. El apartado 7.6, restauración
+con Wiener, sigue pendiente para 9C. El flujo óptico permanece en pausa.

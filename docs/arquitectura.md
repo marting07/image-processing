@@ -340,6 +340,22 @@ descarta el resultado previo. El original sigue disponible. Un recorte
 solo admite inspección. La [práctica](filtrado.md) define las escalas y
 la extensión periódica.
 
+## Etapa 9B · Bandas y orientación
+
+El [visor](../image_processing/app/orientation.py) parte del análisis vigente
+de Fourier. La [práctica de imagen](../image_processing/lab/orientation.py)
+proyecta frecuencia y dirección en los ejes. Para paso y rechazo, aplica
+una máscara real par al espectro existente, invierte y resta en doble
+precisión. Para Gabor usa convolución circular compleja separable sobre el
+plano de entrada. La suma doble sirve como referencia en casos pequeños.
+
+Los mapas se calculan fuera de la interfaz con cancelación. Las ganancias
+usan índices espectrales. Los demás paneles comparten selección espacial.
+Solo la salida de rechazo completa y vigente se puede encadenar de forma
+explícita. Los [ejemplos de señales](../image_processing/lab/band_signals.py)
+son independientes del estado de la sesión y tienen hasta 128 muestras.
+La [guía](laboratorio-9b.md) describe las unidades y la cuantización.
+
 ## Etapa 10 · Registro paramétrico
 
 El [laboratorio](../image_processing/lab/registration.py) prepara la referencia
