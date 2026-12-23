@@ -242,9 +242,9 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 | 9.2 | 183 | Cámaras CCD | 11B | Pendiente | [Verificado, 11B](#apartado-92) | Explicar la discretización del sensor CCD y convertir tamaño físico a coordenadas de píxel. |
 | 9.3 | 183 | Propiedades de la cámara Proyectiva | 11B | Pendiente | [Verificado, 11B](#apartado-93) | Verificar invariancia ante escala homogénea no nula y tratar puntos en el infinito. |
 | 9.4 | 184 | Calibración de Cámaras a partir de puntos correspondientes | 11B | Pendiente | — | Estimar la cámara desde correspondencias conocidas y evaluar puntos reservados. |
-| 9.4.1 | 184 | Centro de la Cámara | 11B | Pendiente | — | Recuperar el centro homogéneo de cámara y comprobar que su proyección es el vector nulo. |
-| 9.4.2 | 184 | Descomposición RQ | 11B | Pendiente | — | Implementar RQ por rotaciones y comprobar triangularidad, ortogonalidad y signos. |
-| 9.4.3 | 185 | Ejemplo | 11B | Pendiente | — | Reproducir la matriz de la página 185 y acotar el residuo del producto RQ. |
+| 9.4.1 | 184 | Centro de la Cámara | 11B | Pendiente | [Verificado, 11B](#apartado-941) | Recuperar el centro homogéneo de cámara y comprobar que su proyección es el vector nulo. |
+| 9.4.2 | 184 | Descomposición RQ | 11B | Pendiente | [Verificado, 11B](#apartado-942) | Implementar RQ por rotaciones y comprobar triangularidad, ortogonalidad y signos. |
+| 9.4.3 | 185 | Ejemplo | 11B | Pendiente | [Verificado, 11B](#apartado-943) | Reproducir la matriz de la página 185 y acotar el residuo del producto RQ. |
 | 9.4.4 | 186 | Cálculo del modelo utilizando puntos 3D - 2D | 11B | Pendiente | — | Construir el sistema 3D–2D normalizado y detectar rango insuficiente y configuraciones degeneradas. |
 | 9.4.5 | 187 | Ejemplo | 11B | Pendiente | — | Reproyectar las correspondencias del ejemplo y medir el error en píxeles tras deshomogeneizar. |
 
@@ -1884,3 +1884,37 @@ a la matriz de la página 185 y obtiene (300,0001, 199,9999), como la K impresa 
 páginas 181–184. La guía registra la errata de la segunda componente en la 182. El centro
 como espacio nulo, citado en 9.3, se comprueba aquí por su imagen nula y se estima en 9.4.1. Los apartados 9.4–9.4.5 siguen pendientes y corresponden a
 las entregas 2 y 3. El visor es la entrega 4. El flujo óptico continúa en pausa.
+
+## Seguimiento 11B · Centro y RQ
+
+[PR #35](https://github.com/marting07/image-processing/pull/35) · [Código y pruebas](https://github.com/marting07/image-processing/commit/b7ac44919a40b7421a51ade56a504f3360f5f2d1) · 736 pruebas.
+Segunda de [cuatro entregas](camara-11b.md#entregas-de-11b). Se cotejó con las páginas 184–186. La
+[guía](https://github.com/marting07/image-processing/blob/b7ac44919a40b7421a51ade56a504f3360f5f2d1/docs/camara-11b.md) contiene la derivación, los comandos y las erratas. Sin cambios en la interfaz.
+
+<a id="apartado-941"></a>
+### 9.4.1 · Centro de la cámara (p. 184)
+
+Pendiente → **Verificado**. [camera_center](https://github.com/marting07/image-processing/blob/b7ac44919a40b7421a51ade56a504f3360f5f2d1/image_processing/operations/camera.py#L226) resuelve P C = 0 según la
+[guía](camara-11b.md#centro-de-la-cámara). [test_center_projects_to_null_vector](https://github.com/marting07/image-processing/blob/b7ac44919a40b7421a51ade56a504f3360f5f2d1/tests/test_camera.py#L241) recupera (0, 0, 0)
+y (1000, 0, 0) con error menor que 10⁻⁹ y comprueba que su imagen es nula.
+[test_center_at_infinity_and_rank](https://github.com/marting07/image-processing/blob/b7ac44919a40b7421a51ade56a504f3360f5f2d1/tests/test_camera.py#L247) distingue la cámara afín y rechaza rango dos.
+
+<a id="apartado-942"></a>
+### 9.4.2 · Descomposición RQ (p. 184)
+
+Pendiente → **Verificado**. [rq](https://github.com/marting07/image-processing/blob/b7ac44919a40b7421a51ade56a504f3360f5f2d1/image_processing/operations/camera.py#L253) y [decompose](https://github.com/marting07/image-processing/blob/b7ac44919a40b7421a51ade56a504f3360f5f2d1/image_processing/operations/camera.py#L281) siguen la
+[tabla de giros](camara-11b.md#descomposición-rq). [test_rq_properties](https://github.com/marting07/image-processing/blob/b7ac44919a40b7421a51ade56a504f3360f5f2d1/tests/test_camera.py#L257) comprueba triangularidad exacta,
+diagonal positiva, RRᵀ = I, det R = 1 y el producto a 10⁻¹². [test_rq_rejects_singular_and_reflection](https://github.com/marting07/image-processing/blob/b7ac44919a40b7421a51ade56a504f3360f5f2d1/tests/test_camera.py#L267)
+rechaza casos sin factorización. [test_recovers_known_camera](https://github.com/marting07/image-processing/blob/b7ac44919a40b7421a51ade56a504f3360f5f2d1/tests/test_camera.py#L274) recupera K, R y C
+con P escalada entre 10⁻²⁰⁰ y −10²⁰⁰, con error menor que 10⁻⁹.
+
+<a id="apartado-943"></a>
+### 9.4.3 · Ejemplo (p. 185)
+
+Pendiente → **Verificado**. [test_calderon_example](https://github.com/marting07/image-processing/blob/b7ac44919a40b7421a51ade56a504f3360f5f2d1/tests/test_camera.py#L285) usa las cifras impresas de P.
+Obtiene C = (1000,0007, 2000,0020, 1500,0003) y la K y la R de la página 186 con
+tolerancias de 0,02, 0,002 y 0,0001. El residuo |K R − M| es menor que 10⁻¹⁰.
+El [experimento](camara-11b.md#ejemplo-de-la-página-185) reproduce los valores.
+
+**Límites y pendientes.** La RQ requiere una cámara finita. 9.4, 9.4.4 y 9.4.5 siguen
+pendientes para la tercera entrega. El visor es la cuarta. El flujo óptico continúa en pausa.
