@@ -238,15 +238,15 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 
 | Apartado | Pág. | Tema | Etapa | Estado inicial | Evidencia | Control de cierre |
 | --- | ---: | --- | --- | --- | --- | --- |
-| 9.1 | 181 | El modelo de cámara pinhole | 11B | Parcial | [DEP](#ref-dep) · [Verificado, 11B](#apartado-91) | Derivar la proyección 3D a 2D y conectarla con la profundidad por disparidad. Tratar Z nula. |
-| 9.2 | 183 | Cámaras CCD | 11B | Pendiente | [Verificado, 11B](#apartado-92) | Explicar la discretización del sensor CCD y convertir tamaño físico a coordenadas de píxel. |
-| 9.3 | 183 | Propiedades de la cámara Proyectiva | 11B | Pendiente | [Verificado, 11B](#apartado-93) | Verificar invariancia ante escala homogénea no nula y tratar puntos en el infinito. |
-| 9.4 | 184 | Calibración de Cámaras a partir de puntos correspondientes | 11B | Pendiente | [Verificado, 11B](#apartado-94) | Estimar la cámara desde correspondencias conocidas y evaluar puntos reservados. |
-| 9.4.1 | 184 | Centro de la Cámara | 11B | Pendiente | [Verificado, 11B](#apartado-941) | Recuperar el centro homogéneo de cámara y comprobar que su proyección es el vector nulo. |
-| 9.4.2 | 184 | Descomposición RQ | 11B | Pendiente | [Verificado, 11B](#apartado-942) | Implementar RQ por rotaciones y comprobar triangularidad, ortogonalidad y signos. |
-| 9.4.3 | 185 | Ejemplo | 11B | Pendiente | [Verificado, 11B](#apartado-943) | Reproducir la matriz de la página 185 y acotar el residuo del producto RQ. |
-| 9.4.4 | 186 | Cálculo del modelo utilizando puntos 3D - 2D | 11B | Pendiente | [Verificado, 11B](#apartado-944) | Construir el sistema 3D–2D normalizado y detectar rango insuficiente y configuraciones degeneradas. |
-| 9.4.5 | 187 | Ejemplo | 11B | Pendiente | [Verificado, 11B](#apartado-945) | Reproyectar las correspondencias del ejemplo y medir el error en píxeles tras deshomogeneizar. |
+| 9.1 | 181 | El modelo de cámara pinhole | 11B | Parcial | [DEP](#ref-dep) · [Verificado, 11B](#apartado-91) · [Visor](#visor-11b) | Derivar la proyección 3D a 2D y conectarla con la profundidad por disparidad. Tratar Z nula. |
+| 9.2 | 183 | Cámaras CCD | 11B | Pendiente | [Verificado, 11B](#apartado-92) · [Visor](#visor-11b) | Explicar la discretización del sensor CCD y convertir tamaño físico a coordenadas de píxel. |
+| 9.3 | 183 | Propiedades de la cámara Proyectiva | 11B | Pendiente | [Verificado, 11B](#apartado-93) · [Visor](#visor-11b) | Verificar invariancia ante escala homogénea no nula y tratar puntos en el infinito. |
+| 9.4 | 184 | Calibración de Cámaras a partir de puntos correspondientes | 11B | Pendiente | [Verificado, 11B](#apartado-94) · [Visor](#visor-11b) | Estimar la cámara desde correspondencias conocidas y evaluar puntos reservados. |
+| 9.4.1 | 184 | Centro de la Cámara | 11B | Pendiente | [Verificado, 11B](#apartado-941) · [Visor](#visor-11b) | Recuperar el centro homogéneo de cámara y comprobar que su proyección es el vector nulo. |
+| 9.4.2 | 184 | Descomposición RQ | 11B | Pendiente | [Verificado, 11B](#apartado-942) · [Visor](#visor-11b) | Implementar RQ por rotaciones y comprobar triangularidad, ortogonalidad y signos. |
+| 9.4.3 | 185 | Ejemplo | 11B | Pendiente | [Verificado, 11B](#apartado-943) · [Visor](#visor-11b) | Reproducir la matriz de la página 185 y acotar el residuo del producto RQ. |
+| 9.4.4 | 186 | Cálculo del modelo utilizando puntos 3D - 2D | 11B | Pendiente | [Verificado, 11B](#apartado-944) · [Visor](#visor-11b) | Construir el sistema 3D–2D normalizado y detectar rango insuficiente y configuraciones degeneradas. |
+| 9.4.5 | 187 | Ejemplo | 11B | Pendiente | [Verificado, 11B](#apartado-945) · [Visor](#visor-11b) | Reproyectar las correspondencias del ejemplo y medir el error en píxeles tras deshomogeneizar. |
 
 ## Seguimiento 1B
 
@@ -1951,3 +1951,22 @@ Los puntos quedan detrás del plano principal, y la guía lo documenta.
 
 **Límites y pendientes.** No hay ajuste no lineal ni distorsión de lente, que los apuntes no piden.
 La escena debe ser no coplanar. Falta el visor, cuarta entrega de 11B. El flujo óptico continúa en pausa.
+
+<a id="visor-11b"></a>
+## Seguimiento 11B · Visor
+
+[PR #37](https://github.com/marting07/image-processing/pull/37) · [Código y pruebas](https://github.com/marting07/image-processing/commit/1d0c9c575e9502c5b2aca3de1682eb5c4e33193a) · 750 pruebas.
+Última de [cuatro entregas](camara-11b.md#entregas-de-11b). Las filas 9.1 a 9.4.5 conservan **Verificado** y ganan
+una práctica en la interfaz. La [guía del visor](https://github.com/marting07/image-processing/blob/1d0c9c575e9502c5b2aca3de1682eb5c4e33193a/docs/camara-11b.md#visor) da los parámetros.
+
+- **9.1–9.3.** [model_view](https://github.com/marting07/image-processing/blob/1d0c9c575e9502c5b2aca3de1682eb5c4e33193a/image_processing/lab/camera_study.py#L62) muestra K, P, punto principal, fugas, profundidad y
+  disparidad. [test_model_links_focal_distance_and_disparity](https://github.com/marting07/image-processing/blob/1d0c9c575e9502c5b2aca3de1682eb5c4e33193a/tests/test_camera_window.py#L21) obtiene 12 px a 3,5 m y 6 px a 7 m.
+- **9.4–9.4.5.** [calibrate](https://github.com/marting07/image-processing/blob/1d0c9c575e9502c5b2aca3de1682eb5c4e33193a/image_processing/lab/camera_study.py#L128) ajusta P sin los puntos reservados y separa C, K y R.
+  [test_exact_and_noisy_scenes](https://github.com/marting07/image-processing/blob/1d0c9c575e9502c5b2aca3de1682eb5c4e33193a/tests/test_camera_window.py#L34) exige menos de 10⁻⁵ px en reserva sin ruido y menos de 2 px con 0,5 px de ruido.
+  [test_reserve_limits_and_degenerate_scene](https://github.com/marting07/image-processing/blob/1d0c9c575e9502c5b2aca3de1682eb5c4e33193a/tests/test_camera_window.py#L48) rechaza el plano. [test_click_selects_point_and_amplify_keeps_fit](https://github.com/marting07/image-processing/blob/1d0c9c575e9502c5b2aca3de1682eb5c4e33193a/tests/test_camera_window.py#L93)
+  comprueba la inspección de un punto.
+- **Recorrido.** [camera](https://github.com/marting07/image-processing/blob/1d0c9c575e9502c5b2aca3de1682eb5c4e33193a/validation/reference.py#L762) repite ambas prácticas en la ventana real y reproduce el centro de 9.4.5.
+
+**Límites y pendientes.** Las escenas son sintéticas o de los apuntes. No se cargan correspondencias
+propias ni se calibran fotografías. La revisión visual se hizo sin pantalla de macOS. 11B queda completa.
+El flujo óptico continúa en pausa hasta revisar la matriz según la hoja de ruta.
