@@ -126,7 +126,8 @@ con la regla de Bayes, ML y MAP.
 segunda imagen o simular movimiento con seis controles afines. La
 [práctica con Lena](docs/registro.md) compara Gauss–Newton y
 Levenberg–Marquardt, muestra la matriz estimada y mide las diferencias
-antes y después sobre los mismos píxeles.
+antes y después sobre los mismos píxeles. La [guía 10B](docs/laboratorio-10b.md)
+revisa el jacobiano, el error en las esquinas, la convergencia y la textura.
 
 **Etapa 11 · Estereoscopía.** Abre **Estéreo** para comparar ventanas
 por SAD o SSD y explorar la disparidad y la profundidad. La
