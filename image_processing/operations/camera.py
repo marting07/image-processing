@@ -149,20 +149,52 @@ def _determinant(m: Iterable[Iterable[float]]) -> float:
     return _sum((a * e * i, b * f * g, c * d * h, -c * e * g, -b * d * i, -a * f * h))
 
 
+def _scaled(camera: Camera) -> Camera:
+    """Ajusta la escala común de P, que no cambia la imagen.
+
+    Una potencia de dos evita desbordar los productos sin redondear.
+    """
+    p = camera_matrix(camera)
+    exponent = math.frexp(max(abs(a) for row in p for a in row))[1]
+    first, second, third = (tuple(math.ldexp(a, -exponent) for a in row) for row in p)
+    return first, second, third
+
+
+def principal_point(camera: Camera) -> Point | None:
+    """Píxel M m₃ del eje óptico. None si el plano principal está en el infinito."""
+    p = _scaled(camera)
+    axis = p[2][:3]
+    size = math.hypot(*axis)
+    if not size:
+        return None
+    # La fila unitaria da w = ‖m₃‖ y evita perder m₃ al elevarla al cuadrado.
+    x, y = (_sum(a * b / size for a, b in zip(row, axis)) / size for row in p[:2])
+    if not math.isfinite(x) or not math.isfinite(y):
+        raise ValueError("El punto principal excede la precisión disponible.")
+    return x, y
+
+
+def principal_axis(camera: Camera) -> Vector | None:
+    """Dirección unitaria det(M) m₃ hacia la escena. None si M es singular."""
+    p = _scaled(camera)
+    determinant = _determinant(row[:3] for row in p)
+    if not determinant:
+        return None
+    size = math.copysign(math.hypot(*p[2][:3]), determinant)
+    x, y, z = p[2][:3]
+    return x / size, y / size, z / size
+
+
 def project(camera: Camera, point: Iterable[float]) -> Projection:
     """Proyecta (X, Y, Z) o la columna homogénea (X, Y, Z, T).
 
     T = 0 describe una dirección, cuya imagen finita es su punto de fuga.
     """
-    p = camera_matrix(camera)
+    p = _scaled(camera)
     values = tuple(point)
     world = _reals(values if len(values) == 4 else (*values, 1.0), 4, "El punto")
     if not any(world):
         raise ValueError("La columna homogénea del punto no puede ser nula.")
-    # La escala común de P no cambia la imagen. Una potencia de dos evita
-    # desbordar los productos sin redondear los coeficientes.
-    exponent = math.frexp(max(abs(a) for row in p for a in row))[1]
-    p = tuple(tuple(math.ldexp(a, -exponent) for a in row) for row in p)
     x, y, w = (_sum(a * b for a, b in zip(row, world)) for row in p)
 
     pixel = None

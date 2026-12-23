@@ -4,7 +4,8 @@ import math
 import unittest
 
 from image_processing.operations.camera import (
-    Sensor, camera_matrix, compose, intrinsics, pinhole, pixel_index, project,
+    Sensor, camera_matrix, compose, intrinsics, pinhole, pixel_index, principal_axis,
+    principal_point, project,
 )
 from image_processing.operations.depth import distance
 from image_processing.operations.homography import reprojection_rmse
@@ -16,6 +17,14 @@ FRONT = compose(K, IDENTITY, (0, 0, 0))
 # La cámara está en X = 1000 mm y mira hacia −X. Las filas son sus ejes.
 TURN = ((0, 0, 1), (0, 1, 0), (-1, 0, 0))
 SIDE = compose(K, TURN, (1000, 0, 0))
+
+
+# Matriz de la página 185 de los apuntes de Calderón, con seis cifras.
+NOTES = (
+    (353.553, 339.645, 277.744, -1.44946e6),
+    (-103.528, 23.3212, 459.607, -632525),
+    (0.707107, -0.353553, 0.612372, -918.559),
+)
 
 
 class PinholeTests(unittest.TestCase):
@@ -153,11 +162,48 @@ class ProjectiveCameraTests(unittest.TestCase):
         pixels = [project(camera, (x, y, 0)).pixel for x, y in points]
         self.assertLess(reprojection_rmse(h, points, pixels), 1e-9)
 
+    def test_columns_are_axis_vanishing_points_and_origin(self):
+        directions = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
+        for direction, column in zip(directions, zip(*NOTES), strict=True):
+            pixel = project(NOTES, direction).pixel
+            for a, b in zip(pixel, column[:2], strict=True):
+                self.assertAlmostEqual(a, b / column[2], delta=1e-9)
+
+    def test_first_rows_are_planes_through_the_image_axes(self):
+        # p₁ · X = 0 reúne los puntos con x = 0 y p₂ · X = 0, los de y = 0.
+        for i, point in enumerate(((-320, 100, 700), (100, -240, 700))):
+            self.assertAlmostEqual(
+                sum(a * b for a, b in zip(FRONT[i], (*point, 1))), 0, delta=1e-9)
+            self.assertAlmostEqual(project(FRONT, point).pixel[i], 0, delta=1e-9)
+
+    def test_principal_point_and_forward_axis(self):
+        for k in (1, -3, 1e-200, -1e200):
+            with self.subTest(k=k):
+                camera = tuple(tuple(k * a for a in row) for row in SIDE)
+                for a, b in zip(principal_point(camera), (320, 240), strict=True):
+                    self.assertAlmostEqual(a, b, delta=1e-9)
+                for a, b in zip(principal_axis(camera), (-1, 0, 0), strict=True):
+                    self.assertAlmostEqual(a, b, delta=1e-12)
+        axis = principal_axis(SIDE)
+        # Avanzar 5 mm por el eje desde C da profundidad 5 y cae en el centro.
+        ahead = project(SIDE, tuple(c + 5 * a for c, a in zip((1000, 0, 0), axis)))
+        self.assertAlmostEqual(ahead.depth, 5, delta=1e-9)
+        self.assertAlmostEqual(ahead.pixel[0], 320, delta=1e-9)
+
+    def test_principal_point_of_calderon_matrix(self):
+        # La K impresa en la página 186 contiene (300,0001, 199,9999).
+        for a, b in zip(principal_point(NOTES), (300, 200), strict=True):
+            self.assertAlmostEqual(a, b, delta=1e-3)
+        for a, b in zip(principal_axis(NOTES), NOTES[2][:3], strict=True):
+            self.assertAlmostEqual(a, b, delta=1e-5)
+
     def test_affine_camera_has_no_metric_depth(self):
         camera = ((2, 0, 0, 5), (0, 2, 0, 7), (0, 0, 0, 1))
         result = project(camera, (3, 4, 99))
         self.assertEqual(result.pixel, (11, 15))
         self.assertIsNone(result.depth)
+        self.assertIsNone(principal_point(camera))
+        self.assertIsNone(principal_axis(camera))
 
     def test_invalid_cameras_and_points(self):
         zero = ((0,) * 4,) * 3

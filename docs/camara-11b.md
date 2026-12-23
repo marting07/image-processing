@@ -15,6 +15,13 @@ una [entrega posterior](#entregas-de-11b).
 | Escena y centro C | Una misma unidad para ambos. Aquí, milímetros |
 | Imagen | Píxeles, con centros en posiciones enteras |
 
+**Notación de Calderón.** Las páginas 181–184 llaman (px, py) y después
+(x₀, y₀) al punto principal (cx, cy), y f mx = αx y f my = αy a las focales
+en píxeles. Allí mx es el número de píxeles por unidad de longitud, es decir,
+1/p. Aquí p y q son el ancho y el alto de una celda. En la página 182 el mapeo
+con punto principal imprime fX/Z en ambas componentes. La segunda es fY/Z,
+como muestra la matriz que le sigue.
+
 ## Pinhole
 
 **9.1.** El centro de la cámara es el origen y el plano de imagen está en
@@ -97,8 +104,19 @@ El píxel es (x/w, y/w).
 4. **Imagen en el infinito.** w = 0 describe el plano paralelo al sensor que
    pasa por C. Sus puntos no tienen píxel finito. En C se anulan las tres
    componentes. La siguiente entrega usa esa propiedad para recuperarlo.
-5. **Plano de la escena.** En Z = 0 la tercera columna desaparece y queda
+5. **Planos de los ejes.** La primera fila p₁ define el plano p₁ · X = 0, que
+   contiene C y los puntos con x = 0. La segunda hace lo mismo con y = 0.
+   La tercera define el plano principal del punto anterior.
+6. **Punto y eje principales.** El eje óptico corta la imagen en M m₃, que
+   se divide entre su tercera componente. Su dirección hacia la escena es
+   det(M) m₃. El determinante mantiene el sentido aunque P cambie de signo.
+   `principal_point` y `principal_axis` devuelven ambos.
+7. **Plano de la escena.** En Z = 0 la tercera columna desaparece y queda
    una [homografía](geometria-5b.md#homografía-por-puntos) de 3 × 3.
+
+**Con la matriz de Calderón.** Para la P impresa en la página 185, M m₃ da
+(300,0001, 199,9999). Coincide con la última columna de la K de la página 186
+sin necesidad de factorizar. El eje principal es (0,7071, −0,3536, 0,6124).
 
 **Punto de fuga a mano.** Sobre (0, 0, 1000) + t(1, 0, 1), con la cámara
 anterior, x = 320 + 700t/(1000 + t). La dirección (1, 0, 1, 0) da 1020.
