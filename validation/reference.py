@@ -3,7 +3,7 @@
 from argparse import ArgumentParser
 from contextlib import contextmanager
 from io import BytesIO
-from math import pi
+from math import isfinite, pi
 import os
 from time import monotonic
 
@@ -538,6 +538,36 @@ def band_examples(dialog):
     require(dialog.analysis is analysis, "Bandas reemplazó el análisis de Fourier.")
 
 
+def restoration_example(dialog):
+    analysis = dialog.analysis
+    dialog.wiener.click()
+    d = dialog.study
+    try:
+        wait(d.worker, "la restauración laplaciana")
+        ex = d.experiment
+        require(d.data is not None and np.array_equal(ex.original, analysis.plane)
+                and ex.baseline.rmse > 0 and isfinite(d.data.evaluation.psnr)
+                and d.data.blocked == 0, "Falta la restauración de la observación inicial.")
+        initial = d.data.evaluation.rmse
+        select(d.mode, "gain")
+        require("(0, 0)" in d.readout.text() and d.data.gain[0, 0] == 1,
+                "El laplaciano debería conservar la componente continua.")
+        d.strength.setValue(0)
+        wait(d.worker, "la inversa protegida")
+        require(d.data is not None and d.data.blocked > 0 and d.experiment is ex
+                and d.data.evaluation.rmse > initial, "Revisar la inversión sin regularizar.")
+        select(d.operator, "constant")
+        d.strength.setValue(.01)
+        wait(d.worker, "la penalización constante")
+        select(d.mode, "error")
+        require(d.data is not None and d.experiment is ex and d.data.blocked == 0
+                and abs(d.data.gain[0, 0] - 1/1.01) < 1e-12 and not d.promote.isEnabled(),
+                "Cambió la observación o la regularización constante.")
+    finally:
+        d.reject()
+    require(dialog.analysis is analysis, "Wiener reemplazó el análisis de Fourier.")
+
+
 def fourier(window, original):
     previous = window.experiment.state.result
     window.fourier_button.click()
@@ -558,6 +588,8 @@ def fourier(window, original):
             wavelet_examples(dialog)
         with practice("9B · Bandas y orientación"):
             band_examples(dialog)
+        with practice("9C · Restauración con Wiener"):
+            restoration_example(dialog)
         select(dialog.region, (64, 64))
         select(dialog.channel, "r")
         select(dialog.method, "compare")

@@ -228,3 +228,17 @@ def orientation(analysis, method, topic, frequency, degrees, sigma):
 
     return study(analysis, method, topic, frequency, degrees, sigma,
                  cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def prepare_restoration(plane, method, kind, size, sigma, seed):
+    from image_processing.lab.restoration import prepare
+
+    return prepare(plane, method, kind, size, sigma, seed,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def restore_image(experiment, strength, regularizer):
+    from image_processing.lab.restoration import restore
+
+    return restore(experiment, strength, regularizer,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
