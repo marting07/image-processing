@@ -447,7 +447,8 @@ completa. La [práctica](estereoscopia.md) detalla los supuestos geométricos.
 El [motor de cámara](../image_processing/operations/camera.py) opera con
 escalares y tuplas, sin Qt ni estado. Separa el sensor físico, la matriz K,
 la pose y la proyección homogénea. Reutiliza el álgebra de 3 × 3 de la etapa 5
-y conserva el píxel continuo hasta pedir su índice. Una imagen en el infinito
+y conserva el píxel continuo hasta pedir su índice. El centro reutiliza el
+espacio nulo de 5B y la RQ aplica tres giros. Una imagen en el infinito
 se representa con `None`. Todavía no está conectado a la interfaz. La
 [guía](camara-11b.md) fija ejes, unidades, tolerancias y entregas pendientes.
 

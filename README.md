@@ -135,8 +135,8 @@ por SAD o SSD y explorar la disparidad y la profundidad. La
 conocida. También puedes cargar dos capturas rectificadas y usar su calibración.
 
 **Etapa 11B · Cámara (en desarrollo).** La [guía de cámara](docs/camara-11b.md)
-proyecta puntos de una escena a un sensor CCD desde Python y relaciona la
-focal y la disparidad con la profundidad. El visor llegará en otra entrega.
+proyecta puntos de una escena a un sensor CCD desde Python, relaciona la
+disparidad con la profundidad y separa de P el centro, K y la rotación. El visor llegará en otra entrega.
 
 ## Ejecutar el laboratorio
 
