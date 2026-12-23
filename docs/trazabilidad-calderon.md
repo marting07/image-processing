@@ -112,23 +112,23 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 
 | Apartado | Pág. | Tema | Etapa | Estado inicial | Evidencia | Control de cierre |
 | --- | ---: | --- | --- | --- | --- | --- |
-| 4.1 | 49 | Correlación | 7C | Parcial | [CON](#ref-con) | Implementar correlación 1D con convención de rezago y conjugación explícitas. |
-| 4.1.1 | 50 | Propiedades | 7C | Pendiente | — | Intercambiar señales, comprobar inversión del rezago y efecto de trasladarlas. |
-| 4.1.2 | 51 | Ejemplo | 7C | Pendiente | — | Localizar máximos en las repeticiones de la plantilla y distinguir empates. |
-| 4.1.3 | 52 | Correlación en dos dimensiones | 7C | Con evidencia | [CON](#ref-con) | Verificar orientación de la plantilla asimétrica sobre un impulso. |
-| 4.2 | 52 | Representación de señales en términos de impulsos | 7C | Parcial | [CON](#ref-con) | Reconstruir una secuencia arbitraria como suma ponderada de impulsos desplazados. |
-| 4.3 | 53 | Convolución | 7C | Parcial | [CON](#ref-con) | Añadir la suma 1D con soporte completo y compararla con la versión 2D. |
-| 4.3.1 | 53 | Propiedades | 7C | Parcial | [CON](#ref-con) | Probar conmutatividad, asociatividad, distributividad e invariancia sin recorte ni saturación. |
-| 4.3.2 | 55 | Sucesión útil | 7C | Pendiente | — | Comparar suma geométrica directa y fórmula cerrada, incluyendo razón uno. |
-| 4.3.3 | 57 | Ejemplos | 7C | Pendiente | — | Convolucionar exponenciales causales para bases iguales y distintas. |
-| 4.4 | 59 | Convolución en dos dimensiones | 7C | Con evidencia | [CON](#ref-con) | Contrastar nueve productos inspeccionables con una suma manual 2D. |
-| 4.5 | 59 | Núcleos Separables | 7C | Con evidencia | [CON](#ref-con) | Comparar media y binomial directos con dos pasadas usando el mismo borde. |
+| 4.1 | 49 | Correlación | 7C | Parcial | [CON](#ref-con) · [Verificado](#apartado-41) | Implementar correlación 1D con convención de rezago y conjugación explícitas. |
+| 4.1.1 | 50 | Propiedades | 7C | Pendiente | [Verificado](#apartado-411) | Intercambiar señales, comprobar inversión del rezago y efecto de trasladarlas. |
+| 4.1.2 | 51 | Ejemplo | 7C | Pendiente | [Verificado](#apartado-412) | Localizar máximos en las repeticiones de la plantilla y distinguir empates. |
+| 4.1.3 | 52 | Correlación en dos dimensiones | 7C | Con evidencia | [CON](#ref-con) · [Verificado](#apartado-413) | Verificar orientación de la plantilla asimétrica sobre un impulso. |
+| 4.2 | 52 | Representación de señales en términos de impulsos | 7C | Parcial | [CON](#ref-con) · [Verificado](#apartado-42) | Reconstruir una secuencia arbitraria como suma ponderada de impulsos desplazados. |
+| 4.3 | 53 | Convolución | 7C | Parcial | [CON](#ref-con) · [Verificado](#apartado-43) | Añadir la suma 1D con soporte completo y compararla con la versión 2D. |
+| 4.3.1 | 53 | Propiedades | 7C | Parcial | [CON](#ref-con) · [Verificado](#apartado-431) | Probar conmutatividad, asociatividad, distributividad e invariancia sin recorte ni saturación. |
+| 4.3.2 | 55 | Sucesión útil | 7C | Pendiente | [Verificado](#apartado-432) | Comparar suma geométrica directa y fórmula cerrada, incluyendo razón uno. |
+| 4.3.3 | 57 | Ejemplos | 7C | Pendiente | [Verificado](#apartado-433) | Convolucionar exponenciales causales para bases iguales y distintas. |
+| 4.4 | 59 | Convolución en dos dimensiones | 7C | Con evidencia | [CON](#ref-con) · [Verificado](#apartado-44) | Contrastar nueve productos inspeccionables con una suma manual 2D. |
+| 4.5 | 59 | Núcleos Separables | 7C | Con evidencia | [CON](#ref-con) · [Verificado](#apartado-45) | Comparar media y binomial directos con dos pasadas usando el mismo borde. |
 | 4.6 | 61 | Algunos núcleos interesantes | 7D | Parcial | [WIN](#ref-win) · [REG](#ref-reg) | Distinguir núcleos de suavizado y derivación por suma de pesos y respuesta a una rampa. |
 | 4.6.1 | 61 | Suavizadores | 7D | Parcial | [WIN](#ref-win) | Agregar gaussiana espacial normalizada a caja y binomial. Comprobar separabilidad. |
 | 4.6.2 | 64 | Derivadas | 7D | Parcial | [REG](#ref-reg) | Ampliar diferencias centrales a primera y segunda derivada, gaussianas y recurrencia de Hermite hasta orden seis. |
 | 4.7 | 67 | Convolución con Imágenes Integrales | 7E | Pendiente | — | Comparar sumas rectangulares por cuatro accesos con suma directa, incluyendo los bordes. |
 | 4.7.1 | 72 | Ejemplo | 7E | Pendiente | — | Rehacer la tabla de prefijos del ejemplo y contrastar la convolución de caja. |
-| 4.8 | 73 | Respuesta de Sistemas lineales invariantes en el tiempo a exponenciales complejas | 7C | Pendiente | — | Verificar que una exponencial compleja conserva su frecuencia y medir ganancia y fase. |
+| 4.8 | 73 | Respuesta de Sistemas lineales invariantes en el tiempo a exponenciales complejas | 7C | Pendiente | [Verificado](#apartado-48) | Verificar que una exponencial compleja conserva su frecuencia y medir ganancia y fase. |
 
 ## 5. Fourier y muestreo
 
@@ -588,3 +588,117 @@ El visor muestra tramos finitos y la paridad usa centro entero. La
 inspección 1D conserva la cadena sin promover resultados a imágenes.
 Quedan para 7C las sumas de correlación y convolución y sus convenciones
 de soporte. El muestreo de 7B no acredita la reconstrucción de 8C.
+
+## Seguimiento 7C
+
+[PR #21](https://github.com/marting07/image-processing/pull/21) · [Revisión probada 045cc40](https://github.com/marting07/image-processing/commit/045cc40d443a169693d58fcf495f3ac06f9490ad) · [Práctica y comandos](laboratorio-7c.md#repetir-las-comprobaciones) · [Visor 1D](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/app/sequence_dialog.py) · [Recorrido con Ondas RGB](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/validation/reference.py#L251)
+
+Los doce resultados coincidieron con las predicciones de los experimentos
+enlazados. Las comparaciones de productos enteros y ejemplos representables
+en binario son exactas. Para las exponenciales se admite error absoluto
+de hasta 10⁻¹² en las pruebas indicadas. Pasaron las 28 pruebas de 7C y
+las 389 del laboratorio a escalas 1× y 2×. La columna de evidencia recoge
+el estado actual y la tabla conserva las clasificaciones iniciales.
+
+<a id="apartado-41"></a>
+
+### 4.1 · Correlación
+
+Parcial → **Verificado**. Al conjugar la plantilla (2j, 1) y recorrer los rezagos −1, 0 y 1 sobre (1+2j, 3−j), se obtuvo (1+2j, 7−3j, −2−6j). Se comprobó también el relleno en el primer rezago.
+
+[correlate](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/sequence_filter.py#L92) · [terms](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/sequence_filter.py#L71) · [indices](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/sequence_filter.py#L42) · [test_complex_correlation](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_sequence_filter.py#L9) · [test_negative_lags_and_support](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_sequence_window.py#L35) · [Derivación y experimento](sumas-1d.md#s41)
+
+<a id="apartado-411"></a>
+
+### 4.1.1 · Propiedades de la correlación
+
+Pendiente → **Verificado**. Intercambiar las señales invirtió los rezagos y conjugó la salida. Retrasar dos posiciones la señal, la plantilla o ambas llevó el máximo de 1 a 3, −1 y 1 respectivamente. También se comprobó la conjugación de los coeficientes de la plantilla.
+
+[correlate](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/sequence_filter.py#L92) · [test_correlation_symmetry](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_sequence_filter.py#L18) · [test_correlation_shifts](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_sequence_filter.py#L26) · [test_correlation_linearity](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_sequence_filter.py#L39) · [Derivación y experimento](sumas-1d.md#s411)
+
+<a id="apartado-412"></a>
+
+### 4.1.2 · Máximos de una plantilla repetida
+
+Pendiente → **Verificado**. Las cinco repeticiones de (0, 1, 2, 3, 4) dieron máximos de 30 en 0, 5, 10, 15 y 20. Añadir una copia de amplitud doble dio un único máximo de 60 en 25.
+
+[maxima](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/sequence_filter.py#L102) · [correlate](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/sequence_filter.py#L92) · [test_ramp_repetitions](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_sequence_filter.py#L47) · [test_tied_peaks_and_impulse_orientation](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_sequence_window.py#L66) · [Derivación y experimento](sumas-1d.md#s412)
+
+<a id="apartado-413"></a>
+
+### 4.1.3 · Orientación en dos dimensiones
+
+Con evidencia → **Verificado**. Con impulso central de 180, plantilla asimétrica y divisor 45, la posición [1, 1] dio 1620/45 = 36 en correlación y 180/45 = 4 en convolución. Se verificaron los dos bloques centrales de 3 × 3.
+
+[pixel_terms](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/convolution.py#L73) · [apply_kernel](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/convolution.py#L98) · [test_template_lags](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_plane_sums.py#L13) · [Derivación y experimento](sumas-2d.md#s413)
+
+<a id="apartado-42"></a>
+
+### 4.2 · Suma ponderada de impulsos
+
+Parcial → **Verificado**. La suma explícita recuperó las tres secuencias de prueba con error cero, incluida (2j, 1, −4j, 0, 7). Se contrastó con el impulso identidad.
+
+[reconstruct](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/sequence_filter.py#L120) · [convolve](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/sequence_filter.py#L97) · [test_impulse_reconstruction](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_sequence_filter.py#L59) · [delta](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/signals.py#L42) · [Derivación y experimento](sumas-1d.md#s42)
+
+<a id="apartado-43"></a>
+
+### 4.3 · Convolución y contraste entre dimensiones
+
+Parcial → **Verificado**. Para (1, 2, 3) y (2, −1) se obtuvieron (2, 3, 4, −3), (2, 3, 4) y (−1, 3, 4) en soporte completo, recorte y extensión periódica. Con la plantilla de tres pesos centrada, ambas filas 2D coincidieron con la parte interior del soporte completo antes de saturar. La primera dio (400, 220, −190, −10) en convolución.
+
+[convolve](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/sequence_filter.py#L97) · [terms](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/sequence_filter.py#L71) · [test_support_and_products](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_sequence_filter.py#L64) · [pixel_terms](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/convolution.py#L73) · [test_full_rows_and_centered_plane](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_plane_sums.py#L27) · [Experimento 2D](sumas-2d.md#s43plano) · [Derivación y experimento](sumas-1d.md#s43)
+
+<a id="apartado-431"></a>
+
+### 4.3.1 · Propiedades de la convolución
+
+Parcial → **Verificado**. Se comprobaron conmutatividad, asociatividad, distributividad y traslación de dos muestras en soporte completo. Ambas agrupaciones dieron (400, −204, −192, −1, −3). El recorte con longitudes distintas rompe la igualdad de forma.
+
+[convolve](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/sequence_filter.py#L97) · [test_convolution_properties](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_sequence_filter.py#L81) · [Derivación y experimento](sumas-1d.md#s431)
+
+<a id="apartado-432"></a>
+
+### 4.3.2 · Suma geométrica
+
+Pendiente → **Verificado**. La suma directa y la fórmula cerrada dieron S₄(1) = 5 y S₃(0.5) = 1.875. Para razón 1 + 10⁻¹⁰ e índice final 20 se verificó la tolerancia de 10⁻¹².
+
+[geometric_sums](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/exponential_response.py#L45) · [test_geometric_sums](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_exponential_response.py#L13) · [Derivación y experimento](exponenciales.md#s432)
+
+<a id="apartado-433"></a>
+
+### 4.3.3 · Exponenciales causales y otros ejemplos
+
+Pendiente → **Verificado**. Las primeras cuatro muestras fueron (1, 0.75, 0.4375, 0.234375) para bases 0.5 y 0.25, y (1, 1, 0.75, 0.5) para dos bases de 0.5. La ventana fija de tres términos dio 0.4375 y 0.0712890625 en n = 2 para convolución y correlación. El impulso recuperó (1, 3, −2) y las dos rutas de diferencia dieron (2, 3, −12, 9, −2).
+
+[causal_response](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/exponential_response.py#L57) · [test_causal_bases](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_exponential_response.py#L24) · [test_fixed_window](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_exponential_response.py#L37) · [test_impulse_and_difference](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_exponential_response.py#L48) · [convolve](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/sequence_filter.py#L97) · [Derivación y experimento](exponenciales.md#s433)
+
+<a id="apartado-44"></a>
+
+### 4.4 · Nueve productos en el plano
+
+Con evidencia → **Verificado**. El inspector y la suma manual dieron subtotales −14, 23 y −14. La suma −5 con divisor 2 y desplazamiento 128 produjo 125.5 antes del redondeo y 126 al final.
+
+[pixel_terms](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/convolution.py#L73) · [apply_kernel](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/convolution.py#L98) · [test_nine_signed_products](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_plane_sums.py#L49) · [Inspector 2D](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/app/kernel_detail.py) · [test_signed_subtotals_in_plane_inspector](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_sequence_window.py#L143) · [Derivación y experimento](sumas-2d.md#s44)
+
+<a id="apartado-45"></a>
+
+### 4.5 · Núcleos separables
+
+Con evidencia → **Verificado**. Las dos pasadas y el recorrido directo coincidieron en los seis píxeles de las seis configuraciones. Con ceros, réplica y reflexión, la esquina dio 13, 23 y 37 para la media y 13, 20 y 30 para el binomial.
+
+[apply_kernel](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/convolution.py#L98) · [test_separable_corner_sums](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_plane_sums.py#L58) · [horizontal_sums](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/neighborhood.py#L75) · [filter_image](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/neighborhood.py#L95) · [Derivación y experimento](sumas-2d.md#s45)
+
+<a id="apartado-48"></a>
+
+### 4.8 · Respuesta a exponenciales complejas
+
+Pendiente → **Verificado**. Con la media de dos muestras y m = 2 en N = 8 se mantuvo la frecuencia. Se obtuvo H = (1−j)/2, ganancia 0.707107, fase −π/4 y residuo de 2.22 × 10⁻¹⁶. Para m = 4 la fase quedó indefinida. La superposición de dos tonos coincidió con la predicción.
+
+[periodic_response](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/exponential_response.py#L74) · [test_gain_and_phase](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_exponential_response.py#L56) · [convolve](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/image_processing/operations/sequence_filter.py#L97) · [test_null_response](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_exponential_response.py#L66) · [test_superposition](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_exponential_response.py#L74) · [test_causal_and_periodic_response](https://github.com/marting07/image-processing/blob/045cc40d443a169693d58fcf495f3ac06f9490ad/tests/test_sequence_window.py#L107) · [Derivación y experimento](exponenciales.md#s48)
+
+**Pendientes y límites.** No quedan controles abiertos de 7C. Las sumas
+1D admiten valores complejos y el visor de productos usa pesos reales.
+El recorrido 2D mantiene el tamaño de imagen y cuantiza al final.
+El inspector actualizado conserva la entrada de 7B y el resultado del
+experimento. La identidad de diferencias en 4.3.3 no acredita el estudio
+de derivadas de 4.6. Los apartados 4.6 y 4.7 permanecen en 7D y 7E.
