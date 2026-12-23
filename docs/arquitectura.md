@@ -471,15 +471,18 @@ sistemas resueltos por nivel. Solo el estado `ok` permite interpretar
 las componentes. El [laboratorio](../image_processing/lab/flow.py) usa
 la matriz simulada para evaluar los destinos tras calcular el campo.
 
+La [lectura de secuencias](../image_processing/adapters/sequence.py) ordena los
+archivos, exige el mismo tamaño y conserva solo el plano gris central.
+
 El [diálogo](../image_processing/app/flow.py) separa la preparación y la
-estimación en dos tareas cancelables. Cambiar la rejilla, ventana, niveles o
+estimación en tareas cancelables, una por par de fotogramas. Cambiar la rejilla, ventana, niveles o
 iteraciones conserva el par. Cambiar la simulación o el archivo descarta
 ambos resultados. El [lienzo](../image_processing/app/flow_canvas.py)
 dibuja las flechas en coordenadas de imagen y el
 [inspector](../image_processing/app/flow_detail.py) consulta el historial
 sin recalcular. El campo conserva valores fraccionarios. Solo se puede
-encadenar el segundo plano gris completo tras una estimación con vectores
-válidos. La [práctica](flujo-optico.md) explica los criterios de descarte.
+encadenar el segundo plano gris completo de un único par tras una estimación
+con vectores válidos. La [práctica](flujo-optico.md) explica los criterios de descarte.
 
 ## Componentes del laboratorio
 

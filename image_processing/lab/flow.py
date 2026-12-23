@@ -4,8 +4,11 @@ from concurrent.futures import CancelledError
 from dataclasses import dataclass
 from math import hypot
 
+from image_processing.lab.pairs import region
 from image_processing.lab.registration import Pair
-from image_processing.operations.matrix import project
+from image_processing.operations.color import to_grayscale
+from image_processing.operations.geometry import warp
+from image_processing.operations.matrix import Matrix, multiply, project
 from image_processing.operations.optical_flow import Vector, lucas_kanade
 
 
@@ -34,6 +37,23 @@ class Field:
     evaluated: int
     mean_error: float | None
     mean_speed: float | None
+
+
+def simulate(reference, motion: Matrix, count: int, *, cancelled=None):
+    """Repite el movimiento remuestreando siempre la referencia para no acumular suavizado."""
+    if type(count) is not int or count < 2:
+        raise ValueError("La secuencia necesita al menos dos fotogramas.")
+    base = to_grayscale(region(reference), cancelled=cancelled)
+    frames, total = [base], motion
+    for _ in range(count - 1):
+        frames.append(warp(base, total, cancelled=cancelled))
+        total = multiply(motion, total)
+    return tuple(frames)
+
+
+def consecutive(frames, motion: Matrix | None = None) -> tuple[Pair, ...]:
+    """Si M lleva cada fotograma al siguiente, M es la verdad de todos los pares."""
+    return tuple(Pair(a, b, motion) for a, b in zip(frames, frames[1:]))
 
 
 def analyze(pair: Pair, options: Options, *, cancelled=None) -> Field:

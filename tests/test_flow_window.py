@@ -9,14 +9,16 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
 from PyQt6.QtCore import QTimer
+from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QPushButton
 
 from image_processing.adapters.images import to_qimage
+from image_processing.adapters.sequence import MAX_FRAMES, ordered, read_frames
 from image_processing.adapters.waves import waves
 from image_processing.app.window import MainWindow
-from image_processing.lab.flow import Options, analyze
+from image_processing.lab.flow import Options, analyze, consecutive, simulate
 from image_processing.lab.registration import prepare
-from image_processing.operations.matrix import affine
+from image_processing.operations.matrix import affine, multiply
 from validation.checks import wait
 
 
@@ -42,6 +44,44 @@ class FlowAnalysisTests(unittest.TestCase):
         self.assertEqual(len(outside), 5)
         self.assertEqual(data.evaluated, sum(p.status == "ok" and p.x + 25 < 96
                                             for p in data.vectors))
+
+
+class SequenceTests(unittest.TestCase):
+    def test_natural_order(self):
+        names = ["f10.png", "F2.png", "f1.png", "f2b.png", "7.png"]
+        self.assertEqual(ordered(names), ("7.png", "f1.png", "F2.png", "f2b.png", "f10.png"))
+
+    def test_same_motion_between_all_neighbors(self):
+        image, motion = waves(96, 80), affine(96, 80, tx=2, ty=-1, angle=1)
+        frames = simulate(image, motion, 4)
+        pairs = consecutive(frames, motion)
+        self.assertEqual(len(pairs), 3)
+        np.testing.assert_array_equal(pairs[0].moving, prepare(image, truth=motion).moving)
+        # El tercero equivale a aplicar M dos veces sobre el original.
+        twice = prepare(image, truth=multiply(motion, motion)).moving
+        np.testing.assert_array_equal(frames[2], twice)
+        for a, b in zip(pairs, pairs[1:]):
+            self.assertIs(a.moving, b.reference)
+        # Una traslación separa la composición del error local que añade el giro.
+        shift = affine(96, 80, tx=2, ty=-1)
+        for pair in consecutive(simulate(image, shift, 4), shift):
+            data = analyze(pair, Options())
+            self.assertGreater(data.evaluated, 8)
+            self.assertLess(data.mean_error, 0.05)
+        with self.assertRaises(ValueError):
+            simulate(image, motion, 1)
+
+    def test_files_must_share_size_and_be_readable(self):
+        with TemporaryDirectory() as tmp:
+            a, b, bad = (str(Path(tmp) / name) for name in ("a.png", "b.png", "c.png"))
+            to_qimage(waves(64, 48)).save(a)
+            to_qimage(waves(48, 64)).save(b)
+            Path(bad).write_bytes(b"no")
+            self.assertEqual([f.shape for f in read_frames([a, a])], [(48, 64)] * 2)
+            for paths, text in (([a, b], "b.png mide 48 × 64"), ([a, bad], "c.png"),
+                                ([a], "entre 2"), ([a] * (MAX_FRAMES + 1), "entre 2")):
+                with self.assertRaisesRegex(ValueError, text):
+                    read_frames(paths)
 
 
 class FlowWindowTests(unittest.TestCase):
@@ -127,12 +167,12 @@ class FlowWindowTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             path = str(Path(tmp) / "segundo.png")
             self.assertTrue(to_qimage(moving[1:]).save(path))
-            p.set_file(path)
+            p.set_files([path])
             wait(self.win.worker, "dimensiones")
             self.assertIn("mismo ancho", p.status.text())
             self.assertIsNone(p.data)
             self.assertTrue(to_qimage(moving).save(path))
-            p.set_file(path)
+            p.set_files([path])
             wait(self.win.worker, "segundo fotograma")
             self.assertEqual(p.data.vectors, original.vectors)
             self.assertFalse(p.truth.isVisible())
@@ -140,6 +180,78 @@ class FlowWindowTests(unittest.TestCase):
             p.reset.click()
             wait(self.win.worker, "simulación")
             self.assertEqual(p.data, original)
+
+    def test_open_navigate_and_play_a_sequence(self):
+        self.win.experiment_button.click()
+        p = self.open()
+        self.assertTrue(p.promote.isVisible())
+        self.assertFalse(p.navigation.isVisible())
+        frames = simulate(waves(112, 88), affine(112, 88, tx=2, ty=1), 4)
+        with TemporaryDirectory() as tmp:
+            paths = [str(Path(tmp) / f"toma{n}.png") for n in (1, 2, 9, 10)]
+            for frame, path in zip(frames, paths):
+                self.assertTrue(to_qimage(frame).save(path))
+            p.set_files(paths[::-1])
+            wait(self.win.worker, "secuencia")
+        self.assertEqual(p.paths, tuple(paths))
+        self.assertEqual(len(p.results), 3)
+        self.assertTrue(p.navigation.isVisible())
+        self.assertFalse(p.promote.isVisible())
+        self.assertFalse(p.truth.isVisible())
+        self.assertFalse(p.previous.isEnabled())
+        for i, pair in enumerate(p.pairs):
+            np.testing.assert_array_equal(pair.reference, frames[i])
+            np.testing.assert_array_equal(pair.moving, frames[i + 1])
+        self.assertAlmostEqual(p.selected.u, 2, delta=0.05)
+        self.assertAlmostEqual(p.selected.v, 1, delta=0.05)
+        p.canvas.pixelSelected.emit(56, 44)
+        point = p.x, p.y
+        p.canvas.zoom_in()
+        zoom = p.canvas.zoom_factor
+        p.next.click()
+        self.assertEqual((p.index, p.slider.value()), (1, 1))
+        self.assertIs(p.data, p.results[1])
+        self.assertEqual((p.x, p.y), point)
+        self.assertEqual(p.canvas.zoom_factor, zoom)
+        self.assertIn("toma2.png", p.filename.text())
+        self.assertIn("toma9.png", p.filename.text())
+        p.slider.setValue(2)
+        self.assertFalse(p.next.isEnabled())
+        p.play.click()
+        self.assertTrue(p.player.isActive())
+        p._advance()
+        self.assertEqual(p.index, 0)
+        p._advance()
+        self.assertEqual(p.index, 1)
+        self.assertTrue(p.play.isChecked())
+        p.next.click()
+        self.assertFalse(p.player.isActive())
+        p.step.setValue(24)
+        self.assertEqual((p.results, p.index), ((), 0))
+        p.reset.click()
+        wait(self.win.worker, "simulación")
+        self.assertEqual(p.pair.reference.shape, (80, 96))
+        self.assertTrue(p.promote.isVisible())
+
+    def test_simulated_sequence_and_partial_cancel(self):
+        p = self.open()
+        p.count.setValue(5)
+        p.run.click()
+        for _ in range(3000):
+            if p.results and p.results[0] is not None:
+                break
+            QTest.qWait(5)
+        p.cancel.click()
+        done = sum(r is not None for r in p.results)
+        self.assertTrue(1 <= done <= 4)
+        self.assertIn(f"{done} de 4", p.status.text())
+        self.assertIsNotNone(p.data)
+        wait(self.win.worker, "cancelación")
+        self.assertEqual(sum(r is not None for r in p.results), done)
+        p.run.click()
+        wait(self.win.worker, "secuencia simulada")
+        self.assertTrue(all(r.mean_error is not None for r in p.results))
+        self.assertTrue(p.truth.isEnabled())
 
     def test_explicit_chain_only_promotes_second_frame(self):
         self.win.experiment_button.click()

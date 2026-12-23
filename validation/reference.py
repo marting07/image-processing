@@ -813,6 +813,13 @@ def flow(window):
         p = dialog.selected
         require(p.status == "ok" and abs(p.u - 4) < 0.01 and abs(p.v + 3) < 0.01
                 and p.history[-1].level == 0, "Revisa el vector central y sus iteraciones.")
+        dialog.count.setValue(3)
+        dialog.run.click()
+        wait(window.worker, "la secuencia simulada")
+        dialog.next.click()
+        require(len(dialog.results) == 2 and dialog.data is dialog.results[1]
+                and all(field.mean_error < 0.1 for field in dialog.results),
+                "Revisa el campo de cada par de la secuencia.")
     finally:
         dialog.reject()
     require(window.experiment.state.result is previous, "Flujo modificó el resultado previo.")

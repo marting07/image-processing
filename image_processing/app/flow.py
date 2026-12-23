@@ -3,15 +3,16 @@
 from math import hypot
 from pathlib import Path
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QSignalBlocker, Qt, QTimer
 from PyQt6.QtGui import QImage
 from PyQt6.QtWidgets import (
     QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QGridLayout, QHBoxLayout,
-    QLabel, QProgressBar, QPushButton, QSpinBox, QVBoxLayout, QWidget,
+    QLabel, QProgressBar, QPushButton, QSlider, QSpinBox, QVBoxLayout, QWidget,
 )
 
 from image_processing.adapters import jobs
 from image_processing.adapters.images import IMAGE_FILTER, to_qimage
+from image_processing.adapters.sequence import MAX_FRAMES, ordered
 from image_processing.app.canvas import canvas_pair
 from image_processing.app.flow_canvas import FlowCanvas
 from image_processing.app.flow_detail import FlowDetail
@@ -35,19 +36,28 @@ class FlowDialog(QDialog):
         self.original_size = image.shape[:2]
         h, w = first.shape[:2]
         full = (h, w) == self.original_size
+        self.full = full
         self.can_chain = experimenting and full
         self.x, self.y = w // 2, h // 2
-        self.path = self.pair = self.data = self.chosen = None
+        self.paths = self.pairs = self.results = ()
+        self.index = 0
+        self.selected = self.chosen = None
+        self.source = source
+        self.player = QTimer(self)
+        self.player.setInterval(450)
+        self.player.timeout.connect(self._advance)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 14, 16, 14)
         layout.setSpacing(10)
         top = QHBoxLayout()
         top.addWidget(QLabel("Flujo óptico", objectName="brand"))
-        area = "Completa" if full else "Centro"
-        top.addWidget(QLabel(f"{source}   ·   {area} {w} × {h}   ·   Gris", objectName="muted"))
+        self.heading = QLabel(objectName="muted")
+        self.heading.setTextFormat(Qt.TextFormat.PlainText)
+        top.addWidget(self.heading)
         top.addStretch()
-        open_file = QPushButton("Abrir segundo…")
+        open_file = QPushButton("Abrir fotogramas…")
+        open_file.setToolTip("Varios archivos forman la secuencia. Uno solo se compara con la imagen actual.")
         open_file.clicked.connect(self._open)
         top.addWidget(open_file)
         self.truth = QPushButton("Campo conocido", checkable=True)
@@ -72,6 +82,7 @@ class FlowDialog(QDialog):
         self.canvas.setAccessibleName("Campo vectorial")
         self.canvas.pixelSelected.connect(self._select)
         field.addWidget(self.canvas, 1)
+        field.addWidget(self._navigation())
         body.addLayout(field, 2)
         grid = QGridLayout()
         grid.setSpacing(8)
@@ -118,13 +129,20 @@ class FlowDialog(QDialog):
             field.setMinimumWidth(100)
             field.valueChanged.connect(self._new_pair)
             sim.addWidget(field)
+        self.count = QSpinBox()
+        self.count.setAccessibleName("Fotogramas")
+        self.count.setRange(2, 12)
+        self.count.setToolTip("El movimiento se repite entre cada fotograma y el siguiente")
+        self.count.valueChanged.connect(self._new_pair)
+        sim.addWidget(QLabel("Fotogramas"))
+        sim.addWidget(self.count)
         row.addWidget(self.simulation)
         self.filename = QLabel(objectName="muted")
         self.filename.setTextFormat(Qt.TextFormat.PlainText)
         self.filename.hide()
         row.addWidget(self.filename)
         self.reset = QPushButton("Simular")
-        self.reset.clicked.connect(lambda: self.set_file(None))
+        self.reset.clicked.connect(lambda: self.set_files(()))
         self.reset.hide()
         row.addWidget(self.reset)
         row.addStretch()
@@ -140,6 +158,38 @@ class FlowDialog(QDialog):
         self.scale.valueChanged.connect(self._draw)
         row.addWidget(self.scale)
         return row
+
+    def _navigation(self):
+        self.navigation = QWidget()
+        row = QHBoxLayout(self.navigation)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.previous, self.next = QPushButton("‹"), QPushButton("›")
+        for control, name, step in ((self.previous, "Par anterior", -1), (self.next, "Par siguiente", 1)):
+            control.setAccessibleName(name)
+            control.setToolTip(name)
+            control.setAutoDefault(False)
+            control.clicked.connect(lambda _, step=step: self._go(self.index + step))
+        self.slider = QSlider(Qt.Orientation.Horizontal)
+        self.slider.setAccessibleName("Par de fotogramas")
+        self.slider.valueChanged.connect(self._go)
+        self.play = QPushButton("Reproducir", checkable=True)
+        self.play.setAutoDefault(False)
+        self.play.toggled.connect(self._play)
+        self.position = QLabel(objectName="muted")
+        row.addWidget(self.previous)
+        row.addWidget(self.slider, 1)
+        row.addWidget(self.next)
+        row.addWidget(self.position)
+        row.addWidget(self.play)
+        return self.navigation
+
+    @property
+    def pair(self):
+        return self.pairs[self.index] if self.pairs else None
+
+    @property
+    def data(self):
+        return self.results[self.index] if self.results else None
 
     def _inspector(self):
         panel = QWidget()
@@ -177,7 +227,7 @@ class FlowDialog(QDialog):
         self.run.clicked.connect(self.calculate)
         buttons.addWidget(self.run, 1)
         self.cancel = QPushButton("Cancelar")
-        self.cancel.clicked.connect(lambda: self.clear("Cálculo cancelado. La entrada sigue intacta."))
+        self.cancel.clicked.connect(self._stop)
         buttons.addWidget(self.cancel)
         box.addLayout(buttons)
         self.metrics = QLabel(objectName="note")
@@ -193,26 +243,26 @@ class FlowDialog(QDialog):
         return panel
 
     def _open(self):
-        path, _ = QFileDialog.getOpenFileName(
-            self, "Segundo fotograma", "", IMAGE_FILTER
-        )
-        if path:
-            self.set_file(path)
+        paths, _ = QFileDialog.getOpenFileNames(self, "Fotogramas de la secuencia", "", IMAGE_FILTER)
+        if paths:
+            self.set_files(paths)
 
-    def set_file(self, path):
-        self.path = path
-        self.simulation.setVisible(not path)
-        self.filename.setVisible(bool(path))
-        self.reset.setVisible(bool(path))
-        self.truth.setVisible(not path)
-        if path:
-            name = self.filename.fontMetrics().elidedText(Path(path).name, Qt.TextElideMode.ElideMiddle, 245)
-            self.filename.setText(f"Segundo    ·    {name}")
+    def set_files(self, paths):
+        """Un archivo completa la imagen actual. Dos o más forman la secuencia."""
+        paths = ordered(paths)
+        if len(paths) > MAX_FRAMES:
+            self.status.setText(f"Elige hasta {MAX_FRAMES} fotogramas.")
+            return
+        self.paths = paths
+        self.simulation.setVisible(not paths)
+        self.filename.setVisible(bool(paths))
+        self.reset.setVisible(bool(paths))
+        self.truth.setVisible(not paths)
         self._new_pair()
         self.calculate()
 
     def _new_pair(self):
-        self.pair = None
+        self.pairs = ()
         for view in (self.first, self.second, self.canvas):
             view.set_image(QImage())
         self._new_fit()
@@ -224,67 +274,164 @@ class FlowDialog(QDialog):
         self.progress.setVisible(busy)
         self.cancel.setEnabled(busy)
         self.run.setEnabled(not busy)
-        self.truth.setEnabled(self.data is not None and self.data.expected is not None)
-        self.promote.setEnabled(self.can_chain and self.data is not None and self.data.valid > 0)
+        self._controls()
+
+    def _controls(self):
+        data = self.data
+        self.truth.setEnabled(data is not None and data.expected is not None)
+        # Solo un par completo de la imagen activa puede pasar a la cadena.
+        single = len(self.paths) == 1 or not self.paths and self.count.value() == 2
+        self.promote.setVisible(self.can_chain and single)
+        self.promote.setEnabled(self.can_chain and single and data is not None and data.valid > 0)
+        self.navigation.setVisible(len(self.pairs) > 1)
+        self.previous.setEnabled(self.index > 0)
+        self.next.setEnabled(self.index + 1 < len(self.pairs))
+        self.play.setEnabled(sum(result is not None for result in self.results) > 1)
 
     def clear(self, message):
         self.worker.discard()
-        self.data = self.selected = None
+        self.play.setChecked(False)
+        self.results = ()
+        self.index = 0
+        self.selected = None
         self.truth.setChecked(False)
-        self.detail.setEnabled(False)
-        self.metrics.setText("—")
-        self.sample.setText("—")
         self.status.setText(message)
-        for view in (self.first, self.second, self.canvas):
-            view.mark_source(None)
-        self._draw()
+        self._present()
+        self._busy(False)
+
+    def _stop(self):
+        """Al cancelar una secuencia conserva los pares terminados."""
+        done = sum(result is not None for result in self.results)
+        if not done:
+            self.clear("Cálculo cancelado. La entrada sigue intacta.")
+            return
+        self.worker.discard()
+        self.status.setText(f"Cálculo detenido. Hay {done} de {len(self.pairs)} pares estimados.")
         self._busy(False)
 
     def calculate(self):
         self.clear("Preparando los fotogramas…")
         self._busy(True)
-        if self.pair is not None:
-            self._estimate(self.pair)
+        if self.pairs:
+            self._estimate()
             return
         h, w = self.image.shape[:2]
-        truth = None if self.path else affine(
+        motion = None if self.paths else affine(
             w, h, tx=self.tx.value(), ty=self.ty.value(), angle=self.angle.value(),
         )
-        args = self.image, self.original_size, truth, self.path
-        self.worker.submit(jobs.motion_pair, args, self._estimate)
+        args = self.image, self.original_size, motion, self.count.value(), self.paths
+        self.worker.submit(jobs.flow_frames, args, self._prepared)
 
-    def _estimate(self, pair):
-        if self.pair is None:
-            try:
-                frame = to_qimage(pair.reference)
-                self.canvas.set_image(frame)
-                self.first.set_image(frame)
-                self.second.set_image(to_qimage(pair.moving))
-            except (MemoryError, ValueError):
-                self.clear("No se pudieron presentar los fotogramas.")
-                return
-        self.pair = pair
-        self.status.setText("Estimando desplazamientos locales de grueso a fino…")
+    def _prepared(self, pairs):
+        self.pairs = pairs
+        h, w = pairs[0].reference.shape
+        if not (self.x < w and self.y < h):
+            self.x, self.y = w // 2, h // 2
+        with QSignalBlocker(self.slider):
+            self.slider.setRange(0, len(pairs) - 1)
+        self._estimate()
+
+    def _estimate(self):
+        self.results = [None] * len(self.pairs)
+        self._present()
+        self._controls()
+        self._next_pair(0)
+
+    def _next_pair(self, i):
+        text = "Estimando desplazamientos locales de grueso a fino…"
+        if len(self.pairs) > 1:
+            text = f"Estimando el par {i + 1} de {len(self.pairs)}. Puedes recorrer los terminados."
+        self.status.setText(text)
         options = Options(self.size.currentData(), self.step.value(),
                           self.levels.value(), self.iterations.value())
-        self.worker.submit(jobs.optical_flow, (pair, options), self._receive)
+        self.worker.submit(jobs.optical_flow, (self.pairs[i], options),
+                           lambda result: self._receive(i, result))
 
-    def _receive(self, result):
-        self.data = result
+    def _receive(self, i, result):
+        self.results[i] = result
+        if i == self.index:
+            self._present()
+        if i + 1 < len(self.pairs):
+            self._controls()
+            self._next_pair(i + 1)
+            return
         self._busy(False)
-        total = len(result.vectors)
-        info = f"Válidos    {result.valid} / {total}   ·   {100*result.valid/total:.1f} %"
-        if result.mean_speed is not None:
-            info += f"\nMagnitud media    {result.mean_speed:.4g} px"
-        if result.mean_error is not None:
-            info += f"\nEPE    {result.mean_error:.4g} px  ·  {result.evaluated} puntos"
-        self.metrics.setText(info)
         hint = "Amarillo · selección    Coral · descartes    La escala de las flechas solo cambia la vista."
-        if not result.valid:
+        if not any(field.valid for field in self.results):
             hint = "Sin vectores fiables. Revisa la textura, el movimiento y los niveles."
         self.status.setText(hint)
+
+    def _go(self, i):
+        self.play.setChecked(False)
+        self._show_pair(i)
+
+    def _show_pair(self, i):
+        if 0 <= i < len(self.pairs):
+            self.index = i
+            self._present()
+            self._controls()
+
+    def _play(self, active):
+        self.play.setText("Pausar" if active else "Reproducir")
+        if active:
+            self.player.start()
+        else:
+            self.player.stop()
+
+    def _advance(self):
+        ready = [i for i, result in enumerate(self.results) if result is not None]
+        if ready:
+            self._show_pair(next((i for i in ready if i > self.index), ready[0]))
+
+    def _describe(self):
+        many = len(self.paths) > 1
+        plane = self.pairs[0].reference if self.pairs else self.image
+        h, w = plane.shape[:2]
+        area = "Completa" if self.full else "Centro"
+        source = f"Secuencia · {len(self.paths)} fotogramas" if many else f"{self.source}   ·   {area}"
+        separator = "   ·   " if many else " "
+        self.heading.setText(f"{source}{separator}{w} × {h}   ·   Gris")
+        name = ""
+        if many:
+            name = f"{Path(self.paths[self.index]).name}  →  {Path(self.paths[self.index + 1]).name}"
+        elif self.paths:
+            name = f"Segundo    ·    {Path(self.paths[0]).name}"
+        self.filename.setText(self.filename.fontMetrics().elidedText(
+            name, Qt.TextElideMode.ElideMiddle, 420))
+        self.position.setText(f"Par {self.index + 1} de {len(self.pairs)}")
+        with QSignalBlocker(self.slider):
+            self.slider.setValue(self.index)
+
+    def _present(self):
+        """Muestra el par actual sin perder el encuadre ni el centro elegido."""
+        self._describe()
+        if self.pair is not None:
+            try:
+                frame = to_qimage(self.pair.reference)
+                self.canvas.set_image(frame, reset=False)
+                self.first.set_image(frame, reset=False)
+                self.second.set_image(to_qimage(self.pair.moving), reset=False)
+            except (MemoryError, ValueError):
+                self.status.setText("No se pudieron presentar los fotogramas.")
         self._draw()
-        self._select(self.x, self.y)
+        data = self.data
+        self.selected = None
+        if data is None:
+            self.detail.setEnabled(False)
+            self.metrics.setText("—")
+            self.sample.setText("—")
+            for view in (self.first, self.second, self.canvas):
+                view.mark_source(None)
+            return
+        total = len(data.vectors)
+        info = f"Válidos    {data.valid} / {total}   ·   {100*data.valid/total:.1f} %"
+        if data.mean_speed is not None:
+            info += f"\nMagnitud media    {data.mean_speed:.4g} px"
+        if data.mean_error is not None:
+            info += f"\nEPE    {data.mean_error:.4g} px  ·  {data.evaluated} puntos"
+        self.metrics.setText(info)
+        self._mark(min(range(total), key=lambda i: hypot(
+            data.vectors[i].x - self.x, data.vectors[i].y - self.y)))
 
     def _fit(self):
         self.canvas.fit_image()
@@ -315,13 +462,18 @@ class FlowDialog(QDialog):
             return hypot(p.x - x, p.y - y)
 
         index = min(range(len(vectors)), key=cost)
-        p = vectors[index]
+        self._mark(index)
+        self.canvas.select_pixel(self.x, self.y)
+        self.first.select_pixel(self.x, self.y)
+
+    def _mark(self, index):
+        p = self.data.vectors[index]
         self.selected = p
         self.x, self.y = p.x, p.y
-        self.canvas.select_pixel(p.x, p.y)
+        self.canvas.mark_source((p.x, p.y))
+        self.first.mark_source((p.x, p.y))
         self.first.set_window_size(self.size.currentData())
         self.second.set_window_size(self.size.currentData())
-        self.first.select_pixel(p.x, p.y)
         ok = p.status == "ok"
         self.second.mark_source((p.x + p.u, p.y + p.v) if ok else None)
         text = f"(x, y) = ({p.x}, {p.y})"

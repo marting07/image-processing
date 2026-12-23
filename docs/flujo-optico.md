@@ -116,15 +116,36 @@ también dificultan el ajuste. La práctica estima movimiento aparente entre
 dos fotogramas sobre una rejilla dispersa. El método de Horn y la
 regularización de un campo denso corresponden a [Visión II](temario.md).
 
-## Usar dos archivos
+## Ver una secuencia
 
-Abre la primera imagen y elige **Flujo → Abrir segundo…**. Se admiten
-PNG, JPEG y [PPM P3](representacion.md) con las mismas dimensiones originales, al menos 32 px por eje.
-Se trabaja en gris sobre la región central de hasta 512 × 512. La vista
-conocida y el EPE requieren la simulación. **Simular** vuelve a generarla.
+Pulsa **Abrir fotogramas…** y selecciona todas las imágenes de la secuencia,
+de 2 a 60. Se ordenan por nombre y los números se comparan por su valor, de
+modo que `toma2` precede a `toma10`. Con N fotogramas se estiman N − 1 campos,
+uno entre cada imagen y la siguiente. Se dibujan sobre la primera del par.
+
+- El control inferior recorre los pares y **Reproducir** los muestra en
+  bucle. Se conservan el centro elegido y el encuadre.
+- Los pares terminados se pueden consultar mientras avanza el resto.
+  **Cancelar** los conserva. **Estimar** vuelve a calcular la secuencia.
+- Las flechas miden píxeles por par. Para pasar a píxeles por segundo,
+  multiplícalas por los fotogramas por segundo de la captura.
+
+Conviene una cámara fija y un movimiento de pocos píxeles entre tomas. Si hay
+saltos grandes, prueba más niveles o fotogramas más seguidos. Cada par se
+estima por separado, sin seguir el mismo punto a lo largo de la secuencia.
+
+Sin archivos propios, sube **Fotogramas** en la simulación, por ejemplo a 6, y
+pulsa **Estimar**. El movimiento M se repite entre vecinos. El fotograma k se
+obtiene al aplicar Mᵏ a la imagen original, así que el suavizado de la
+interpolación no se acumula. M es también el campo conocido de cada par.
+
+Se admiten PNG, JPEG y [PPM P3](representacion.md) del mismo tamaño, con al
+menos 32 px por eje. Se trabaja en gris sobre la región central de hasta
+512 × 512. Si eliges un único archivo, se compara con la imagen actual. La
+vista conocida y el EPE requieren la simulación. **Simular** vuelve a generarla.
 
 Desde **Experimentos**, con la imagen completa y al menos un vector válido,
 **Usar segundo en gris como entrada** encadena únicamente el segundo plano,
-sin las marcas ni las flechas. **Volver** conserva la entrada y el resultado
+sin las marcas ni las flechas. Solo está disponible con un par, no con una secuencia. **Volver** conserva la entrada y el resultado
 previos. Para reproducir las comprobaciones consulta la
 [guía de validación](validacion.md) y las [pruebas del panel](../tests/test_flow_window.py).

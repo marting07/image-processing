@@ -143,7 +143,7 @@ el centro, K y la rotación. Pulsa **Cámara** para verlo en la interfaz.
 locales con Lucas–Kanade. La [práctica con Lena](docs/flujo-optico.md)
 compara uno y tres niveles de pirámide, permite inspeccionar las ecuaciones
 de cada flecha y mide el error frente al movimiento simulado. También puedes
-abrir un segundo fotograma.
+abrir una secuencia de imágenes y reproducir el campo de cada par.
 
 ## Ejecutar el laboratorio
 
