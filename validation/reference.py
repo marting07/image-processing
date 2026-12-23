@@ -759,6 +759,34 @@ def stereo(window):
     require(window.experiment.state.result is previous, "Estéreo modificó el resultado previo.")
 
 
+def camera(window):
+    previous = window.experiment.state.result
+    window.camera_button.click()
+    dialog = window.camera
+    try:
+        model = dialog.data
+        require(model is not None and abs(model.depth - 3500) < 1e-9
+                and abs(model.disparity - 12) < 1e-9,
+                "Revisa la proyección y la relación entre focal, base y profundidad.")
+        dialog.distance.setValue(7000)
+        require(abs(dialog.data.disparity - 6) < 1e-9, "Doblar Z debe reducir a la mitad d.")
+        select(dialog.mode, "fit")
+        require(dialog.data is not None and 0 < dialog.data.reserve_rmse < 2,
+                "La calibración del cubo no predice los puntos reservados.")
+        select(dialog.scene, "notes")
+        dialog.noise.setValue(0)
+        data = dialog.data
+        require(data is not None and data.reserve_rmse < 1e-5
+                and abs(data.factors.center[0] - 1000.0007) < 1e-3 and data.fit.behind == 6,
+                "El ejemplo 9.4.5 no coincide con los apuntes.")
+        select(dialog.scene, "flat")
+        require(dialog.data is None and "coplanares" in dialog.status.text(),
+                "Una escena plana debe rechazarse.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "La cámara cambió el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -805,6 +833,8 @@ def main():
             registration(window)
         with practice("11 · Estereoscopía y profundidad"):
             stereo(window)
+        with practice("11B · Cámara y calibración"):
+            camera(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

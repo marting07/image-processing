@@ -134,10 +134,10 @@ por SAD o SSD y explorar la disparidad y la profundidad. La
 [práctica con Lena](docs/estereoscopia.md) simula un par con geometría
 conocida. También puedes cargar dos capturas rectificadas y usar su calibración.
 
-**Etapa 11B · Cámara (en desarrollo).** La [guía de cámara](docs/camara-11b.md)
+**Etapa 11B · Cámara.** La [guía de cámara](docs/camara-11b.md)
 proyecta puntos de una escena a un sensor CCD desde Python, relaciona la
 disparidad con la profundidad, estima P desde puntos 3D–2D y separa de ella
-el centro, K y la rotación. El visor llegará en otra entrega.
+el centro, K y la rotación. Pulsa **Cámara** para verlo en la interfaz.
 
 ## Ejecutar el laboratorio
 

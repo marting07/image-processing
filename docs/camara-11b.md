@@ -1,10 +1,44 @@
 # Cámara 11B · Del punto en la escena al píxel
 
-¿Qué píxel recibe la luz de un punto situado a 3,5 m? Las tres primeras
+¿Qué píxel recibe la luz de un punto situado a 3,5 m? Las cuatro
 entregas de 11B desarrollan los apartados 9.1 a 9.4.5 de los apuntes de Félix Calderón
 (pp. 181–188) con el [motor de cámara](../image_processing/operations/camera.py).
-Se trabaja con números pequeños desde Python. El visor interactivo llega en
-una [entrega posterior](#entregas-de-11b).
+Puedes recorrerlos en el [visor](#visor) o con números pequeños desde Python.
+
+## Visor
+
+Abre cualquier imagen o patrón y pulsa **Cámara** (Ctrl+M). El diálogo usa
+escenas propias, así que no lee ni modifica la imagen de la sesión.
+
+### Modelo proyectivo
+
+Un cubo de 1 m se proyecta en un sensor de 6,4 × 4,8 mm y 640 × 480 píxeles.
+El panel muestra K, P, los puntos de fuga de los ejes del cubo, la
+profundidad de su centro y la disparidad fB/Z.
+
+1. Con f = 7 mm, Z = 3500 mm y base de 60 mm la disparidad es 12 px. Dobla la
+   distancia. El cubo se reduce y la disparidad pasa a 6 px.
+2. Pon el giro en 0°. Solo convergen las aristas paralelas al eje Z, en el
+   punto principal. Los ejes X e Y tienen su fuga en el infinito.
+3. Cambia el giro a 30° y observa cómo las fugas de X y Z dejan el infinito
+   o el centro. La fuga de Y sigue en el infinito.
+
+### Calibración 3D–2D
+
+Los círculos son píxeles observados y las aspas rojas, las predicciones de la
+P estimada. Los amarillos son puntos reservados que no entran en el ajuste.
+El ruido es gaussiano con semilla fija, así que cada combinación se repite.
+Haz clic en un círculo para ver su punto de escena y su error.
+
+1. Con **Cubo de 27 puntos**, pon el ruido en 0 y después en 0,5 px. Compara
+   el RMSE de ajuste con el de reserva. **Ampliar residuos ×20** dibuja cada
+   error veinte veces más largo.
+2. Elige **Un plano (degenerado)**. El diálogo rechaza la escena.
+3. Elige **Apuntes 9.4.5** con ruido 0. Aparecen C = (1000,0007, 2000,002,
+   1500,0003) y los seis puntos de ajuste detrás de la cámara.
+4. Sube el ruido a 0,5 px en el mismo ejemplo. Con solo seis puntos de ajuste
+   y un objeto pequeño respecto de su distancia, C y K cambian mucho aunque
+   el RMSE de ajuste siga siendo pequeño. Los dos puntos reservados lo delatan.
 
 ## Convenciones
 
@@ -103,7 +137,7 @@ El píxel es (x/w, y/w).
    ejes del mundo y la cuarta es la imagen de su origen.
 4. **Imagen en el infinito.** w = 0 describe el plano paralelo al sensor que
    pasa por C. Sus puntos no tienen píxel finito. En C se anulan las tres
-   componentes. La siguiente entrega usa esa propiedad para recuperarlo.
+   componentes. El [centro](#centro-de-la-cámara) se recupera con esa propiedad.
 5. **Planos de los ejes.** La primera fila p₁ define el plano p₁ · X = 0, que
    contiene C y los puntos con x = 0. La segunda hace lo mismo con y = 0.
    La tercera define el plano principal del punto anterior.
@@ -320,4 +354,4 @@ y 0,0001 en R.
 | 1 · Modelo | 9.1–9.3 | Pinhole, sensor CCD y propiedades de P. En esta guía. |
 | 2 · Centro y RQ | 9.4.1–9.4.3 | Centro como espacio nulo de P, RQ por rotaciones y matriz de la página 185. En esta guía. |
 | 3 · Estimación | 9.4, 9.4.4 y 9.4.5 | Sistema 3D–2D normalizado, degeneraciones, puntos reservados y ejemplo de la página 187. En esta guía. |
-| 4 · Visor | 9.1–9.4.5 | Diálogo PyQt6 con escena sintética, correspondencias y recorrido de validación. |
+| 4 · Visor | 9.1–9.4.5 | Diálogo PyQt6 con escena sintética, correspondencias y recorrido de validación. En esta guía. |
