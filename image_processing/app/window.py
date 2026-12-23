@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (
 
 from image_processing.adapters import jobs
 from image_processing.adapters.images import IMAGE_FILTER, channel_image, to_qimage
+from image_processing.app.camera import CameraDialog
 from image_processing.app.canvas import ImageCanvas
 from image_processing.app.comparison import Comparison
 from image_processing.app.experiment import ExperimentPanel
@@ -91,6 +92,8 @@ class MainWindow(QMainWindow):
         bar.addWidget(self.registration_button)
         self.stereo_button = button("Estéreo", self._open_stereo, "Ctrl+T")
         bar.addWidget(self.stereo_button)
+        self.camera_button = button("Cámara", partial(self._open_study, CameraDialog), "Ctrl+M")
+        bar.addWidget(self.camera_button)
         if DEMO_PATH.is_file():
             bar.addWidget(button("Lena", self.start_demo))
         self.pattern_button = button("Generar patrón", self.choose_pattern, "Ctrl+N")
@@ -204,6 +207,10 @@ class MainWindow(QMainWindow):
     @property
     def stereo(self):
         return self._study if isinstance(self._study, StereoDialog) else None
+
+    @property
+    def camera(self):
+        return self._study if isinstance(self._study, CameraDialog) else None
 
     def _open_registration(self):
         self._open_study(RegistrationDialog)
@@ -328,6 +335,7 @@ class MainWindow(QMainWindow):
         self.filters_button.setEnabled(session is not None)
         self.registration_button.setEnabled(session is not None)
         self.stereo_button.setEnabled(session is not None)
+        self.camera_button.setEnabled(session is not None)
         self.pages.setEnabled(True)
         self.inspector.setEnabled(session is not None)
         for mode, control in self.modes.items():
@@ -413,6 +421,7 @@ class MainWindow(QMainWindow):
         self.filters_button.setEnabled(False)
         self.registration_button.setEnabled(False)
         self.stereo_button.setEnabled(False)
+        self.camera_button.setEnabled(False)
         self.status.setText(message)
 
     def open_path(self, path):

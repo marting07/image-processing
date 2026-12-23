@@ -451,8 +451,15 @@ y conserva el píxel continuo hasta pedir su índice. El centro reutiliza el
 espacio nulo de 5B y la RQ aplica tres giros. La
 [estimación](../image_processing/operations/camera_fit.py) normaliza los puntos,
 resuelve el DLT de 3D a 2D con el mismo espacio nulo y rechaza degeneraciones. Una imagen en el infinito
-se representa con `None`. Todavía no está conectado a la interfaz. La
-[guía](camara-11b.md) fija ejes, unidades, tolerancias y entregas pendientes.
+se representa con `None`. La [guía](camara-11b.md) fija ejes, unidades y
+tolerancias.
+
+El [estudio](../image_processing/lab/camera_study.py) genera las escenas con
+ruido de semilla fija y separa los puntos reservados. El
+[diálogo](../image_processing/app/camera.py) y su
+[plano de imagen](../image_processing/app/camera_view.py) no usan la imagen de
+la sesión ni encadenan resultados. Con menos de 40 puntos, todo se calcula en
+el hilo de la interfaz.
 
 ## Componentes del laboratorio
 
