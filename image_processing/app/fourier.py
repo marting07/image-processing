@@ -16,6 +16,7 @@ from image_processing.app.filtering import FilterDialog
 from image_processing.app.fourier_detail import FourierDetail
 from image_processing.app.fourier_study import FourierStudy
 from image_processing.app.orientation import OrientationDialog
+from image_processing.app.restoration import RestorationDialog
 from image_processing.app.sampling import SamplingDialog
 from image_processing.app.wavelets import WaveletDialog
 from image_processing.lab.fourier import center_region, regions
@@ -85,6 +86,9 @@ class FourierDialog(QDialog):
         self.bands = QPushButton("Bandas 9B…")
         self.bands.clicked.connect(lambda: self._explore(OrientationDialog))
         bottom.addWidget(self.bands)
+        self.wiener = QPushButton("Wiener 9C…")
+        self.wiener.clicked.connect(lambda: self._explore(RestorationDialog))
+        bottom.addWidget(self.wiener)
         bottom.addWidget(close)
         layout.addLayout(bottom)
         self.channel.currentIndexChanged.connect(self._change)
@@ -166,7 +170,7 @@ class FourierDialog(QDialog):
         self.cancel.setEnabled(busy)
         self.run.setEnabled(not busy)
         for control in (self.explore, self.sampling, self.cosine, self.wavelets, self.bands,
-                        self.filter_button):
+                        self.wiener, self.filter_button):
             control.setEnabled(not busy and self.analysis is not None)
         for control in (self.center, self.log, self.detail, self.u_spin, self.v_spin):
             control.setEnabled(not busy and self.analysis is not None)
@@ -296,8 +300,7 @@ class FourierDialog(QDialog):
 
     def _finish_study(self):
         self.worker.discard()
-        if isinstance(self.study, (CosineDialog, WaveletDialog, OrientationDialog)):
-            self.chosen = self.study.chosen
+        self.chosen = getattr(self.study, "chosen", None)
         self.study.deleteLater()
         self.study = None
         if self.chosen is not None:

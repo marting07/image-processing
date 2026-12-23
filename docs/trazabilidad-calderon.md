@@ -214,7 +214,7 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 | 7.4.1 | 154 | Ejemplo | 9B | Pendiente | [Verificado](#apartado-741) | Desplazar una gaussiana y contrastar frecuencia central y ancho de banda. |
 | 7.5 | 155 | Filtro de Gabor | 9B | Pendiente | [Verificado](#apartado-75) | Construir las partes real e imaginaria de una gaussiana modulada y verificar sintonía. |
 | 7.5.1 | 156 | Filtro de Gabor en dos dimensiones | 9B | Pendiente | [Verificado](#apartado-751) | Distinguir orientaciones de franjas y comparar cálculo directo con separable. |
-| 7.6 | 159 | Filtro de Wiener | 9C | Pendiente | — | Restaurar una degradación conocida con ruido fijo. Proteger ceros del denominador y medir error. |
+| 7.6 | 159 | Filtro de Wiener | 9C | Pendiente | [Verificado](#apartado-76) | Restaurar una degradación conocida con ruido fijo. Proteger ceros del denominador y medir error. |
 | 7.7 | 162 | Cómo entonar un filtro | 9B | Pendiente | [Verificado](#apartado-77) | Convertir Hz a índices de DFT y ciclos por píxel a índices por eje. |
 | 7.7.1 | 162 | Ejemplo | 9B | Pendiente | [Verificado](#apartado-771) | Recuperar el tono de 100 Hz y mostrar cómo cambia su índice al variar el muestreo. |
 | 7.8 | 163 | Filtro Elimina Banda | 9B | Pendiente | [Verificado](#apartado-78) | Suprimir la interferencia elegida y conservar una frecuencia de control. |
@@ -1593,3 +1593,48 @@ La envolvente de Gabor es isotrópica y puede dejar pasar continua.
 Se reutilizan las transformadas, la convolución y el visor de Fourier
 sin modificar la cobertura de esos temas. El apartado 7.6, restauración
 con Wiener, sigue pendiente para 9C. El flujo óptico permanece en pausa.
+
+## Seguimiento 9C
+
+[PR #29](https://github.com/marting07/image-processing/pull/29) · [Código y pruebas](https://github.com/marting07/image-processing/commit/160fa0b851660b51f482bec09e392dcf2ccfb3fe) · 640 pruebas.
+Se conserva la columna de diagnóstico inicial. La evidencia nueva corresponde a 7.6,
+página 159. Reutiliza la convolución circular y las transformadas de Fourier ya
+verificadas. Los filtros de orientación y los apartados de 9D conservan su estado.
+
+<a id="apartado-76"></a>
+### 7.6 · Filtro de Wiener
+
+Pendiente → **Verificado**. La [derivación](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/docs/wiener-9c.md) desarrolla
+las ecuaciones 7.41 y 7.42. La [práctica reproducible](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/docs/laboratorio-9c.md)
+incluye condiciones de borde, parámetros, controles y comandos.
+
+- **Observación fija.** [degrade](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/image_processing/operations/degradation.py#L23) y [prepare](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/image_processing/lab/restoration.py#L53)
+aplican el núcleo conocido, suman ruido sin recortar y calculan Y.
+[test_impulse_response_and_convolution_match_manual_transforms](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/tests/test_degradation.py#L27) contrasta
+el impulso y la convolución con las transformadas manuales.
+[test_noise_is_reproducible_unclipped_and_added_after_blurring](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/tests/test_degradation.py#L46) comprueba
+el orden y la repetición por semilla.
+- **Estimación.** [restore_spectrum](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/image_processing/operations/wiener.py#L26), [laplacian_response](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/image_processing/operations/wiener.py#L92)
+y [restore](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/image_processing/lab/restoration.py#L83) calculan ganancia,
+inversa y errores. En [test_noisy_pair](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/tests/test_wiener.py#L34) el RMSE pasa de 1 a 2 con la
+inversión directa y a 0 con β = 1/256 para ese ruido. [test_complex_adjoint_and_constant_penalty](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/tests/test_wiener.py#L11)
+comprueba el conjugado. [test_denominator_threshold_and_regularized_zero](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/tests/test_wiener.py#L51)
+protege tres de cuatro denominadores con γ = 0, incluida la igualdad a 10⁻¹².
+- **Comprobación independiente.** En [test_mean_with_checkerboard_noise](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/tests/test_restoration_reference.py#L21)
+el RMSE observado de 42,61455 baja a 36 con la inversa y a 18,62472 con γ = 1/27.
+En [test_binomial_cannot_recover_horizontal_nyquist](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/tests/test_restoration_reference.py#L52)
+la inversa protege 11 posiciones y el RMSE sube de 26 a 30. La frecuencia anulada
+se pierde también con γ = 1/4.
+- **Laboratorio.** En [test_waves_regularization](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/tests/test_restoration.py#L15), Ondas RGB en gris,
+64 × 64, binomial 5 × 5, σ = 2 y semilla 76, el laplaciano con β = 0,01 reduce
+el RMSE de 5,28885 a 3,89277 y eleva el PSNR de 33,66 a 36,33 dB.
+[test_reference_only_changes_metrics](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/tests/test_restoration.py#L29) comprueba que cambiar la referencia
+no modifica la estimación. El [visor](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/image_processing/app/restoration.py),
+[test_observation_and_selection](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/tests/test_restoration_window.py#L45) y el recorrido
+[restoration_example](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/validation/reference.py#L541) contrastan
+la misma observación al cambiar de operador. [test_promote_only_current_reconstruction](https://github.com/marting07/image-processing/blob/160fa0b851660b51f482bec09e392dcf2ccfb3fe/tests/test_restoration_window.py#L71)
+verifica cancelación, reintento y encadenamiento explícito.
+
+**Límites y pendientes.** El núcleo es uniforme y conocido, el borde periódico y
+la regularización manual. Quedan fuera de 7.6 la estimación ciega del núcleo y
+la selección automática del parámetro. El siguiente bloque es 9D, apartados 7.9–7.10.

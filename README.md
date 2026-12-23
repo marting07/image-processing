@@ -107,6 +107,11 @@ una pareja de gaussianas, separa paso y rechazo, explora la respuesta
 compleja de Gabor y recupera un tono de 100 Hz. La [guía 9B](docs/laboratorio-9b.md)
 relaciona frecuencias, franjas y posiciones en la DFT.
 
+**Etapa 9C · Restauración con Wiener.** En **Fourier → Wiener 9C…** compara
+la inversión directa y dos regularizaciones sobre la misma imagen degradada.
+La [práctica 9C](docs/laboratorio-9c.md) muestra cómo interpretar la ganancia,
+los errores y las frecuencias que se pierden con el desenfoque.
+
 **Etapa 10 · Registro paramétrico.** Abre **Registro** para alinear una
 segunda imagen o simular movimiento con seis controles afines. La
 [práctica con Lena](docs/registro.md) compara Gauss–Newton y

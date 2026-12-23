@@ -356,6 +356,22 @@ explícita. Los [ejemplos de señales](../image_processing/lab/band_signals.py)
 son independientes del estado de la sesión y tienen hasta 128 muestras.
 La [guía](laboratorio-9b.md) describe las unidades y la cuantización.
 
+## Etapa 9C · Restauración con Wiener
+
+La [práctica 9C](laboratorio-9c.md) reutiliza el plano y el método de Fourier.
+En modo comparación se usa la FFT. El motor de degradación reutiliza el filtro
+espacial periódico y su respuesta con signo. El de Wiener calcula la ganancia
+compleja, la estimación y el recuento de denominadores protegidos sin depender
+de la imagen original. Ambos admiten cancelación.
+
+`lab/restoration.py` separa la preparación de la observación y su espectro
+de cada restauración. El diálogo descarta la observación al cambiar núcleo,
+tamaño, ruido o semilla. Al variar β, γ o el operador, conserva la observación
+y solicita solo la restauración al proceso de cálculo. El cambio de vista
+reutiliza el resultado. Los paneles comparten selección y zoom, con coordenadas
+independientes para espacio y frecuencia. La promoción requiere un resultado
+vigente del plano completo en la vista de restauración de Experimentos.
+
 ## Etapa 10 · Registro paramétrico
 
 El [laboratorio](../image_processing/lab/registration.py) prepara la referencia
