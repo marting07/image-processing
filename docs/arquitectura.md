@@ -186,6 +186,23 @@ proceso de cálculo de imágenes. Los recorridos interactivos están acotados
 a 2049 píxeles, 3201 posiciones de curva o 64 entradas para los ejemplos
 de sistemas. La [guía](laboratorio-7b.md) define bordes, unidades y límites.
 
+## Etapa 7C · Sumas y respuesta a exponenciales
+
+Las [sumas 1D](../image_processing/operations/sequence_filter.py) y la
+inspección comparten el mismo recorrido por pesos. Un término distingue
+índice solicitado, fuente efectiva, muestra, peso y producto. La
+[respuesta a exponenciales](../image_processing/operations/exponential_response.py)
+contrasta la suma con una predicción independiente. Estas operaciones
+aceptan secuencias sin Qt y conservan el signo y las componentes complejas.
+
+El [estudio](../image_processing/lab/sequence_study.py) separa el índice
+de salida de la posición de almacenamiento. El [diálogo](../image_processing/app/sequence_dialog.py)
+lee el perfil de entrada de 7B y comparte el visor de gráficas. Usa hasta
+cinco pesos para recorrer el tramo de la imagen. Las exponenciales causales
+emplean 16 muestras y las periódicas 32. El inspector 2D sigue obteniendo
+los nueve términos de la etapa 7. Los [casos de control](laboratorio-7c.md)
+contrastan los resultados antes de cuantizar.
+
 ## Etapa 8 · Fourier
 
 El [motor](../image_processing/operations/fourier.py) recibe un plano

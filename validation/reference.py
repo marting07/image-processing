@@ -248,6 +248,38 @@ def signals(window, original):
     require(window.experiment.state.result is previous, "Señales alteró el resultado previo.")
 
 
+def sequence_sums(window, original):
+    previous = window.experiment.state.result
+    window.signals_button.click()
+    signals_dialog = window.signals
+    signals_dialog.profile.canvas.pixelSelected.emit(256, 256)
+    select(signals_dialog.profile.channel, "r")
+    signals_dialog.explore.click()
+    dialog = signals_dialog.sequence
+    try:
+        row = tuple(int(value) for value in original[256, 240:273, 0])
+        require(dialog.data.source.series == (row,), "La ventana 7C no corresponde al perfil rojo.")
+        for method, direction in (("convolution", -1), ("correlation", 1)):
+            select(dialog.method, method)
+            expected = sum((k + 1) * row[16 + direction * k] for k in range(3))
+            series = dialog.data.result
+            require(series.series[0][series.axis.index(16)] == expected,
+                    "La orientación del núcleo 1D es incorrecta.")
+        select(dialog.support, "periodic")
+        require(dialog.data.result.series[0][-1] == row[-1] + 2*row[0] + 3*row[1],
+                "La correlación no envuelve el extremo derecho.")
+        select(dialog.scene, "ramp")
+        require(dialog.data.peaks == (0, 5, 10, 15, 20), "Faltan máximos empatados.")
+        select(dialog.scene, "tone")
+        real, imag = dialog.data.result.series
+        require(abs(real[0] - 0.5) < 1e-12 and abs(imag[0] + 0.5) < 1e-12,
+                "La media de dos muestras no conserva el desfase previsto.")
+    finally:
+        dialog.reject()
+        signals_dialog.reject()
+    require(window.experiment.state.result is previous, "Las sumas 1D cambiaron el resultado previo.")
+
+
 def fourier(window, original):
     previous = window.experiment.state.result
     window.fourier_button.click()
@@ -392,6 +424,8 @@ def main():
             kernels(panel, original)
         with practice("7B · Señales y sistemas"):
             signals(window, original)
+        with practice("7C · Correlación y convolución"):
+            sequence_sums(window, original)
         with practice("8 · FFT, DFT e inversa"):
             fourier(window, original)
         with practice("9 · Filtrado espacial y frecuencial"):

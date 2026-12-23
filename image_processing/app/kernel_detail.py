@@ -79,10 +79,11 @@ class KernelDetail(QDialog):
     def _refresh(self):
         rows = pixel_terms(*self._params, self.channel.currentIndex())
         _, x, y, kernel, _, _ = self._params
-        total = 0
+        row_sums = []
         for i, row in enumerate(rows):
+            subtotal = 0
             for j, term in enumerate(row):
-                total += term.product
+                subtotal += term.product
                 position = x + j - 1, y + i - 1
                 source = "Cero exterior" if term.source is None else f"Entrada {term.source}"
                 color = "#111922"
@@ -99,7 +100,10 @@ class KernelDetail(QDialog):
                     cell.setStyleSheet(f"background:{color}; padding:4px;")
                     cell.setToolTip(f"{position} ← {source}\n"
                                     f"{term.value} × ({term.weight:+d}) = {term.product:+d}")
+            row_sums.append(subtotal)
+        total = sum(row_sums)
         self.summary.setText(
+            f"Por filas    {row_sums[0]:+d}    {row_sums[1]:+d}    {row_sums[2]:+d}\n"
             f"Suma de productos {total:+d}    ·    Divisor {kernel.divisor}"
             f"    ·    Desplazamiento {kernel.offset:+d}\n"
             f"{total:+d} ÷ {kernel.divisor} {kernel.offset:+d}"

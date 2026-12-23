@@ -59,7 +59,8 @@ class ProfileControls(QWidget):
         top = QHBoxLayout()
         top.addWidget(QLabel(f"{source}   ·   {w} × {h}", objectName="heading"), 1)
         self.canvas = ProfileCanvas()
-        self.canvas.set_image(to_qimage(image))
+        self.frame = to_qimage(image)
+        self.canvas.set_image(self.frame)
         self.canvas.setMinimumHeight(125)
         fit = QPushButton("Ajustar")
         fit.clicked.connect(self.canvas.fit_image)
@@ -110,11 +111,11 @@ class ProfileControls(QWidget):
         self._set_pixel(x, y)
         self.changed.emit()
 
-    def _point(self, i):
+    def point(self, i):
         return (i, self.y.value()) if self.axis.currentData() == "row" else (self.x.value(), i)
 
     def select(self, index):
-        self._set_pixel(*self._point(self.start + index))
+        self._set_pixel(*self.point(self.start + index))
 
     def build(self):
         row = self.axis.currentData() == "row"
@@ -126,7 +127,7 @@ class ProfileControls(QWidget):
             length -= 1
         self.start = min(max(0, along.value() - length // 2), size - length)
         last = self.start + length - 1
-        self.canvas.segment = (self._point(self.start), self._point(last))
+        self.canvas.segment = (self.point(self.start), self.point(last))
         self.canvas.update()
         values = profile(self.image, self.axis.currentData(), across.value(), self.start,
                          length, self.channel.currentData())

@@ -8,7 +8,7 @@ de cambios y se verifica sobre el último commit.
 
 **La etapa 12 queda en pausa.** Conservar por separado los avances de Lucas–Kanade. Retomar su desarrollo e integración después de verificar los capítulos 1–9 de los apuntes de Félix Calderón. Se mantienen las entregas 0–11. Los sufijos identifican prácticas complementarias, sin renumerar lo publicado.
 
-La [matriz de trazabilidad](docs/trazabilidad-calderon.md) vincula cada apartado con evidencia en el repositorio, una etapa y una comprobación. La [práctica 1B](docs/representacion.md) verifica las ocho filas de representación. La [práctica 5B](docs/geometria-5b.md) verifica las seis filas de geometría. El [laboratorio 7B](docs/laboratorio-7b.md) verifica los 22 apartados de señales y sistemas. El siguiente bloque es **7C · Correlación y convolución**. Cada bloque admite varias entregas pequeñas. Cuando un apartado ya tenga evidencia, reutilizarla y comprobarla antes de escribir más código.
+La [matriz de trazabilidad](docs/trazabilidad-calderon.md) vincula cada apartado con evidencia en el repositorio, una etapa y una comprobación. La [práctica 1B](docs/representacion.md) verifica las ocho filas de representación. La [práctica 5B](docs/geometria-5b.md) verifica las seis filas de geometría. El [laboratorio 7B](docs/laboratorio-7b.md) verifica los 22 apartados de señales y sistemas. La [práctica 7C](docs/laboratorio-7c.md) verifica los doce apartados de correlación, convolución y respuesta a exponenciales. El siguiente bloque es **7D · Suavizado y derivadas**. Cada bloque admite varias entregas pequeñas. Cuando un apartado ya tenga evidencia, reutilizarla y comprobarla antes de escribir más código.
 
 | Orden | Etapa | Apartados | Entrega y comprobación de cierre |
 | --- | --- | --- | --- |
