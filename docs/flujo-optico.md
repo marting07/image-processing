@@ -116,6 +116,34 @@ también dificultan el ajuste. La práctica estima movimiento aparente entre
 dos fotogramas sobre una rejilla dispersa. El método de Horn y la
 regularización de un campo denso corresponden a [Visión II](temario.md).
 
+### Mejora posible · Comprobación de ida y vuelta
+
+Los criterios actuales revisan la textura, el soporte y el residuo de cada
+ventana. Un vector erróneo puede cumplirlos en una pared casi lisa con ruido o
+en un patrón repetido. Se observó con las [secuencias de Middlebury](https://vision.middlebury.edu/flow/data/)
+en gris, por inspección visual del par de fotogramas 10 y 11. En Walking hay
+flechas desordenadas sobre la pared y en Urban3 hay flechas en sentido
+contrario sobre fachadas de rayas. En Urban3 persisten con cuatro niveles.
+
+Una mejora consiste en estimar también el flujo del segundo fotograma al
+primero. Si d es el vector de ida en p y d′ el de vuelta en p + d, un vector
+coherente debe regresar a su origen.
+
+```text
+e(p) = ‖d(p) + d′(p + d(p))‖        se descarta p si e(p) > τ
+```
+
+- **Coste.** Cada vector aceptado requiere un segundo ajuste piramidal, con
+  origen fraccionario en p + d. El tiempo de estimación se acercaría al doble.
+- **Beneficio esperado.** Descartar vectores inconsistentes, también en
+  oclusiones. La cobertura bajaría.
+- **Límite.** Una correspondencia equivocada puede ser coherente en ambos
+  sentidos, sobre todo en patrones periódicos. La comprobación no la detecta.
+- **Para validarla.** Elegir τ y medir el EPE y la cobertura antes y después
+  en simulaciones y en secuencias con movimiento conocido.
+
+No está implementada. Se prioriza el tiempo de respuesta de la práctica.
+
 ## Ver una secuencia
 
 Pulsa **Abrir fotogramas…** y selecciona todas las imágenes de la secuencia,
