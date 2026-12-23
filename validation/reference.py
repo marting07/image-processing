@@ -568,6 +568,38 @@ def restoration_example(dialog):
     require(dialog.analysis is analysis, "Wiener reemplazó el análisis de Fourier.")
 
 
+def membrane_example(dialog):
+    analysis = dialog.analysis
+    dialog.membrane.click()
+    d = dialog.study
+    try:
+        wait(d.worker, "la membrana de peso 1")
+        require(d.data is not None, "Falta la solución periódica.")
+        r = d.data.solution
+        require(r.final.total < r.initial.total and r.max_residual < 1e-8
+                and r.gain[0, 0] == 1 and abs(r.gain[256, 256] - 1/9) < 1e-12,
+                "Revisar la energía, el residuo o la respuesta de la membrana.")
+        select(d.mode, "signal")
+        require(abs(d.signal.data.free[0] - 13/21) < 1e-12
+                and abs(d.signal.data.periodic[0] - 7/15) < 1e-12,
+                "Las condiciones de frontera de la señal no coinciden.")
+        d.weight.setValue(1000)
+        require(abs(d.signal.gains[2][0] - 1/4001) < 1e-12, "Revisar la figura 7.30.")
+        select(d.mode, "probability")
+        panel = d.probability
+        require(panel.result.a_given_b == .4 and abs(panel.post[0] - .5) < 1e-12
+                and panel.estimate == (3, 2.25), "Revisar la tabla de Bayes o ML y MAP.")
+        select(d.mode, "image")
+        wait(d.worker, "la membrana de peso 1000")
+        require(d.data is not None and d.data.solution.max_residual < 1e-7
+                and d.data.solution.final.roughness < r.final.roughness
+                and d.data.solution.final.fidelity > r.final.fidelity,
+                "El peso debe aumentar el suavizado y el cambio respecto de la entrada.")
+    finally:
+        d.reject()
+    require(dialog.analysis is analysis, "La membrana reemplazó el análisis de Fourier.")
+
+
 def fourier(window, original):
     previous = window.experiment.state.result
     window.fourier_button.click()
@@ -590,6 +622,8 @@ def fourier(window, original):
             band_examples(dialog)
         with practice("9C · Restauración con Wiener"):
             restoration_example(dialog)
+        with practice("9E · Membrana, señal y probabilidad"):
+            membrane_example(dialog)
         select(dialog.region, (64, 64))
         select(dialog.channel, "r")
         select(dialog.method, "compare")

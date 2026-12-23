@@ -15,6 +15,7 @@ from image_processing.app.cosine import CosineDialog
 from image_processing.app.filtering import FilterDialog
 from image_processing.app.fourier_detail import FourierDetail
 from image_processing.app.fourier_study import FourierStudy
+from image_processing.app.membrane import MembraneDialog
 from image_processing.app.orientation import OrientationDialog
 from image_processing.app.restoration import RestorationDialog
 from image_processing.app.sampling import SamplingDialog
@@ -89,6 +90,9 @@ class FourierDialog(QDialog):
         self.wiener = QPushButton("Wiener 9C…")
         self.wiener.clicked.connect(lambda: self._explore(RestorationDialog))
         bottom.addWidget(self.wiener)
+        self.membrane = QPushButton("Membrana 9E…")
+        self.membrane.clicked.connect(lambda: self._explore(MembraneDialog))
+        bottom.addWidget(self.membrane)
         bottom.addWidget(close)
         layout.addLayout(bottom)
         self.channel.currentIndexChanged.connect(self._change)
@@ -170,7 +174,7 @@ class FourierDialog(QDialog):
         self.cancel.setEnabled(busy)
         self.run.setEnabled(not busy)
         for control in (self.explore, self.sampling, self.cosine, self.wavelets, self.bands,
-                        self.wiener, self.filter_button):
+                        self.wiener, self.membrane, self.filter_button):
             control.setEnabled(not busy and self.analysis is not None)
         for control in (self.center, self.log, self.detail, self.u_spin, self.v_spin):
             control.setEnabled(not busy and self.analysis is not None)

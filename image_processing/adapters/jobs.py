@@ -256,3 +256,10 @@ def binary_study(image, channel, size, level, operation, shape):
 
     return study(image, channel, size, level, operation, shape,
                  cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def membrane(plane, spectrum, weight, method):
+    from image_processing.lab.membrane import study
+
+    return study(plane, spectrum, weight, method,
+                 cancelled=_cancel.is_set if _cancel is not None else None)

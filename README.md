@@ -117,6 +117,11 @@ mediana sobre el mismo ruido sal y pimienta. Inspecciona los vecinos
 ordenados y prueba dilatación, erosión, apertura, cierre y borde exterior
 con la [guía 9D](docs/laboratorio-9d.md).
 
+**Etapa 9E · Filtro de membrana.** En **Fourier → Membrana 9E…** varía λ
+y comprueba el equilibrio entre fidelidad y suavidad. La [guía 9E](docs/laboratorio-9e.md)
+compara extremos libres y periódicos y relaciona la estimación de imágenes
+con la regla de Bayes, ML y MAP.
+
 **Etapa 10 · Registro paramétrico.** Abre **Registro** para alinear una
 segunda imagen o simular movimiento con seis controles afines. La
 [práctica con Lena](docs/registro.md) compara Gauss–Newton y
