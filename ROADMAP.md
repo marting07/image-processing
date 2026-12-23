@@ -27,7 +27,7 @@ La [matriz de trazabilidad](docs/trazabilidad-calderon.md) vincula cada apartado
 | 13 | 9D · Mediana y morfología | 7.9–7.10 | Ruido impulsivo, mediana, dilatación, erosión, apertura y cierre. Verificar una ventana ordenada y máscaras pequeñas. |
 | 14 | 9E · Membrana | 7.11 | Probabilidad, Bayes, máxima verosimilitud y regularización. Contrastar la solución espectral con la ecuación espacial. |
 | 15 | 10B · Registro | 8.1 | Revalidar el registro existente con las derivadas estudiadas. Revisar Jacobiano, error en esquinas, convergencia y falta de textura. |
-| 16 | 11B · Cámara | 9.1–9.4 | Pinhole, CCD, cámara proyectiva, centro, RQ y estimación 3D–2D. Reproyectar puntos reservados y enlazar focal y disparidad con profundidad. |
+| 16 | 11B · Cámara | 9.1–9.4 | Pinhole, CCD, cámara proyectiva, centro, RQ y estimación 3D–2D. Reproyectar puntos reservados y enlazar focal y disparidad con profundidad. Se divide en [cuatro entregas](docs/camara-11b.md#entregas-de-11b). |
 
 ### Cómo decidir cuándo retomar la etapa 12
 

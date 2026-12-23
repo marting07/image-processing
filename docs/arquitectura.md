@@ -442,6 +442,15 @@ archivo distinto invalida ambos resultados. El [diálogo](../image_processing/ap
 solo permite promover la vista de disparidad estimada sobre la imagen
 completa. La [práctica](estereoscopia.md) detalla los supuestos geométricos.
 
+## Etapa 11B · Cámara
+
+El [motor de cámara](../image_processing/operations/camera.py) opera con
+escalares y tuplas, sin Qt ni estado. Separa el sensor físico, la matriz K,
+la pose y la proyección homogénea. Reutiliza el álgebra de 3 × 3 de la etapa 5
+y conserva el píxel continuo hasta pedir su índice. Una imagen en el infinito
+se representa con `None`. Todavía no está conectado a la interfaz. La
+[guía](camara-11b.md) fija ejes, unidades, tolerancias y entregas pendientes.
+
 ## Componentes del laboratorio
 
 El motor puede probarse sin abrir ventanas. La aplicación de escritorio usa Python 3.13 y PyQt6.
