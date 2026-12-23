@@ -311,6 +311,43 @@ def spatial_derivatives(window, original):
     require(window.experiment.state.result is previous, "Derivadas alteró el resultado previo.")
 
 
+def integral_regions(window, original):
+    previous = window.experiment.state.result
+    window.integral_button.click()
+    d = window.integral
+    try:
+        wait(window.worker, "imagen integral")
+        require(d.data is not None, "Falta la tabla de prefijos.")
+        table = d.data.table
+        for x, y in ((0, 0), (511, 511), (256, 256)):
+            d.frames[0].pixelSelected.emit(x, y)
+            require(d.result.direct == d.result.total == d.data.sums[y, x],
+                    "La suma integral no coincide con la caja directa.")
+        select(d.mode, "free")
+        d.frames[0].pixelSelected.emit(320, 330)
+        d.frames[1].pixelSelected.emit(202, 229)
+        expected = 0
+        for y in range(229, 331):
+            for x in range(202, 321):
+                expected += (sum(int(v) for v in original[y, x]) + 1) // 3
+        require(d.result.area == 12138 and d.result.total == expected and d.data.table is table,
+                "El rectángulo libre cambió de límites o de tabla.")
+        select(d.scene, "example")
+        d.run.click()
+        wait(window.worker, "ejemplo 4.7.1")
+        require(d.result.terms == (20, 5, 8, 2) and d.result.total == 9,
+                "El ejemplo no reproduce los cuatro prefijos.")
+        for y in range(5):
+            for x in range(7):
+                count = (2 if x in (0, 6) else 3) * (2 if y in (0, 4) else 3)
+                require(d.data.table[y+1, x+1] == (x+1)*(y+1) and d.data.sums[y, x] == count,
+                        "La matriz del ejemplo 4.7.1 no coincide.")
+        require(not d.promote.isEnabled(), "El ejemplo admite promoción.")
+    finally:
+        d.reject()
+    require(window.experiment.state.result is previous, "Integral alteró el resultado previo.")
+
+
 def fourier(window, original):
     previous = window.experiment.state.result
     window.fourier_button.click()
@@ -459,6 +496,8 @@ def main():
             sequence_sums(window, original)
         with practice("7D · Suavizado y derivadas espaciales"):
             spatial_derivatives(window, original)
+        with practice("7E · Imágenes integrales y rectángulos"):
+            integral_regions(window, original)
         with practice("8 · FFT, DFT e inversa"):
             fourier(window, original)
         with practice("9 · Filtrado espacial y frecuencial"):

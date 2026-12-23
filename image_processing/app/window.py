@@ -16,6 +16,7 @@ from image_processing.app.comparison import Comparison
 from image_processing.app.experiment import ExperimentPanel
 from image_processing.app.fourier import FourierDialog
 from image_processing.app.inspector import Inspector
+from image_processing.app.integral import IntegralDialog
 from image_processing.app.pattern_dialog import PATTERNS, PatternDialog
 from image_processing.app.registration import RegistrationDialog
 from image_processing.app.representation import RepresentationDialog
@@ -77,6 +78,8 @@ class MainWindow(QMainWindow):
         bar.addWidget(self.signals_button)
         self.spatial_button = button("Derivadas", partial(self._open_study, SpatialDialog), "Ctrl+D")
         bar.addWidget(self.spatial_button)
+        self.integral_button = button("Integral", partial(self._open_study, IntegralDialog), "Ctrl+I")
+        bar.addWidget(self.integral_button)
         self.fourier_button = button("Fourier", self._open_fourier, "Ctrl+F")
         bar.addWidget(self.fourier_button)
         self.registration_button = button("Registro", self._open_registration, "Ctrl+R")
@@ -157,8 +160,8 @@ class MainWindow(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        self.brand.setVisible(event.size().width() >= 1100)
-        self.section.setVisible(event.size().width() >= 1320)
+        self.brand.setVisible(event.size().width() >= 1160)
+        self.section.setVisible(event.size().width() >= 1380)
 
     def _analysis_input(self):
         experimenting = self.pages.currentWidget() is self.experiment
@@ -170,6 +173,10 @@ class MainWindow(QMainWindow):
             image, source = self.session.original, "Original"
         self.worker.discard()
         return image, source, experimenting
+
+    @property
+    def integral(self):
+        return self._study if isinstance(self._study, IntegralDialog) else None
 
     @property
     def spatial(self):
@@ -301,6 +308,7 @@ class MainWindow(QMainWindow):
         self.experiment_button.setEnabled(session is not None)
         self.signals_button.setEnabled(session is not None)
         self.spatial_button.setEnabled(session is not None)
+        self.integral_button.setEnabled(session is not None)
         self.fourier_button.setEnabled(session is not None)
         self.registration_button.setEnabled(session is not None)
         self.stereo_button.setEnabled(session is not None)
@@ -384,6 +392,7 @@ class MainWindow(QMainWindow):
         self.experiment_button.setEnabled(False)
         self.signals_button.setEnabled(False)
         self.spatial_button.setEnabled(False)
+        self.integral_button.setEnabled(False)
         self.fourier_button.setEnabled(False)
         self.registration_button.setEnabled(False)
         self.stereo_button.setEnabled(False)

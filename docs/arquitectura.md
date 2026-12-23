@@ -219,6 +219,22 @@ visor de 7B sin recalcular la imagen. Solo el suavizado completo y vigente
 puede pasar a Experimentos mediante una acción explícita. La
 [práctica 7D](laboratorio-7d.md) detalla los límites y las escalas.
 
+## Etapa 7E · Imágenes integrales
+
+El [motor](../image_processing/operations/integral.py) construye una
+tabla de prefijos con margen de ceros y calcula la convolución rectangular
+en dos recorridos de coste lineal en el número de píxeles. La
+[práctica](../image_processing/lab/integral_study.py) separa los enteros
+de 64 bits de sus vistas. El proceso hijo ejecuta los recorridos completos
+y permite cancelar por fila.
+
+El [diálogo](../image_processing/app/integral.py) reutiliza esa tabla al
+mover la caja o marcar dos esquinas. Solo compara directamente la región
+elegida, acotada a 512 × 512. Los [lienzos](../image_processing/app/integral_canvas.py)
+superponen la selección y los prefijos sin modificar la matriz. La
+[guía](laboratorio-7e.md) define los límites inclusivos, el área válida
+y el encadenamiento explícito de la media de caja.
+
 ## Etapa 8 · Fourier
 
 El [motor](../image_processing/operations/fourier.py) recibe un plano

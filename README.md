@@ -67,6 +67,11 @@ caja, binomial y gaussiana, inspeccionar el gradiente y leer la curvatura.
 La [práctica 7D](docs/laboratorio-7d.md) incluye una rampa, un escalón,
 una rueda de orientación y los núcleos de Hermite hasta sexto orden.
 
+**Etapa 7E · Imágenes integrales.** Pulsa **Integral** para sumar
+cualquier rectángulo con cuatro lecturas, compararlo con la suma directa
+y explorar los prefijos del [ejemplo 4.7.1](docs/laboratorio-7e.md).
+Las vistas de suma y media muestran cómo cambia el área en los bordes.
+
 **Etapa 8 · Fourier.** Abre **Fourier** para comparar la DFT directa con
 la FFT radix 2. Inspecciona la magnitud, la fase, el aporte de un píxel
 y el error de la inversa. La [práctica con Lena](docs/fourier.md) comienza

@@ -126,8 +126,8 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 | 4.6 | 61 | Algunos núcleos interesantes | 7D | Parcial | [WIN](#ref-win) · [REG](#ref-reg) · [Verificado](#apartado-46) | Distinguir núcleos de suavizado y derivación por suma de pesos y respuesta a una rampa. |
 | 4.6.1 | 61 | Suavizadores | 7D | Parcial | [WIN](#ref-win) · [Verificado](#apartado-461) | Agregar gaussiana espacial normalizada a caja y binomial. Comprobar separabilidad. |
 | 4.6.2 | 64 | Derivadas | 7D | Parcial | [REG](#ref-reg) · [Verificado](#apartado-462) | Ampliar diferencias centrales a primera y segunda derivada, gaussianas y recurrencia de Hermite hasta orden seis. |
-| 4.7 | 67 | Convolución con Imágenes Integrales | 7E | Pendiente | — | Comparar sumas rectangulares por cuatro accesos con suma directa, incluyendo los bordes. |
-| 4.7.1 | 72 | Ejemplo | 7E | Pendiente | — | Rehacer la tabla de prefijos del ejemplo y contrastar la convolución de caja. |
+| 4.7 | 67 | Convolución con Imágenes Integrales | 7E | Pendiente | [Verificado](#apartado-47) | Comparar sumas rectangulares por cuatro accesos con suma directa, incluyendo los bordes. |
+| 4.7.1 | 72 | Ejemplo | 7E | Pendiente | [Verificado](#apartado-471) | Rehacer la tabla de prefijos del ejemplo y contrastar la convolución de caja. |
 | 4.8 | 73 | Respuesta de Sistemas lineales invariantes en el tiempo a exponenciales complejas | 7C | Pendiente | [Verificado](#apartado-48) | Verificar que una exponencial compleja conserva su frecuencia y medir ganancia y fase. |
 
 ## 5. Fourier y muestreo
@@ -759,3 +759,45 @@ mediante convolución repetida.
 Los mapas se limitan a las primeras y segundas derivadas. Las imágenes
 integrales y el ejemplo de 4.7.1 siguen pendientes para 7E. Estudiar el
 gradiente no cierra los controles de registro de 10B ni de flujo óptico.
+
+## Seguimiento 7E
+
+[PR #23](https://github.com/marting07/image-processing/pull/23) · [Revisión probada a397706](https://github.com/marting07/image-processing/commit/a397706e802c50236d3563dab70f85dca817cc55) · [Comandos y alcance](laboratorio-7e.md#repetir-las-comprobaciones) · [integral_regions](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/validation/reference.py#L314) · [Visor de regiones](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/image_processing/app/integral.py) · [Lienzos](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/image_processing/app/integral_canvas.py)
+
+Se conserva la clasificación de partida. Se compararon enteros por
+igualdad exacta antes de escalar las vistas. Las 23 pruebas de 7E y las
+439 del laboratorio pasaron a escalas 1× y 2×. El recorrido con Ondas RGB
+comprobó ambos apartados de forma independiente.
+
+<a id="apartado-47"></a>
+
+### 4.7 · Prefijos y suma de rectángulos
+
+Pendiente → **Verificado**. La suma A − B − C + D coincidió con el recorrido
+directo en los 137 rectángulos de cinco vistas y en 360 cajas, incluidas
+las cuatro esquinas y ventanas que exceden la imagen. En la matriz
+de filas (1, 2, 3) y (4, 5, 6), la consulta de (1, 1) a (2, 1) produjo
+21 − 6 − 5 + 1 = 11, área 2 y media 5.5. La selección de 119 × 102
+sobre Ondas RGB coincidió con la suma independiente de sus 12 138
+muestras grises y reutilizó la tabla.
+
+[integral_image](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/image_processing/operations/integral.py#L42) · [rectangle_terms](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/image_processing/operations/integral.py#L69) · [rectangle_sum](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/image_processing/operations/integral.py#L77) · [direct_sum](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/image_processing/operations/integral.py#L83) · [box_sums](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/image_processing/operations/integral.py#L111) · [inspect_region](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/image_processing/lab/integral_study.py#L88) · [test_all_rectangles](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/tests/test_integral.py#L42) · [test_boxes_against_direct](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/tests/test_integral.py#L58) · [test_exact_sums](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/tests/test_integral.py#L73) · [test_inclusive_inspection_uses_unscaled_values](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/tests/test_integral_study.py#L43) · [test_two_corners_and_single_pixel_reuse_table](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/tests/test_integral_window.py#L36) · [test_contribution_covers_only_its_prefix](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/tests/test_integral_canvas.py#L90) · [Derivación](prefijos-7e.md#derivacion) · [Experimento](laboratorio-7e.md#cuatro-lecturas)
+
+<a id="apartado-471"></a>
+
+### 4.7.1 · Ejemplo de las páginas 72 y 73
+
+Pendiente → **Verificado**. Se reprodujeron los 35 prefijos y las 35
+sumas de la caja de 3 × 3 sobre cinco filas de siete unos. El prefijo
+final fue 35. En (3, 2) se obtuvo 20 − 5 − 8 + 2 = 9, en (3, 0)
+se obtuvo 10 − 0 − 4 + 0 = 6 y en (0, 0) se obtuvo 4 − 0 − 0 + 0 = 4.
+La media con área válida fue 1 en todas las posiciones.
+
+[study](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/image_processing/lab/integral_study.py#L47) · [clipped_box](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/image_processing/operations/integral.py#L99) · [box_sums](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/image_processing/operations/integral.py#L111) · [test_example_471](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/tests/test_integral.py#L14) · [test_example_matches_all_prefixes_and_clipped_boxes](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/tests/test_integral_study.py#L13) · [test_example_center_corner_and_highlight](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/tests/test_integral_window.py#L58) · [test_prefix_marks_only_real_readings_with_their_sign](https://github.com/marting07/image-processing/blob/a397706e802c50236d3563dab70f85dca817cc55/tests/test_integral_canvas.py#L49) · [Tablas y derivación](prefijos-7e.md#ejemplo) · [Experimento](laboratorio-7e.md#ejemplo-de-calderón)
+
+**Pendientes y límites.** Ambos controles de 7E quedan verificados.
+La aplicación trabaja en gris sobre un máximo de 512 píxeles por eje.
+Solo la media completa y vigente se puede encadenar. El ejemplo y los
+recortes se limitan a inspección. Las sumas de caja complementan la
+separabilidad de 4.5 y el suavizado de 4.6.1 sin cambiar su estado.
+El siguiente bloque es 8B, Fourier.
