@@ -10,15 +10,21 @@ from PyQt6.QtWidgets import (
 )
 
 from image_processing.adapters import jobs
-from image_processing.adapters.images import channel_image, to_qimage
+from image_processing.adapters.images import IMAGE_FILTER, channel_image, to_qimage
+from image_processing.app.camera import CameraDialog
 from image_processing.app.canvas import ImageCanvas
 from image_processing.app.comparison import Comparison
 from image_processing.app.experiment import ExperimentPanel
 from image_processing.app.flow import FlowDialog
 from image_processing.app.fourier import FourierDialog
 from image_processing.app.inspector import Inspector
+from image_processing.app.integral import IntegralDialog
+from image_processing.app.local_filters import LocalFiltersDialog
 from image_processing.app.pattern_dialog import PATTERNS, PatternDialog
 from image_processing.app.registration import RegistrationDialog
+from image_processing.app.representation import RepresentationDialog
+from image_processing.app.signals_dialog import SignalsDialog
+from image_processing.app.spatial import SpatialDialog
 from image_processing.app.stereo import StereoDialog
 from image_processing.app.style import STYLE
 from image_processing.app.worker import Worker
@@ -50,8 +56,9 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(920, 640)
         self.setStyleSheet(STYLE)
         self.session = None
+        self.signals = None
         self.fourier = None
-        self._pair = None
+        self._study = None
         self.worker = Worker(self)
         self.worker.failed.connect(self._error)
         base = QWidget(objectName="base")
@@ -62,27 +69,42 @@ class MainWindow(QMainWindow):
         top = QWidget(objectName="top")
         bar = QHBoxLayout(top)
         bar.setContentsMargins(18, 13, 18, 13)
-        bar.addWidget(QLabel("Image Processing", objectName="brand"))
-        bar.setSpacing(5)
+        self.brand = QLabel("Image Processing", objectName="brand")
+        bar.addWidget(self.brand)
+        bar.addSpacing(12)
         self.section = QLabel("Visión I   /   Del archivo al píxel", objectName="muted")
         bar.addWidget(self.section)
         bar.addStretch()
         self.experiment_button = button("Experimentos", self._toggle_experiment, "Ctrl+E")
         bar.addWidget(self.experiment_button)
+        self.signals_button = button("Señales", self._open_signals, "Ctrl+L")
+        bar.addWidget(self.signals_button)
+        self.spatial_button = button("Derivadas", partial(self._open_study, SpatialDialog), "Ctrl+D")
+        bar.addWidget(self.spatial_button)
+        self.integral_button = button("Integral", partial(self._open_study, IntegralDialog), "Ctrl+I")
+        bar.addWidget(self.integral_button)
         self.fourier_button = button("Fourier", self._open_fourier, "Ctrl+F")
         bar.addWidget(self.fourier_button)
+        self.filters_button = button("Filtros 9D", partial(self._open_study, LocalFiltersDialog),
+                                     "Ctrl+Shift+D")
+        self.filters_button.setToolTip("Mediana y morfología · Ctrl+Shift+D")
+        bar.addWidget(self.filters_button)
         self.registration_button = button("Registro", self._open_registration, "Ctrl+R")
         bar.addWidget(self.registration_button)
         self.stereo_button = button("Estéreo", self._open_stereo, "Ctrl+T")
         bar.addWidget(self.stereo_button)
-        self.flow_button = button("Flujo", self._open_flow, "Ctrl+L")
+        self.flow_button = button("Flujo", partial(self._open_study, FlowDialog), "Ctrl+K")
         bar.addWidget(self.flow_button)
+        self.camera_button = button("Cámara", partial(self._open_study, CameraDialog), "Ctrl+M")
+        bar.addWidget(self.camera_button)
         if DEMO_PATH.is_file():
             bar.addWidget(button("Lena", self.start_demo))
-        bar.addWidget(button("Generar patrón", self.choose_pattern, "Ctrl+N"))
-        open_button = button("Abrir imagen", self.choose_image, "Ctrl+O")
-        open_button.setObjectName("primary")
-        bar.addWidget(open_button)
+        self.pattern_button = button("Generar patrón", self.choose_pattern, "Ctrl+N")
+        bar.addWidget(self.pattern_button)
+        self.open_button = button("Abrir imagen", self.choose_image, "Ctrl+O")
+        self.open_button.setObjectName("primary")
+        bar.addWidget(self.open_button)
+        self.bar = bar
         layout.addWidget(top)
 
         self.pages = QStackedWidget()
@@ -143,6 +165,7 @@ class MainWindow(QMainWindow):
         self.experiment.message.connect(self.status.setText)
         self.canvas.pixelSelected.connect(self.select_pixel)
         self.inspector.selected.connect(self.select_pixel)
+        self.inspector.representation.clicked.connect(self._open_representation)
         self.comparison.pixelSelected.connect(self.select_pixel)
         for canvas in (self.canvas, self.comparison.canvases[0]):
             canvas.zoomChanged.connect(self._zoom_changed)
@@ -150,7 +173,17 @@ class MainWindow(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        self.section.setVisible(event.size().width() >= 1140)
+        width = event.size().width()
+        compact = width < 1060
+        self.bar.setSpacing(3 if compact else 6)
+        for control, label in ((self.pattern_button, "Patrón" if compact else "Generar patrón"),
+                               (self.open_button, "Abrir" if compact else "Abrir imagen")):
+            if control.text() != label:
+                shortcut = control.shortcut()
+                control.setText(label)
+                control.setShortcut(shortcut)
+        self.brand.setVisible(width >= 1220)
+        self.section.setVisible(width >= 1400)
 
     def _analysis_input(self):
         experimenting = self.pages.currentWidget() is self.experiment
@@ -164,27 +197,40 @@ class MainWindow(QMainWindow):
         return image, source, experimenting
 
     @property
+    def integral(self):
+        return self._study if isinstance(self._study, IntegralDialog) else None
+
+    @property
+    def filters(self):
+        return self._study if isinstance(self._study, LocalFiltersDialog) else None
+
+    @property
+    def spatial(self):
+        return self._study if isinstance(self._study, SpatialDialog) else None
+
+    @property
     def registration(self):
-        return self._pair if isinstance(self._pair, RegistrationDialog) else None
+        return self._study if isinstance(self._study, RegistrationDialog) else None
 
     @property
     def stereo(self):
-        return self._pair if isinstance(self._pair, StereoDialog) else None
+        return self._study if isinstance(self._study, StereoDialog) else None
+
+    @property
+    def camera(self):
+        return self._study if isinstance(self._study, CameraDialog) else None
 
     @property
     def flow(self):
-        return self._pair if isinstance(self._pair, FlowDialog) else None
-
-    def _open_flow(self):
-        self._open_pair(FlowDialog)
+        return self._study if isinstance(self._study, FlowDialog) else None
 
     def _open_registration(self):
-        self._open_pair(RegistrationDialog)
+        self._open_study(RegistrationDialog)
 
     def _open_stereo(self):
-        self._open_pair(StereoDialog)
+        self._open_study(StereoDialog)
 
-    def _open_pair(self, dialog_type):
+    def _open_study(self, dialog_type):
         image, source, experimenting = self._analysis_input()
         try:
             dialog = dialog_type(image, self.worker, source, self, experimenting=experimenting)
@@ -193,14 +239,36 @@ class MainWindow(QMainWindow):
             if experimenting:
                 self.experiment.refresh_histograms()
             return
-        self._pair = dialog
-        dialog.finished.connect(self._finish_pair)
+        self._study = dialog
+        dialog.finished.connect(self._finish_study)
         dialog.open()
         dialog.calculate()
 
-    def _finish_pair(self):
-        dialog, self._pair = self._pair, None
+    def _finish_study(self):
+        dialog, self._study = self._study, None
         self._finish_analysis(dialog)
+
+    def _open_signals(self):
+        experimenting = self.pages.currentWidget() is self.experiment
+        if experimenting:
+            state = self.experiment.state
+            image, source = state.input, f"Entrada · Paso {state.steps}"
+            x, y = self.experiment.selected_pixel
+        else:
+            image, source = self.session.original, "Original"
+            x, y = self.session.x, self.session.y
+        try:
+            channel = "gray" if experimenting else self.session.mode
+            self.signals = SignalsDialog(image, source, x, y, channel, self)
+        except (ValueError, MemoryError) as error:
+            self.status.setText(str(error) or "Memoria insuficiente para mostrar el perfil.")
+            return
+        self.signals.finished.connect(self._finish_signals)
+        self.signals.open()
+
+    def _finish_signals(self):
+        self.signals.deleteLater()
+        self.signals = None
 
     def _open_fourier(self):
         image, source, experimenting = self._analysis_input()
@@ -272,10 +340,15 @@ class MainWindow(QMainWindow):
     def _sync(self):
         session = self.session
         self.experiment_button.setEnabled(session is not None)
+        self.signals_button.setEnabled(session is not None)
+        self.spatial_button.setEnabled(session is not None)
+        self.integral_button.setEnabled(session is not None)
         self.fourier_button.setEnabled(session is not None)
+        self.filters_button.setEnabled(session is not None)
         self.registration_button.setEnabled(session is not None)
         self.stereo_button.setEnabled(session is not None)
         self.flow_button.setEnabled(session is not None)
+        self.camera_button.setEnabled(session is not None)
         self.pages.setEnabled(True)
         self.inspector.setEnabled(session is not None)
         for mode, control in self.modes.items():
@@ -296,6 +369,18 @@ class MainWindow(QMainWindow):
         else:
             self.status.setText("Clic para inspeccionar    ·    Arrastra para desplazar    ·    Rueda para ampliar")
 
+    def _open_representation(self):
+        session = self.session
+        if session is None or session.original.ndim != 3:
+            return
+        try:
+            dialog = RepresentationDialog(session.original, session.x, session.y, self)
+        except (ValueError, MemoryError) as error:
+            self.status.setText(str(error) or "Memoria insuficiente para mostrar la muestra.")
+            return
+        dialog.exec()
+        dialog.deleteLater()
+
     def select_pixel(self, x, y):
         if self.session is not None:
             self.session.select(x, y)
@@ -306,11 +391,14 @@ class MainWindow(QMainWindow):
             self.inspector.inspect(self.session)
 
     def _error(self, message):
-        if self._pair is not None:
-            self._pair.clear(f"Error · {message}")
+        if self.experiment.mapping_dialog is not None:
+            self.experiment.mapping_dialog.clear(f"Error · {message}")
+            return
+        if self._study is not None:
+            self._study.clear(f"Error · {message}")
             return
         if self.fourier is not None:
-            dialog = self.fourier.filter_dialog or self.fourier
+            dialog = self.fourier.study or self.fourier.filter_dialog or self.fourier
             dialog.clear(f"Error · {message}")
             return
         self.experiment.handle_error()
@@ -339,10 +427,15 @@ class MainWindow(QMainWindow):
         self.experiment.stop()
         self.pages.setEnabled(False)
         self.experiment_button.setEnabled(False)
+        self.signals_button.setEnabled(False)
+        self.spatial_button.setEnabled(False)
+        self.integral_button.setEnabled(False)
         self.fourier_button.setEnabled(False)
+        self.filters_button.setEnabled(False)
         self.registration_button.setEnabled(False)
         self.stereo_button.setEnabled(False)
         self.flow_button.setEnabled(False)
+        self.camera_button.setEnabled(False)
         self.status.setText(message)
 
     def open_path(self, path):
@@ -350,7 +443,7 @@ class MainWindow(QMainWindow):
         self.worker.submit(jobs.read_file, (str(path),), partial(self._loaded, Path(path).name))
 
     def choose_image(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Abrir imagen", "", "Imágenes (*.png *.jpg *.jpeg *.PNG *.JPG *.JPEG)")
+        path, _ = QFileDialog.getOpenFileName(self, "Abrir imagen", "", IMAGE_FILTER)
         if path:
             self.open_path(path)
 
@@ -422,8 +515,12 @@ class MainWindow(QMainWindow):
         self._sync()
 
     def closeEvent(self, event):
-        if self._pair is not None:
-            self._pair.reject()
+        if self.signals is not None:
+            self.signals.reject()
+        if self.experiment.mapping_dialog is not None:
+            self.experiment.mapping_dialog.reject()
+        if self._study is not None:
+            self._study.reject()
         if self.fourier is not None:
             self.fourier.reject()
         self.experiment.stop()

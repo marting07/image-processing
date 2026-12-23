@@ -15,6 +15,7 @@ from image_processing.app.geometry import GeometryControls, SamplingDialog, sour
 from image_processing.app.histogram import HistogramView
 from image_processing.app.kernel_controls import KernelControls
 from image_processing.app.kernel_detail import KernelDetail
+from image_processing.app.mapping_dialog import MappingDialog
 from image_processing.app.neighborhood import NeighborhoodDialog
 from image_processing.lab.experiment import (
     BORDERS, NEIGHBORHOODS, OPERATIONS, Experiment,
@@ -191,7 +192,9 @@ class ExperimentPanel(QWidget):
             options.addWidget(box)
             options.addSpacing(10)
         methods.addWidget(self.window_options)
+        self.mapping_dialog = None
         self.geometry_controls = GeometryControls()
+        self.geometry_controls.explore.clicked.connect(self._explore)
         self.geometry_controls.changed.connect(self._configure_geometry)
         methods.addWidget(self.geometry_controls)
         self.kernel_controls = KernelControls()
@@ -405,6 +408,10 @@ class ExperimentPanel(QWidget):
         self.right.select_pixel(x, y)
         self._readout()
 
+    @property
+    def selected_pixel(self):
+        return self._x, self._y
+
     def _selected_center(self):
         step = self._stride
         return self._x // step * step, self._y // step * step
@@ -441,6 +448,35 @@ class ExperimentPanel(QWidget):
 
     def _configure(self, operation, delta, border=None):
         self._schedule(self.state.configure(operation, delta, border=border))
+
+    def _explore(self):
+        self.stop()
+        try:
+            dialog = MappingDialog(self.state.input, self.state.geometry, self.worker, self)
+        except (ValueError, MemoryError) as error:
+            self.message.emit(str(error) or "Memoria insuficiente para explorar la imagen.")
+            self.refresh_histograms()
+            return
+        self.mapping_dialog = dialog
+        dialog.finished.connect(self._finish_study)
+        dialog.open()
+
+    def _finish_study(self):
+        self.worker.discard()
+        dialog, self.mapping_dialog = self.mapping_dialog, None
+        dialog.deleteLater()
+        if dialog.transfer is not None:
+            self.geometry_controls.use_matrix(dialog.transfer, dialog.interpolation.currentData())
+        elif dialog.chosen is not None:
+            try:
+                frame = to_qimage(dialog.chosen)
+                self.state.use_mapped_image(dialog.chosen)
+                self._base(frame)
+            except (ValueError, MemoryError) as error:
+                self.message.emit(str(error) or "Memoria insuficiente para encadenar el resultado.")
+                self.refresh_histograms()
+        else:
+            self.refresh_histograms()
 
     def _configure_geometry(self, geometry):
         self._schedule(self.state.configure_geometry(geometry))

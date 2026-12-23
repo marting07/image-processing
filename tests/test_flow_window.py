@@ -9,7 +9,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
 from PyQt6.QtCore import QTimer
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QPushButton
 
 from image_processing.adapters.images import to_qimage
 from image_processing.adapters.waves import waves
@@ -61,6 +61,19 @@ class FlowWindowTests(unittest.TestCase):
         self.win.flow_button.click()
         wait(self.win.worker, "flujo óptico")
         return self.win.flow
+
+    def test_toolbar_fits_and_shortcuts_are_unique(self):
+        bar = self.win.flow_button.parentWidget()
+        buttons = bar.findChildren(QPushButton)
+        shortcuts = [b.shortcut().toString() for b in buttons if not b.shortcut().isEmpty()]
+        self.assertEqual(len(shortcuts), len(set(shortcuts)))
+        for width in (920, 1059, 1060, 1160, 1219, 1220, 1399, 1400):
+            self.win.resize(width, 700)
+            self.app.processEvents()
+            self.assertEqual(self.win.width(), width)
+            self.assertLessEqual(bar.layout().minimumSize().width(), width)
+            self.assertEqual([b.shortcut().toString() for b in buttons
+                              if not b.shortcut().isEmpty()], shortcuts)
 
     def test_view_controls_selection_and_matrix(self):
         p = self.open()

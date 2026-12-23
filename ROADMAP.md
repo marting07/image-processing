@@ -4,6 +4,42 @@ La primera versión publicada, [v0.1.0](https://github.com/marting07/image-proce
 Computacional I y añade histogramas. Cada etapa tiene su propia solicitud
 de cambios y se verifica sobre el último commit.
 
+## Prioridad actual · Recuperación antes de flujo óptico
+
+**La etapa 12 queda en pausa.** Conservar por separado los avances de Lucas–Kanade. Retomar su desarrollo e integración después de verificar los capítulos 1–9 de los apuntes de Félix Calderón. Se mantienen las entregas 0–11. Los sufijos identifican prácticas complementarias, sin renumerar lo publicado.
+
+La [matriz de trazabilidad](docs/trazabilidad-calderon.md) vincula cada apartado con evidencia en el repositorio, una etapa y una comprobación. La [práctica 1B](docs/representacion.md) verifica las ocho filas de representación. La [práctica 5B](docs/geometria-5b.md) verifica las seis filas de geometría. El [laboratorio 7B](docs/laboratorio-7b.md) verifica los 22 apartados de señales y sistemas. La [práctica 7C](docs/laboratorio-7c.md) verifica los doce apartados de correlación, convolución y respuesta a exponenciales. La [práctica 7D](docs/laboratorio-7d.md) verifica los tres apartados de suavizado y derivadas. La [práctica 7E](docs/laboratorio-7e.md) verifica las dos filas de imágenes integrales, incluido el ejemplo 4.7.1. La [práctica 8B](docs/laboratorio-8b.md) verifica los 39 apartados de Fourier de 5.1 a 5.8. La [práctica 8C](docs/laboratorio-8c.md) verifica los nueve apartados de muestreo de 5.9 a 5.10.5. La [práctica 8D](docs/laboratorio-8d.md) verifica los nueve apartados de coseno de 6.1 a 6.2.5. La [práctica 8E](docs/laboratorio-8e.md) verifica los seis apartados de wavelets de 6.3 a 6.3.5. La [práctica 9B](docs/laboratorio-9b.md) verifica los diez apartados de bandas y orientación de 7.1–7.5.1 y 7.7–7.8. La [práctica 9C](docs/laboratorio-9c.md) verifica el filtro de Wiener de 7.6. La [práctica 9D](docs/laboratorio-9d.md) verifica mediana y morfología de 7.9 y 7.10. La [práctica 9E](docs/laboratorio-9e.md) verifica los siete apartados de membrana y probabilidad de 7.11 a 7.11.6. La [práctica 10B](docs/laboratorio-10b.md) revalida el registro afín de 8.1. La [práctica 11B](docs/camara-11b.md) verifica los nueve apartados de cámara de 9.1 a 9.4.5. Antes de retomar la etapa 12, revisar la matriz completa según los criterios de abajo. Cada bloque admite varias entregas pequeñas. Cuando un apartado ya tenga evidencia, reutilizarla y comprobarla antes de escribir más código.
+
+| Orden | Etapa | Apartados | Entrega y comprobación de cierre |
+| --- | --- | --- | --- |
+| 1 | 1B · Representación | 1.1–1.2 | PPM P3, equivalencia del visor Java con PyQt6 y repaso de operadores. Leer un caso RGB de seis píxeles, inspeccionar las tripletas y rechazar entradas incompletas. |
+| 2 | 5B · Geometría | 1.3 | Comparar mapeo directo e inverso, añadir log-polar y estimar homografías por puntos. Verificar reproyección sobre puntos reservados y detectar degeneraciones. Reutilizar el cálculo de espacio nulo en 11B. |
+| 3 | 7B · Señales y sistemas | 2–3 | Visor de muestras 1D y perfiles de imagen. Periodicidad, paridad, causalidad, estabilidad e invariancia con pruebas y contraejemplos. |
+| 4 | 7C · Correlación y convolución | 4.1–4.5, 4.8 | Sumas 1D y 2D, impulsos, propiedades, separabilidad y respuesta a exponenciales. Distinguir soporte completo, recorte y extensión periódica. |
+| 5 | 7D · Suavizado y derivadas | 4.6 | Gaussiana espacial, diferencias y derivadas de gaussianas. Inspeccionar gradiente, magnitud y orientación sobre rampa, escalón y Lena. |
+| 6 | 7E · Imágenes integrales | 4.7 | Construir y visualizar prefijos, comparar sumas de rectángulos con cálculo directo incluso en esquinas. |
+| 7 | 8B · Fourier | 5.1–5.8 | Completar ejemplos, coste, pares e identidades. Probar cada propiedad con su convención y distinguir convolución circular de lineal con relleno. |
+| 8 | 8C · Muestreo | 5.9–5.10 | Variar frecuencia y fase. Medir aliasing, efecto del prefiltro y error de reconstrucción sinc. |
+| 9 | 8D · Coseno | 6.1–6.2 | DCT I–IV, inversas, separabilidad y compresión global y por bloques a igual presupuesto. Medir error y fracción de coeficientes conservados. |
+| 10 | 8E · Wavelets | 6.3 | Análisis y síntesis 1D y 2D. Reconstruir todos los niveles y contrastar pérdidas con 8D a igual fracción retenida. |
+| 11 | 9B · Bandas y orientación | 7.1–7.5, 7.7–7.8 | Verificar los filtros disponibles. Añadir sintonización, paso y rechazo de banda y Gabor. Medir ganancia en tonos conocidos. |
+| 12 | 9C · Restauración | 7.6 | Degradación controlada y Wiener. Comparar errores y tratar frecuencias con respuesta nula. |
+| 13 | 9D · Mediana y morfología | 7.9–7.10 | Ruido impulsivo, mediana, dilatación, erosión, apertura y cierre. Verificar una ventana ordenada y máscaras pequeñas. |
+| 14 | 9E · Membrana | 7.11 | Probabilidad, Bayes, máxima verosimilitud y regularización. Contrastar la solución espectral con la ecuación espacial. |
+| 15 | 10B · Registro | 8.1 | Revalidar el registro existente con las derivadas estudiadas. Revisar Jacobiano, error en esquinas, convergencia y falta de textura. |
+| 16 | 11B · Cámara | 9.1–9.4 | Pinhole, CCD, cámara proyectiva, centro, RQ y estimación 3D–2D. Reproyectar puntos reservados y enlazar focal y disparidad con profundidad. Se divide en [cuatro entregas](docs/camara-11b.md#entregas-de-11b). |
+
+### Cómo decidir cuándo retomar la etapa 12
+
+1. Revisar cada fila de la matriz, incluidos los ejemplos. Para teoría, aportar derivación, supuestos y comprobación o contraejemplo. Para métodos, aportar cálculo manual, prueba automatizada y práctica reproducible. Una misma práctica puede cubrir varias filas.
+2. Usar NumPy básico para almacenamiento e índices y PyQt6 para la interfaz. Mantener los cálculos fuera de Qt. Registrar convención de ejes, bordes, normalización, precisión y tolerancias antes de evaluar. Mostrar el valor previo a la cuantización cuando corresponda.
+3. Usar casos sintéticos deterministas en las pruebas y Lena local como referencia visual donde tenga sentido. Mantener la entrada original, el modo independiente y el encadenamiento explícito. Evitar incorporar imágenes privadas al repositorio.
+4. Verificar en la revisión candidata que cada fila tenga evidencia enlazada y resultado registrado, incluidas las adaptaciones. Resolver los pendientes y parciales. Ejecutar la suite y revisar el estado de CI. Documentar la revisión usada antes de reanudar flujo.
+
+Después se retoman Lucas–Kanade y segmentación de Visión I. En Visión II se conservan tensor de estructura, puntos y Hough para rectas y círculos antes de regularización, seguidos de flujo de Horn y multiescala, registro y segmentación avanzada. El reconocimiento general y facial sigue en el tercer plan. El laplaciano de gaussiana (LoG) se estudia en 4.6.2. Sobel, Prewitt, Roberts y Canny son extensiones didácticas posibles de 7D y Visión II, sin atribuirles apartados propios en este índice.
+
+## Historial de entregas
+
 | Etapa | Entrega | Evidencia para cerrar |
 | --- | --- | --- |
 | 0 · Base | Contrato de matrices, pruebas, guías y controles de GitHub | CI ejecuta casos positivos y negativos. La configuración del repositorio se verifica por separado. |

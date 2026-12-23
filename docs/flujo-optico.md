@@ -1,6 +1,6 @@
 # Etapa 12 · Flujo óptico con Lucas–Kanade
 
-Abre **Lena → Flujo** o genera **Ondas RGB** de 512 × 512 y pulsa **Flujo**.
+Abre **Lena → Flujo** o genera **Ondas RGB** de 512 × 512 y pulsa **Flujo** (Ctrl+K).
 El laboratorio construye un segundo fotograma con un giro horario de 1° y
 una traslación de (3, −2) píxeles. Selecciona una flecha cerca del centro
 y otra en una esquina. ¿Por qué varían las direcciones si ambos puntos
@@ -119,7 +119,7 @@ regularización de un campo denso corresponden a [Visión II](temario.md).
 ## Usar dos archivos
 
 Abre la primera imagen y elige **Flujo → Abrir segundo…**. Se admiten
-PNG y JPEG con las mismas dimensiones originales, al menos 32 px por eje.
+PNG, JPEG y [PPM P3](representacion.md) con las mismas dimensiones originales, al menos 32 px por eje.
 Se trabaja en gris sobre la región central de hasta 512 × 512. La vista
 conocida y el EPE requieren la simulación. **Simular** vuelve a generarla.
 

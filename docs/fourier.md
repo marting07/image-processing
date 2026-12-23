@@ -4,6 +4,19 @@
 Esta práctica de la unidad 4 de Visión I sigue los apartados 5.2, 5.3,
 5.4, 5.5.12–13, 5.6 y 5.7 de los [apuntes de Félix Calderón](temario.md).
 
+Tras calcular el plano, abre **Explorar 8B…** para estudiar los
+[armónicos del perfil y los ejemplos de Calderón](laboratorio-8b.md).
+
+Para comparar rejillas y reconstruir una fila, abre **Muestreo 8C…**
+y sigue la [práctica de muestreo y aliasing](laboratorio-8c.md).
+
+Para explorar las bases I–IV y comparar la compresión global y por
+bloques, abre **Coseno 8D…** y sigue la [práctica de DCT](laboratorio-8d.md).
+
+En **Wavelets 8E…** estudia las [subbandas de Haar](laboratorio-8e.md)
+y compara su reconstrucción con ambas DCT al conservar el mismo número
+de posiciones.
+
 ## Explorar Lena
 
 1. Abre [Lena local](../README.md#ejecutar-el-laboratorio) y pulsa **Fourier**

@@ -6,6 +6,13 @@ posición de su centro y el mismo tratamiento del borde. La práctica sigue
 las secciones 5.8 y 7.1 a 7.3 de los [apuntes de Félix Calderón](temario.md).
 Se añade una máscara gaussiana para comparar transiciones suaves.
 
+Para comprobar la [ganancia de cada filtro](ganancias-9b.md) y pasar
+a la selección de frecuencias y direcciones, abre [Bandas 9B](laboratorio-9b.md)
+desde Fourier.
+
+Para estudiar cómo se invierte un desenfoque con ruido y qué ocurre
+cuando su respuesta es nula, abre [Wiener 9C](laboratorio-9c.md) desde Fourier.
+
 ## Experimento con Lena
 
 1. Abre [Lena local](../README.md#ejecutar-el-laboratorio) y entra en

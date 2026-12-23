@@ -4,6 +4,10 @@ La etapa 0 prepara la validación de matrices. La meta de v0.1.0 abarca las dos 
 
 Las referencias por sección remiten a los [apuntes de Visión de Félix Calderón Solorio, 22 de noviembre de 2021](https://lc.fie.umich.mx/~calderon/vision/Notas/vision.pdf). Si el servidor docente no está disponible, consulta la [copia de Internet Archive del 10 de julio de 2025](https://web.archive.org/web/20250710153946id_/https://lc.fie.umich.mx/~calderon/vision/Notas/vision.pdf). El documento reúne métodos de varios temas en un solo volumen. Cada práctica deberá identificar la ecuación, sus supuestos, el cálculo manual y una prueba reproducible.
 
+## Orden de trabajo
+
+La [hoja de ruta](../ROADMAP.md) establece la recuperación 1B–11B antes de continuar con la etapa 12. La [matriz por apartado](trazabilidad-calderon.md) incluye los nueve capítulos de los apuntes. Las tablas de los cursos resumen las prácticas y conservan el orden académico.
+
 ## Visión Computacional I
 
 El [programa IA7720-T](https://escolar.fie.umich.mx/20242024/coordacademia/programa.php?materia=IA7720-T&nombre_materia=Visi%C3%B3n%20Computacional%20I) distribuye 48 horas en seis unidades.
@@ -31,7 +35,7 @@ El [programa IA7721-T](https://escolar.fie.umich.mx/20242024/coordacademia/progr
 
 La sección 7.11 aporta un ejemplo de regularización con membrana. Las secciones 1.3 y 8.1 y el [tutorial de registro paramétrico de Romero y Calderón](https://dep.fie.umich.mx/~calderon/personales/Articulos/2007_tutorial.pdf) apoyan el estudio del registro. La [guía de estereoscopía](estereoscopia.md#lecturas) reúne fuentes específicas para la geometría y la búsqueda por ventanas. La [guía de flujo local](flujo-optico.md) recoge las referencias de Lucas, Kanade y Bouguet. Queda por documentar la bibliografía adicional de Visión II.
 
-Como ampliaciones se prevén el mapa log-polar, la estimación de homografías por correspondencias, las imágenes integrales, el muestreo, la transformada de coseno, las wavelets y la calibración de cámara.
+El mapa log-polar, las homografías por correspondencias, las imágenes integrales, el muestreo, la transformada de coseno, las wavelets y la calibración forman parte de la recuperación previa a flujo óptico. El filtro de membrana se introduce en 9E antes del tratamiento general de regularización en Visión II.
 
 ### Hough en la primera unidad
 

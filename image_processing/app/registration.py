@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import (
 )
 
 from image_processing.adapters import jobs
-from image_processing.adapters.images import to_qimage
+from image_processing.adapters.images import IMAGE_FILTER, to_qimage
 from image_processing.app.canvas import canvas_pair
 from image_processing.app.registration_detail import RegistrationDetail, matrix_text
 from image_processing.lab.registration import region
@@ -177,7 +177,7 @@ class RegistrationDialog(QDialog):
 
     def _open_file(self):
         path, _ = QFileDialog.getOpenFileName(
-            self, "Abrir imagen móvil", "", "Imágenes (*.png *.jpg *.jpeg *.PNG *.JPG *.JPEG)"
+            self, "Abrir imagen móvil", "", IMAGE_FILTER
         )
         if path:
             self.set_file(path)

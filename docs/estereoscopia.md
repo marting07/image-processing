@@ -41,7 +41,7 @@ podemos convertirla en profundidad sobre el eje óptico de la cámara.
 ## Dos capturas propias
 
 Abre primero la izquierda y usa **Abrir derecha…** para la segunda.
-Se admiten PNG o JPEG de igual ancho y alto, con al menos 32 píxeles por eje.
+Se admiten PNG, JPEG o [PPM P3](representacion.md) de igual ancho y alto, con al menos 32 píxeles por eje.
 Si un eje supera 512 píxeles, se recorta el centro de ambas imágenes en
 las mismas coordenadas, sin cambiar la escala.
 

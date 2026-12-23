@@ -1,5 +1,7 @@
 # Etapa 5 · Geometría
 
+Continúa en la [práctica 5B](geometria-5b.md) para comparar recorridos, explorar coordenadas log-polares y estimar H a partir de puntos.
+
 ¿Cómo se obtiene el color de un píxel después de una rotación? Sigue un
 punto de Lena desde el destino hasta las muestras de la entrada. La práctica
 cubre las transformaciones afines, la interpolación y la aplicación de una

@@ -30,7 +30,7 @@ def generate(kind: str, width: int, height: int) -> np.ndarray:
 def read_file(path: str) -> np.ndarray:
     from image_processing.adapters.images import read_image
 
-    return read_image(path)
+    return read_image(path, cancelled=_cancel.is_set if _cancel is not None else None)
 
 
 def convert(image: np.ndarray, mode: str) -> np.ndarray:
@@ -167,6 +167,102 @@ def stereo_depth(disparity, focal, baseline):
     from image_processing.operations.depth import depth_map
 
     return depth_map(disparity, focal, baseline, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def geometry_study(mode, image, options):
+    from image_processing.lab.mappings import compare_maps, fit_pairs, polar_pair
+
+    analysis = {"mapping": compare_maps, "polar": polar_pair, "points": fit_pairs}[mode]
+    return analysis(image, *options, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def spatial_study(image, scene, kind, radius, sigma, method, border):
+    from image_processing.lab.spatial_study import study
+
+    return study(image, scene, kind, radius, sigma, method, border,
+                 cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def integral_study(image, scene, rx, ry):
+    from image_processing.lab.integral_study import study
+
+    return study(image, scene, rx, ry, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def fourier_study(key, region, linear):
+    """El padre limita la entrada real a 16 × 16 antes de transferirla."""
+    from image_processing.lab.fourier_study import convolution, planes
+
+    if linear is None:
+        return planes(key, region, 0, 0)
+    return convolution(key, region, 0, 0, linear=linear)
+
+
+def sampling_comparison(region, factor, offset):
+    from image_processing.lab.sampling_study import compare
+
+    return compare(region, factor, offset, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def cosine_prepare(plane):
+    from image_processing.operations.dct_compression import prepare
+
+    return prepare(plane, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def cosine_render(prepared, percent, figure):
+    from image_processing.lab.dct_study import render
+
+    return render(prepared, percent, figure,
+                  cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def wavelet_study(source, levels, keep):
+    from image_processing.lab.wavelet_study import study
+
+    return study(source, levels, keep, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def orientation(analysis, method, topic, frequency, degrees, sigma):
+    from image_processing.lab.orientation import study
+
+    return study(analysis, method, topic, frequency, degrees, sigma,
+                 cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def prepare_restoration(plane, method, kind, size, sigma, seed):
+    from image_processing.lab.restoration import prepare
+
+    return prepare(plane, method, kind, size, sigma, seed,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def restore_image(experiment, strength, regularizer):
+    from image_processing.lab.restoration import restore
+
+    return restore(experiment, strength, regularizer,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def median_study(image, channel, size, probability, seed):
+    from image_processing.lab.local_filters import median_study as study
+
+    return study(image, channel, size, probability, seed,
+                 cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def binary_study(image, channel, size, level, operation, shape):
+    from image_processing.lab.local_filters import binary_study as study
+
+    return study(image, channel, size, level, operation, shape,
+                 cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def membrane(plane, spectrum, weight, method):
+    from image_processing.lab.membrane import study
+
+    return study(plane, spectrum, weight, method,
+                 cancelled=_cancel.is_set if _cancel is not None else None)
 
 
 def optical_flow(pair, options):

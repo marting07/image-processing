@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import (
 )
 
 from image_processing.adapters import jobs
-from image_processing.adapters.images import to_qimage
+from image_processing.adapters.images import IMAGE_FILTER, to_qimage
 from image_processing.app.canvas import canvas_pair
 from image_processing.app.flow_canvas import FlowCanvas
 from image_processing.app.flow_detail import FlowDetail
@@ -194,7 +194,7 @@ class FlowDialog(QDialog):
 
     def _open(self):
         path, _ = QFileDialog.getOpenFileName(
-            self, "Segundo fotograma", "", "Imágenes (*.png *.jpg *.jpeg *.PNG *.JPG *.JPEG)"
+            self, "Segundo fotograma", "", IMAGE_FILTER
         )
         if path:
             self.set_file(path)

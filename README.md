@@ -10,6 +10,12 @@ inspeccionar la matriz de 5 × 5 que rodea al píxel seleccionado.
 **Comparar RGB** muestra los tres canales en color o en intensidad junto con
 la imagen recompuesta. El zoom y la selección se sincronizan en los cuatro paneles.
 
+**Etapa 1B · Representación.** En el inspector de una imagen RGB, abre
+**Matriz RGB y PPM…**. Elige seis píxeles de Lena o el ejemplo de colores,
+edita una copia y compara las tripletas con su texto P3. La
+[práctica de representación](docs/representacion.md) muestra cómo abrir
+archivos PPM ASCII y contrastar operadores puntuales y de ventana.
+
 **Etapa 2 · Experimentos.** Compara la entrada y la salida de brillo o
 negativo. **Aplicar** calcula a resolución completa y **Usar resultado como
 entrada** permite encadenar. La [segunda práctica](docs/experimentos.md)
@@ -31,6 +37,11 @@ traslación, escala, cizalla u homografía. Compara vecino más cercano y biline
 obtiene cada píxel de salida. La [práctica de geometría](docs/geometria.md)
 incluye el ejemplo proyectivo de Lena de la figura 1.20.
 
+**Etapa 5B · Geometría por puntos.** En **Geometría → Explorar 5B…**
+compara el mapeo directo con el inverso, reconstruye una imagen desde
+coordenadas log-polares y estima una homografía. La [práctica 5B](docs/geometria-5b.md)
+muestra cómo reservar puntos para medir el error de predicción.
+
 **Etapa 6 · Validación.** La [guía de validación](docs/validacion.md) recorre
 las prácticas con Lena local o con Ondas RGB. Incluye controles de
 precisión, cancelación, cierre y consumo de memoria.
@@ -40,26 +51,93 @@ núcleo de 3 × 3, edita los pesos y comprueba cómo cambia el relieve de
 Lena al girar el núcleo. La [práctica de convolución](docs/convolucion.md)
 incluye un impulso para comprobar la orientación a mano.
 
+**Etapa 7B · Señales y sistemas.** Abre **Señales** para recorrer una fila
+o columna, separar las partes par e impar y comparar operadores. La
+[práctica interactiva](docs/laboratorio-7b.md) enlaza las gráficas con
+los ejemplos de [señales](docs/senales.md) y [sistemas](docs/sistemas.md).
+
+**Etapa 7C · Correlación y convolución.** En **Señales → Perfil de imagen →
+Explorar 7C…** recorre cada producto, compara tres políticas de borde y
+localiza máximos empatados. La [práctica 7C](docs/laboratorio-7c.md)
+conecta los perfiles con las sumas por fila del inspector 2D y permite
+medir ganancia y fase de un filtro.
+
+**Etapa 7D · Suavizado y derivadas.** Pulsa **Derivadas** para comparar
+caja, binomial y gaussiana, inspeccionar el gradiente y leer la curvatura.
+La [práctica 7D](docs/laboratorio-7d.md) incluye una rampa, un escalón,
+una rueda de orientación y los núcleos de Hermite hasta sexto orden.
+
+**Etapa 7E · Imágenes integrales.** Pulsa **Integral** para sumar
+cualquier rectángulo con cuatro lecturas, compararlo con la suma directa
+y explorar los prefijos del [ejemplo 4.7.1](docs/laboratorio-7e.md).
+Las vistas de suma y media muestran cómo cambia el área en los bordes.
+
 **Etapa 8 · Fourier.** Abre **Fourier** para comparar la DFT directa con
 la FFT radix 2. Inspecciona la magnitud, la fase, el aporte de un píxel
 y el error de la inversa. La [práctica con Lena](docs/fourier.md) comienza
 con la imagen completa y después compara los métodos en un recorte central.
+
+**Etapa 8B · Experimentos de Fourier.** En **Fourier → Explorar 8B…**,
+reconstruye una fila por armónicos, recorre las mariposas de la FFT y
+contrasta pares e identidades. La [guía 8B](docs/laboratorio-8b.md) incluye
+los ejemplos 2D y la comparación de convolución circular y lineal.
+
+**Etapa 8C · Muestreo y aliasing.** En **Fourier → Muestreo 8C…** compara
+el diezmado directo con el prefiltro ideal. Estudia el efecto de la fase
+en Nyquist y reconstruye una fila con sinc. La [guía 8C](docs/laboratorio-8c.md)
+incluye los trenes de impulsos, las réplicas y los ejemplos de Calderón.
+
+**Etapa 8D · Coseno.** En **Fourier → Coseno 8D…** compara la DCT global
+y la DCT por bloques de 8 × 8 con igual número de coeficientes. Inspecciona
+máscaras y errores, cambia de base en una fila y reproduce el filtrado
+de una señal con ruido en la [guía 8D](docs/laboratorio-8d.md).
+
+**Etapa 8E · Wavelets.** En **Fourier → Wavelets 8E…** separa
+aproximación y detalles con Haar. Compara las tres máscaras de la figura
+6.20 con las dos DCT a igual retención y experimenta con los umbrales de
+una señal de ocho muestras en la [guía 8E](docs/laboratorio-8e.md).
 
 **Etapa 9 · Filtrado espacial y frecuencial.** En **Fourier → Filtrado…**
 compara la convolución circular con la inversa del espectro filtrado.
 La [práctica con Lena](docs/filtrado.md) separa detalles y fondo con los
 filtros de media, binomial, ideal, gaussiano y Butterworth.
 
+**Etapa 9B · Bandas y orientación.** En **Fourier → Bandas 9B…** gira
+una pareja de gaussianas, separa paso y rechazo, explora la respuesta
+compleja de Gabor y recupera un tono de 100 Hz. La [guía 9B](docs/laboratorio-9b.md)
+relaciona frecuencias, franjas y posiciones en la DFT.
+
+**Etapa 9C · Restauración con Wiener.** En **Fourier → Wiener 9C…** compara
+la inversión directa y dos regularizaciones sobre la misma imagen degradada.
+La [práctica 9C](docs/laboratorio-9c.md) muestra cómo interpretar la ganancia,
+los errores y las frecuencias que se pierden con el desenfoque.
+
+**Etapa 9D · Mediana y morfología.** En **Filtros 9D** compara la media y la
+mediana sobre el mismo ruido sal y pimienta. Inspecciona los vecinos
+ordenados y prueba dilatación, erosión, apertura, cierre y borde exterior
+con la [guía 9D](docs/laboratorio-9d.md).
+
+**Etapa 9E · Filtro de membrana.** En **Fourier → Membrana 9E…** varía λ
+y comprueba el equilibrio entre fidelidad y suavidad. La [guía 9E](docs/laboratorio-9e.md)
+compara extremos libres y periódicos y relaciona la estimación de imágenes
+con la regla de Bayes, ML y MAP.
+
 **Etapa 10 · Registro paramétrico.** Abre **Registro** para alinear una
 segunda imagen o simular movimiento con seis controles afines. La
 [práctica con Lena](docs/registro.md) compara Gauss–Newton y
 Levenberg–Marquardt, muestra la matriz estimada y mide las diferencias
-antes y después sobre los mismos píxeles.
+antes y después sobre los mismos píxeles. La [guía 10B](docs/laboratorio-10b.md)
+revisa el jacobiano, el error en las esquinas, la convergencia y la textura.
 
 **Etapa 11 · Estereoscopía.** Abre **Estéreo** para comparar ventanas
 por SAD o SSD y explorar la disparidad y la profundidad. La
 [práctica con Lena](docs/estereoscopia.md) simula un par con geometría
 conocida. También puedes cargar dos capturas rectificadas y usar su calibración.
+
+**Etapa 11B · Cámara.** La [guía de cámara](docs/camara-11b.md)
+proyecta puntos de una escena a un sensor CCD desde Python, relaciona la
+disparidad con la profundidad, estima P desde puntos 3D–2D y separa de ella
+el centro, K y la rotación. Pulsa **Cámara** para verlo en la interfaz.
 
 **Etapa 12 · Flujo óptico.** Abre **Flujo** para estimar desplazamientos
 locales con Lucas–Kanade. La [práctica con Lena](docs/flujo-optico.md)

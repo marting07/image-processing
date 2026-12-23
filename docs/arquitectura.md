@@ -39,6 +39,25 @@ El límite de 16 millones de píxeles equivale a 48 MB de muestras RGB por
 matriz. Entre procesos y vistas pueden coexistir varias copias. Hay que
 medir el consumo antes de elevar ese límite.
 
+## Etapa 1B · Representación de imágenes
+
+El adaptador de archivos selecciona el [lector PPM P3](../image_processing/adapters/ppm.py)
+por firma. Un flujo binario entrega bloques de hasta 64 KiB al analizador
+ASCII. Se comprueba la cancelación antes de cada lectura. Se validan las
+dimensiones y el máximo antes de reservar la matriz. El lector requiere
+exactamente tres muestras por píxel y consume hasta el final para detectar
+datos sobrantes. Las rutas de apertura principal, Registro y Estéreo
+comparten el lector y el límite de 16 millones de píxeles.
+
+El [modelo de la muestra](../image_processing/lab/representation.py) toma
+hasta seis tripletas del original RGB y conserva sus coordenadas, una copia
+de solo lectura y el texto canónico. El [diálogo](../image_processing/app/representation.py)
+edita otra copia pequeña. Solo **Copiar P3** escribe en el portapapeles.
+La selección, las ediciones y el zoom del diálogo son locales. En el hilo
+gráfico solo se interpreta el ejemplo fijo de seis píxeles. Los archivos
+externos se leen en el proceso hijo. La [práctica](representacion.md)
+describe el redondeo, el formato y la equivalencia del visor.
+
 ## Etapa 2 · Experimentos
 
 El [panel](../image_processing/app/experiment.py) crea un [experimento](../image_processing/lab/experiment.py)
@@ -118,6 +137,19 @@ de entregarla al experimento. El [inspector](../image_processing/app/geometry.py
 reutiliza los vecinos y pesos del motor. La [práctica](geometria.md) especifica
 el centro, los ejes, el borde y la cuantización.
 
+## Etapa 5B · Comparación y estimación geométrica
+
+El [diálogo](../image_processing/app/mapping_dialog.py) delega el cálculo al
+proceso de trabajo. [Las prácticas](../image_processing/lab/mappings.py)
+separan el conteo de llegadas de los colores, comparan la vuelta log-polar
+con la entrada y separan los pares de ajuste y reserva antes de estimar H.
+El [cálculo de espacio nulo](../image_processing/operations/nullspace.py)
+opera sobre matrices rectangulares con escalares y queda disponible para 11B.
+El visor y el motor comparten coordenadas e interpolación. Los cambios de
+parámetros descartan resultados anteriores del diálogo. Solo una acción
+explícita transfiere la matriz o una imagen completa al experimento.
+Véanse las [convenciones y controles](geometria-5b.md).
+
 ## Etapa 6 · Validación
 
 Los [controles de validación](validacion.md) utilizan la misma ventana y el
@@ -139,6 +171,70 @@ la promoción y las respuestas pendientes. El [editor](../image_processing/app/k
 trabaja sobre una copia de los valores hasta aceptar. La [práctica](convolucion.md)
 explica el signo de la suma, el desplazamiento y la saturación.
 
+## Etapa 7B · Señales y sistemas
+
+El [perfil](../image_processing/operations/profile.py) lee un intervalo de
+una fila o columna y reutiliza la conversión a gris. Los motores de
+[señales](../image_processing/operations/signals.py) y
+[sistemas](../image_processing/operations/systems.py) operan con escalares
+y secuencias sin Qt. Los periodos racionales usan fracciones exactas.
+
+Las [prácticas](../image_processing/lab/signal_study.py) preparan ejes y
+trazas. El [diálogo](../image_processing/app/signals_dialog.py) sincroniza
+las dos gráficas y el píxel seleccionado sin alterar la sesión ni usar el
+proceso de cálculo de imágenes. Los recorridos interactivos están acotados
+a 2049 píxeles, 3201 posiciones de curva o 64 entradas para los ejemplos
+de sistemas. La [guía](laboratorio-7b.md) define bordes, unidades y límites.
+
+## Etapa 7C · Sumas y respuesta a exponenciales
+
+Las [sumas 1D](../image_processing/operations/sequence_filter.py) y la
+inspección comparten el mismo recorrido por pesos. Un término distingue
+índice solicitado, fuente efectiva, muestra, peso y producto. La
+[respuesta a exponenciales](../image_processing/operations/exponential_response.py)
+contrasta la suma con una predicción independiente. Estas operaciones
+aceptan secuencias sin Qt y conservan el signo y las componentes complejas.
+
+El [estudio](../image_processing/lab/sequence_study.py) separa el índice
+de salida de la posición de almacenamiento. El [diálogo](../image_processing/app/sequence_dialog.py)
+lee el perfil de entrada de 7B y comparte el visor de gráficas. Usa hasta
+cinco pesos para recorrer el tramo de la imagen. Las exponenciales causales
+emplean 16 muestras y las periódicas 32. El inspector 2D sigue obteniendo
+los nueve términos de la etapa 7. Los [casos de control](laboratorio-7c.md)
+contrastan los resultados antes de cuantizar.
+
+## Etapa 7D · Suavizado y derivadas
+
+Los [núcleos 1D](../image_processing/operations/spatial_kernels.py)
+alimentan el [motor separable](../image_processing/operations/spatial_derivatives.py).
+Este reutiliza la extensión de borde de vecindades y conserva las pasadas
+en doble precisión. El [laboratorio](../image_processing/lab/spatial_study.py)
+prepara el gris, la rampa o el escalón y separa planos numéricos y vistas.
+Los mapas se calculan en el proceso hijo con cancelación por fila.
+
+El [diálogo](../image_processing/app/spatial.py) conserva la última selección
+al cambiar de mapas. Cambiar un parámetro de cálculo invalida los resultados.
+La [gráfica de pesos](../image_processing/app/spatial_detail.py) usa el
+visor de 7B sin recalcular la imagen. Solo el suavizado completo y vigente
+puede pasar a Experimentos mediante una acción explícita. La
+[práctica 7D](laboratorio-7d.md) detalla los límites y las escalas.
+
+## Etapa 7E · Imágenes integrales
+
+El [motor](../image_processing/operations/integral.py) construye una
+tabla de prefijos con margen de ceros y calcula la convolución rectangular
+en dos recorridos de coste lineal en el número de píxeles. La
+[práctica](../image_processing/lab/integral_study.py) separa los enteros
+de 64 bits de sus vistas. El proceso hijo ejecuta los recorridos completos
+y permite cancelar por fila.
+
+El [diálogo](../image_processing/app/integral.py) reutiliza esa tabla al
+mover la caja o marcar dos esquinas. Solo compara directamente la región
+elegida, acotada a 512 × 512. Los [lienzos](../image_processing/app/integral_canvas.py)
+superponen la selección y los prefijos sin modificar la matriz. La
+[guía](laboratorio-7e.md) define los límites inclusivos, el área válida
+y el encadenamiento explícito de la media de caja.
+
 ## Etapa 8 · Fourier
 
 El [motor](../image_processing/operations/fourier.py) recibe un plano
@@ -156,6 +252,77 @@ reutiliza los coeficientes. Al volver se conserva la entrada activa y el
 último resultado completo. Los datos espectrales no se promueven como
 imágenes de 8 bits.
 
+## Etapa 8B · Experimentos de Fourier
+
+La [práctica](laboratorio-8b.md) reutiliza la DFT de una fila y el mismo
+motor radix 2. La traza opcional conserva la permutación y la salida de
+cada etapa solo al solicitar las mariposas. El [laboratorio](../image_processing/lab/fourier_study.py)
+prepara muestras, predicciones y errores complejos sin depender de Qt.
+
+El [visor](../image_processing/app/fourier_study.py) usa el canal, la región
+y el píxel del análisis vigente. Las series locales tienen hasta 128
+muestras. Los cálculos 2D usan el proceso de trabajo compartido y reciben
+un recorte de hasta 16 × 16 o generan un ejemplo sintético de hasta 128 × 128.
+Al cambiar de caso o cerrar se descarta la respuesta anterior. Los errores
+se muestran en la práctica. Ninguna vista 8B se promueve al experimento.
+
+## Etapa 8C · Muestreo y aliasing
+
+El [visor](../image_processing/app/sampling.py) comparte el ciclo de vida
+del explorador 8B y recibe el plano vigente. El [laboratorio](../image_processing/lab/sampling_study.py)
+prepara las gráficas y recorta antes de enviar al proceso compartido.
+Se admiten cuadrados de 16 a 512 por lado en potencias de dos. Cambiar de
+parámetros descarta respuestas anteriores. Las FFT y el prefiltro 2D
+consultan la cancelación. Solo se cuantizan los mapas para mostrar.
+
+El [motor 2D](../image_processing/operations/decimation.py) usa un corte
+estricto por eje y compara ambas rutas sobre posiciones idénticas. Las
+[series 1D](../image_processing/operations/sampling.py) utilizan el mismo
+criterio. Las [réplicas](../image_processing/operations/replicas.py) y la
+[sinc](../image_processing/operations/sinc.py) separan la referencia
+continua de sus muestras. La [guía](laboratorio-8c.md) detalla los límites,
+las escalas y la diferencia entre cambio de intensidad y error de interpolación.
+
+## Etapa 8D · Transformada discreta del coseno
+
+El [motor 1D](../image_processing/operations/dct.py) guarda hasta ocho bases
+inmutables por tamaño y tipo en una caché compartida. El [motor 2D](../image_processing/operations/dct_planes.py)
+aplica las sumas por eje y reutiliza la FFT manual para longitudes potencia
+de dos desde 16. La suma doble independiente se limita a 16 muestras por eje.
+
+El [diálogo](../image_processing/app/cosine.py) recibe un único plano
+de Fourier. El proceso de cálculo prepara una copia y dos espectros en
+doble precisión. El diálogo los conserva hasta cerrar. Al cambiar el
+porcentaje, [compresión](../image_processing/operations/dct_compression.py)
+vuelve a calcular máscaras, inversas y métricas. El [laboratorio](../image_processing/lab/dct_study.py)
+convierte las salidas a mapas visibles. Las vistas comparten las coordenadas
+y el zoom. Cambiar de tema o cerrar descarta las respuestas pendientes.
+
+Los [ejemplos pequeños](../image_processing/lab/cosine_examples.py) se
+resuelven en memoria con hasta 64 muestras por perfil. Solo una reconstrucción
+vigente de tamaño completo puede pasar de Fourier a la entrada de Experimentos
+por acción explícita. Véase la [práctica](laboratorio-8d.md).
+
+## Etapa 8E · Wavelets de Haar
+
+El [análisis 1D](../image_processing/operations/wavelet.py) conserva
+las filas intermedias de semisuma y semidiferencia para los cuadros 6.5
+y 6.6. El [motor 2D](../image_processing/operations/wavelet_planes.py)
+usa la base ortonormal y recorre solo la aproximación en cada nivel.
+Requiere divisiones exactas por dos y admite hasta nueve niveles en 512 × 512.
+
+La [práctica](laboratorio-8e.md) de compresión limita los controles a
+los tres niveles de la figura 6.20. Comparte con 8D la [extensión,
+máscara y medición](../image_processing/operations/compression.py) y la
+[conversión a mapas visibles](../image_processing/lab/compression.py).
+La DCT recibe un número entero de posiciones por bloque. Sus espectros
+se calculan al entrar en la comparación y se reutilizan en el diálogo.
+
+El [visor](../image_processing/app/wavelets.py) ejecuta las transformaciones
+de imagen en el proceso de cálculo. Al cambiar parámetros descarta el
+resultado anterior y deshabilita el encadenamiento. El ejemplo de ocho
+muestras es independiente del plano y se actualiza en el hilo de la interfaz.
+
 ## Etapa 9 · Filtrado
 
 El [diálogo de filtrado](../image_processing/app/filtering.py) toma del
@@ -172,6 +339,72 @@ una imagen completa, la sesión guarda una copia inmutable en gris y
 descarta el resultado previo. El original sigue disponible. Un recorte
 solo admite inspección. La [práctica](filtrado.md) define las escalas y
 la extensión periódica.
+
+## Etapa 9B · Bandas y orientación
+
+El [visor](../image_processing/app/orientation.py) parte del análisis vigente
+de Fourier. La [práctica de imagen](../image_processing/lab/orientation.py)
+proyecta frecuencia y dirección en los ejes. Para paso y rechazo, aplica
+una máscara real par al espectro existente, invierte y resta en doble
+precisión. Para Gabor usa convolución circular compleja separable sobre el
+plano de entrada. La suma doble sirve como referencia en casos pequeños.
+
+Los mapas se calculan fuera de la interfaz con cancelación. Las ganancias
+usan índices espectrales. Los demás paneles comparten selección espacial.
+Solo la salida de rechazo completa y vigente se puede encadenar de forma
+explícita. Los [ejemplos de señales](../image_processing/lab/band_signals.py)
+son independientes del estado de la sesión y tienen hasta 128 muestras.
+La [guía](laboratorio-9b.md) describe las unidades y la cuantización.
+
+## Etapa 9C · Restauración con Wiener
+
+La [práctica 9C](laboratorio-9c.md) reutiliza el plano y el método de Fourier.
+En modo comparación se usa la FFT. El motor de degradación reutiliza el filtro
+espacial periódico y su respuesta con signo. El de Wiener calcula la ganancia
+compleja, la estimación y el recuento de denominadores protegidos sin depender
+de la imagen original. Ambos admiten cancelación.
+
+`lab/restoration.py` separa la preparación de la observación y su espectro
+de cada restauración. El diálogo descarta la observación al cambiar núcleo,
+tamaño, ruido o semilla. Al variar β, γ o el operador, conserva la observación
+y solicita solo la restauración al proceso de cálculo. El cambio de vista
+reutiliza el resultado. Los paneles comparten selección y zoom, con coordenadas
+independientes para espacio y frecuencia. La promoción requiere un resultado
+vigente del plano completo en la vista de restauración de Experimentos.
+
+## Etapa 9D · Mediana y morfología
+
+La [práctica 9D](laboratorio-9d.md) tiene dos motores independientes del visor.
+`operations/median.py` comparte la extracción y el ordenamiento de muestras
+entre el cálculo de ambos filtros y la inspección local. El generador de ruido
+se reinicia por ensayo para conservar la misma realización entre ventanas.
+`operations/morphology.py` reduce las posiciones activas con OR o AND.
+Las composiciones devuelven también la primera pasada y mantienen el
+borde negro incluso en la segunda.
+
+`lab/local_filters.py` extrae el plano y calcula errores, máscaras y recuentos.
+`app/local_filters.py` usa el proceso de cálculo común y el ciclo de vida de
+los estudios de la ventana principal. Al cambiar parámetros se invalida la
+salida anterior. Solo la inspección de hasta 49 muestras se ejecuta en Qt.
+El diálogo acepta únicamente una salida vigente, completa y elegida de forma
+explícita en Experimentos. La región máxima de 512 × 512 se toma del centro.
+
+## Etapa 9E · Filtro de membrana
+
+La [práctica 9E](laboratorio-9e.md) recibe el plano y el espectro sin centrar
+del mismo análisis vigente de Fourier. El motor de membrana reutiliza la
+respuesta del laplaciano de cuatro vecinos. Calcula una ganancia de primer
+orden en esa respuesta, preserva el espectro y mide el residuo por diferencias
+espaciales sobre la parte real de la inversa. El proceso de cálculo devuelve
+la solución y los mapas de visualización a través de `lab/membrane.py`.
+Se centran las frecuencias solo en el mapa de ganancia.
+
+El diálogo conserva la solución al cambiar de vista sin modificar λ.
+Un cambio de peso invalida la promoción hasta recibir el resultado actualizado.
+Los ejemplos de eventos, estimación gaussiana y señales de hasta 512 muestras
+son independientes de la sesión. El motor 1D usa Thomas para extremos libres
+y Fourier para el anillo. Las dos condiciones se comprueban en el espacio.
+El modelo bidimensional utiliza el anillo en cada eje.
 
 ## Etapa 10 · Registro paramétrico
 
@@ -208,6 +441,25 @@ Cambiar la métrica o ventana reutiliza el par. Una nueva simulación o un
 archivo distinto invalida ambos resultados. El [diálogo](../image_processing/app/stereo.py)
 solo permite promover la vista de disparidad estimada sobre la imagen
 completa. La [práctica](estereoscopia.md) detalla los supuestos geométricos.
+
+## Etapa 11B · Cámara
+
+El [motor de cámara](../image_processing/operations/camera.py) opera con
+escalares y tuplas, sin Qt ni estado. Separa el sensor físico, la matriz K,
+la pose y la proyección homogénea. Reutiliza el álgebra de 3 × 3 de la etapa 5
+y conserva el píxel continuo hasta pedir su índice. El centro reutiliza el
+espacio nulo de 5B y la RQ aplica tres giros. La
+[estimación](../image_processing/operations/camera_fit.py) normaliza los puntos,
+resuelve el DLT de 3D a 2D con el mismo espacio nulo y rechaza degeneraciones. Una imagen en el infinito
+se representa con `None`. La [guía](camara-11b.md) fija ejes, unidades y
+tolerancias.
+
+El [estudio](../image_processing/lab/camera_study.py) genera las escenas con
+ruido de semilla fija y separa los puntos reservados. El
+[diálogo](../image_processing/app/camera.py) y su
+[plano de imagen](../image_processing/app/camera_view.py) no usan la imagen de
+la sesión ni encadenan resultados. Con menos de 40 puntos, todo se calcula en
+el hilo de la interfaz.
 
 ## Etapa 12 · Flujo óptico
 

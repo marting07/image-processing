@@ -11,8 +11,15 @@ from PyQt6.QtWidgets import (
 from image_processing.adapters import jobs
 from image_processing.adapters.images import to_qimage
 from image_processing.app.canvas import canvas_pair
+from image_processing.app.cosine import CosineDialog
 from image_processing.app.filtering import FilterDialog
 from image_processing.app.fourier_detail import FourierDetail
+from image_processing.app.fourier_study import FourierStudy
+from image_processing.app.membrane import MembraneDialog
+from image_processing.app.orientation import OrientationDialog
+from image_processing.app.restoration import RestorationDialog
+from image_processing.app.sampling import SamplingDialog
+from image_processing.app.wavelets import WaveletDialog
 from image_processing.lab.fourier import center_region, regions
 from image_processing.operations.spectrum import frequency_index, signed_frequency
 
@@ -23,6 +30,7 @@ class FourierDialog(QDialog):
         self.setWindowTitle("Visión I · Transformada de Fourier")
         self.resize(1160, 820)
         self.experimenting = experimenting
+        self.study = None
         self.filter_dialog = None
         self.chosen = None
         self.image = image
@@ -45,6 +53,12 @@ class FourierDialog(QDialog):
         fit = QPushButton("Ajustar")
         fit.clicked.connect(self._fit)
         title.addWidget(fit)
+        self.cosine = QPushButton("Coseno 8D…")
+        self.cosine.clicked.connect(lambda: self._explore(CosineDialog))
+        title.addWidget(self.cosine)
+        self.wavelets = QPushButton("Wavelets 8E…")
+        self.wavelets.clicked.connect(lambda: self._explore(WaveletDialog))
+        title.addWidget(self.wavelets)
         self.filter_button = QPushButton("Filtrado…")
         self.filter_button.setToolTip("Comparar filtros espaciales y frecuenciales en el plano actual")
         self.filter_button.clicked.connect(self._open_filter)
@@ -70,6 +84,15 @@ class FourierDialog(QDialog):
         bottom.addWidget(self.status, 1)
         close = QPushButton("Volver")
         close.clicked.connect(self.reject)
+        self.bands = QPushButton("Bandas 9B…")
+        self.bands.clicked.connect(lambda: self._explore(OrientationDialog))
+        bottom.addWidget(self.bands)
+        self.wiener = QPushButton("Wiener 9C…")
+        self.wiener.clicked.connect(lambda: self._explore(RestorationDialog))
+        bottom.addWidget(self.wiener)
+        self.membrane = QPushButton("Membrana 9E…")
+        self.membrane.clicked.connect(lambda: self._explore(MembraneDialog))
+        bottom.addWidget(self.membrane)
         bottom.addWidget(close)
         layout.addLayout(bottom)
         self.channel.currentIndexChanged.connect(self._change)
@@ -134,6 +157,12 @@ class FourierDialog(QDialog):
             if field is self.frequency:
                 layout.addWidget(self.detail)
         layout.addStretch()
+        self.explore = QPushButton("Explorar 8B…")
+        self.explore.clicked.connect(lambda: self._explore(FourierStudy))
+        self.sampling = QPushButton("Muestreo 8C…")
+        self.sampling.clicked.connect(lambda: self._explore(SamplingDialog))
+        layout.addWidget(self.explore)
+        layout.addWidget(self.sampling)
         return panel
 
     def _fit(self):
@@ -144,7 +173,9 @@ class FourierDialog(QDialog):
         self.progress.setVisible(busy)
         self.cancel.setEnabled(busy)
         self.run.setEnabled(not busy)
-        self.filter_button.setEnabled(not busy and self.analysis is not None)
+        for control in (self.explore, self.sampling, self.cosine, self.wavelets, self.bands,
+                        self.wiener, self.membrane, self.filter_button):
+            control.setEnabled(not busy and self.analysis is not None)
         for control in (self.center, self.log, self.detail, self.u_spin, self.v_spin):
             control.setEnabled(not busy and self.analysis is not None)
 
@@ -266,6 +297,19 @@ class FourierDialog(QDialog):
             f"\nMagnitud    {abs(value):.7g}\nFase    {angle}"
         )
 
+    def _explore(self, dialog):
+        self.study = dialog(self.analysis.plane, self.x, self.y, self.channel.currentText(), self)
+        self.study.finished.connect(self._finish_study)
+        self.study.open()
+
+    def _finish_study(self):
+        self.worker.discard()
+        self.chosen = getattr(self.study, "chosen", None)
+        self.study.deleteLater()
+        self.study = None
+        if self.chosen is not None:
+            self.accept()
+
     def _open_filter(self):
         method = "dft" if self.method.currentData() == "dft" else "fft"
         full = self.analysis.plane.shape == self.image.shape[:2]
@@ -287,6 +331,8 @@ class FourierDialog(QDialog):
             self.accept()
 
     def done(self, result):
+        if self.study is not None:
+            self.study.reject()
         if self.filter_dialog is not None:
             self.filter_dialog.reject()
         super().done(result)
