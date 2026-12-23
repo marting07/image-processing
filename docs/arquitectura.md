@@ -283,6 +283,26 @@ criterio. Las [réplicas](../image_processing/operations/replicas.py) y la
 continua de sus muestras. La [guía](laboratorio-8c.md) detalla los límites,
 las escalas y la diferencia entre cambio de intensidad y error de interpolación.
 
+## Etapa 8D · Transformada discreta del coseno
+
+El [motor 1D](../image_processing/operations/dct.py) guarda hasta ocho bases
+inmutables por tamaño y tipo en una caché compartida. El [motor 2D](../image_processing/operations/dct_planes.py)
+aplica las sumas por eje y reutiliza la FFT manual para longitudes potencia
+de dos desde 16. La suma doble independiente se limita a 16 muestras por eje.
+
+El [diálogo](../image_processing/app/cosine.py) recibe un único plano
+de Fourier. El proceso de cálculo prepara una copia y dos espectros en
+doble precisión. El diálogo los conserva hasta cerrar. Al cambiar el
+porcentaje, [compresión](../image_processing/operations/dct_compression.py)
+vuelve a calcular máscaras, inversas y métricas. El [laboratorio](../image_processing/lab/dct_study.py)
+convierte las salidas a mapas visibles. Las vistas comparten las coordenadas
+y el zoom. Cambiar de tema o cerrar descarta las respuestas pendientes.
+
+Los [ejemplos pequeños](../image_processing/lab/cosine_examples.py) se
+resuelven en memoria con hasta 64 muestras por perfil. Solo una reconstrucción
+vigente de tamaño completo puede pasar de Fourier a la entrada de Experimentos
+por acción explícita. Véase la [práctica](laboratorio-8d.md).
+
 ## Etapa 9 · Filtrado
 
 El [diálogo de filtrado](../image_processing/app/filtering.py) toma del

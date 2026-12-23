@@ -10,6 +10,9 @@ Tras calcular el plano, abre **Explorar 8B…** para estudiar los
 Para comparar rejillas y reconstruir una fila, abre **Muestreo 8C…**
 y sigue la [práctica de muestreo y aliasing](laboratorio-8c.md).
 
+Para explorar las bases I–IV y comparar la compresión global y por
+bloques, abre **Coseno 8D…** y sigue la [práctica de DCT](laboratorio-8d.md).
+
 ## Explorar Lena
 
 1. Abre [Lena local](../README.md#ejecutar-el-laboratorio) y pulsa **Fourier**

@@ -87,6 +87,11 @@ el diezmado directo con el prefiltro ideal. Estudia el efecto de la fase
 en Nyquist y reconstruye una fila con sinc. La [guía 8C](docs/laboratorio-8c.md)
 incluye los trenes de impulsos, las réplicas y los ejemplos de Calderón.
 
+**Etapa 8D · Coseno.** En **Fourier → Coseno 8D…** compara la DCT global
+y la DCT por bloques de 8 × 8 con igual número de coeficientes. Inspecciona
+máscaras y errores, cambia de base en una fila y reproduce el filtrado
+de una señal con ruido en la [guía 8D](docs/laboratorio-8d.md).
+
 **Etapa 9 · Filtrado espacial y frecuencial.** En **Fourier → Filtrado…**
 compara la convolución circular con la inversa del espectro filtrado.
 La [práctica con Lena](docs/filtrado.md) separa detalles y fondo con los

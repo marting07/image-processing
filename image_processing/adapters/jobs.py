@@ -202,3 +202,16 @@ def sampling_comparison(region, factor, offset):
     from image_processing.lab.sampling_study import compare
 
     return compare(region, factor, offset, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def cosine_prepare(plane):
+    from image_processing.operations.dct_compression import prepare
+
+    return prepare(plane, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def cosine_render(prepared, percent, figure):
+    from image_processing.lab.dct_study import render
+
+    return render(prepared, percent, figure,
+                  cancelled=_cancel.is_set if _cancel is not None else None)
