@@ -221,3 +221,10 @@ def wavelet_study(source, levels, keep):
     from image_processing.lab.wavelet_study import study
 
     return study(source, levels, keep, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def orientation(analysis, method, topic, frequency, degrees, sigma):
+    from image_processing.lab.orientation import study
+
+    return study(analysis, method, topic, frequency, degrees, sigma,
+                 cancelled=_cancel.is_set if _cancel is not None else None)

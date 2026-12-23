@@ -508,6 +508,36 @@ def wavelet_examples(dialog):
     require(dialog.analysis is analysis, "Wavelets reemplazó el análisis de Fourier.")
 
 
+def band_examples(dialog):
+    analysis = dialog.analysis
+    dialog.bands.click()
+    d = dialog.study
+    try:
+        wait(d.worker, "el paso y rechazo de banda")
+        require(d.data is not None and abs(d.data.gain[0, 64] - 1) < 1e-12
+                and d.data.gain[0, 64] == d.data.gain[0, -64],
+                "El par gaussiano no está sintonizado a ±64.")
+        d.angle.setValue(90)
+        wait(d.worker, "el cambio de dirección")
+        require(d.data is not None and abs(d.data.gain[64, 0] - 1) < 1e-12
+                and d.data.gain[0, 64] < 1e-8, "La banda no giró con la normal.")
+        select(d.topic, "gabor")
+        wait(d.worker, "Gabor en el plano")
+        require(d.data is not None and d.data.gain is None and d.data.rms > 0,
+                "Falta la respuesta compleja de Gabor.")
+        select(d.topic, "signals")
+        panel = d.signals
+        select(panel.case, "gaussian")
+        require(abs(panel.source.target - 16/pi) < 1e-12, "Se perdió el centro fraccionario.")
+        select(panel.case, "tuning")
+        for rate, k in ((800, 16), (1600, 8)):
+            select(panel.rate, rate)
+            require(panel.center.value() == k, "No coincide el índice de 100 Hz.")
+    finally:
+        d.reject()
+    require(dialog.analysis is analysis, "Bandas reemplazó el análisis de Fourier.")
+
+
 def fourier(window, original):
     previous = window.experiment.state.result
     window.fourier_button.click()
@@ -526,6 +556,8 @@ def fourier(window, original):
             cosine_examples(dialog)
         with practice("8E · Wavelets y comparación con DCT"):
             wavelet_examples(dialog)
+        with practice("9B · Bandas y orientación"):
+            band_examples(dialog)
         select(dialog.region, (64, 64))
         select(dialog.channel, "r")
         select(dialog.method, "compare")
