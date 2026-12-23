@@ -35,6 +35,25 @@ distinta de la identidad y calcula el residuo sin llamar al estimador.
 En una imagen general gₓ y gᵧ son aproximaciones a un píxel de distancia y
 el descenso solo se acepta si baja el error medido.
 
+### Contraste con las páginas 175 a 179
+
+El modelo 8.45, el error 8.46, la aproximación del Hessiano y el inicio en
+la identidad coinciden con el estimador. Hay tres detalles de los apuntes que
+conviene leer con cuidado.
+
+- **Orden de c y r.** La lista de derivadas de la página 177 asigna r a p₀ y c
+  a p₁. De ĉ = c p₀ + r p₁ + p₂ se obtiene lo contrario, como en la matriz de
+  coordenadas que aparece después en esa página. Además, p₀, p₁ y p₂ solo mueven ĉ,
+  así que multiplican a ∂I₂/∂ĉ, y los otros tres a ∂I₂/∂r̂. El vector gradiente
+  impreso lleva el orden inverso. La prueba con diferencias finitas confirma la
+  versión usada aquí, con gₓ = ∂I₂/∂ĉ y gᵧ = ∂I₂/∂r̂.
+- **Signo en Levenberg–Marquardt.** La página 178 escribe (H + μ)δ = ∇E. Con la
+  actualización P + δ falta el signo negativo que sí aparece en Gauss–Newton.
+  Sin él, el paso aumenta el error.
+- **Escala.** Los apuntes usan E = Σ r² y arrastran un factor 2 que se cancela en
+  Gauss–Newton. Aquí se usa ½ Σ r² y se amortigua con λ diag(H) en lugar de μ,
+  para tratar por igual parámetros de escalas distintas.
+
 ## Controles reproducibles
 
 ```sh
