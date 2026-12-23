@@ -82,6 +82,11 @@ reconstruye una fila por armónicos, recorre las mariposas de la FFT y
 contrasta pares e identidades. La [guía 8B](docs/laboratorio-8b.md) incluye
 los ejemplos 2D y la comparación de convolución circular y lineal.
 
+**Etapa 8C · Muestreo y aliasing.** En **Fourier → Muestreo 8C…** compara
+el diezmado directo con el prefiltro ideal. Estudia el efecto de la fase
+en Nyquist y reconstruye una fila con sinc. La [guía 8C](docs/laboratorio-8c.md)
+incluye los trenes de impulsos, las réplicas y los ejemplos de Calderón.
+
 **Etapa 9 · Filtrado espacial y frecuencial.** En **Fourier → Filtrado…**
 compara la convolución circular con la inversa del espectro filtrado.
 La [práctica con Lena](docs/filtrado.md) separa detalles y fondo con los

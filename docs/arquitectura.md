@@ -266,6 +266,23 @@ un recorte de hasta 16 × 16 o generan un ejemplo sintético de hasta 128 × 128
 Al cambiar de caso o cerrar se descarta la respuesta anterior. Los errores
 se muestran en la práctica. Ninguna vista 8B se promueve al experimento.
 
+## Etapa 8C · Muestreo y aliasing
+
+El [visor](../image_processing/app/sampling.py) comparte el ciclo de vida
+del explorador 8B y recibe el plano vigente. El [laboratorio](../image_processing/lab/sampling_study.py)
+prepara las gráficas y recorta antes de enviar al proceso compartido.
+Se admiten cuadrados de 16 a 512 por lado en potencias de dos. Cambiar de
+parámetros descarta respuestas anteriores. Las FFT y el prefiltro 2D
+consultan la cancelación. Solo se cuantizan los mapas para mostrar.
+
+El [motor 2D](../image_processing/operations/decimation.py) usa un corte
+estricto por eje y compara ambas rutas sobre posiciones idénticas. Las
+[series 1D](../image_processing/operations/sampling.py) utilizan el mismo
+criterio. Las [réplicas](../image_processing/operations/replicas.py) y la
+[sinc](../image_processing/operations/sinc.py) separan la referencia
+continua de sus muestras. La [guía](laboratorio-8c.md) detalla los límites,
+las escalas y la diferencia entre cambio de intensidad y error de interpolación.
+
 ## Etapa 9 · Filtrado
 
 El [diálogo de filtrado](../image_processing/app/filtering.py) toma del

@@ -7,6 +7,9 @@ Esta práctica de la unidad 4 de Visión I sigue los apartados 5.2, 5.3,
 Tras calcular el plano, abre **Explorar 8B…** para estudiar los
 [armónicos del perfil y los ejemplos de Calderón](laboratorio-8b.md).
 
+Para comparar rejillas y reconstruir una fila, abre **Muestreo 8C…**
+y sigue la [práctica de muestreo y aliasing](laboratorio-8c.md).
+
 ## Explorar Lena
 
 1. Abre [Lena local](../README.md#ejecutar-el-laboratorio) y pulsa **Fourier**

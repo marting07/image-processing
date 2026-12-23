@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from contextlib import contextmanager
 from io import BytesIO
+from math import pi
 import os
 from time import monotonic
 
@@ -388,6 +389,46 @@ def fourier_examples(dialog):
     require(dialog.analysis is result, "8B reemplazó el análisis de entrada.")
 
 
+def sampling_examples(dialog):
+    analysis = dialog.analysis
+    dialog.sampling.click()
+    d = dialog.study
+    try:
+        wait(d.worker, "el diezmado por dos")
+        require(d.data is not None and np.array_equal(d.data.values.raw, analysis.plane[::2, ::2]),
+                "El diezmado no conservó la rejilla original.")
+        select(d.size, 128)
+        select(d.factor, 4)
+        d.offset.setValue(3)
+        wait(d.worker, "el recorte desplazado")
+        require(d.data is not None and d.data.values.rms > 0
+                and np.array_equal(d.data.values.raw, analysis.plane[195:320:4, 195:320:4]),
+                "Falló el desfase de la rejilla.")
+        select(d.topic, "profile")
+        require(d.data.second.axis[-1] == 16, "Falló el límite del espectro diezmado.")
+        select(d.topic, "rebuild")
+        row = d.data.first.series
+        require(row[0] == tuple(analysis.plane[256, 192:320]) and row[0][3::4] == row[1][3::4],
+                "La sinc alteró las muestras retenidas.")
+        select(d.topic, "nyquist")
+        select(d.step, 10)
+        select(d.phase, pi/2)
+        require(max(d.data.second.series[0]) < 1e-9, "Falló el caso límite de Nyquist.")
+        select(d.topic, "comb")
+        require(abs(d.data.second.series[0][25] - 25) < 1e-9, "Falló el peine discreto.")
+        select(d.topic, "lines")
+        require(d.data.second.axis == (-24, -12, 0, 12, 24), "Falló el peine continuo.")
+        select(d.topic, "copies")
+        require(d.data.second.series[0][168] == 0.5, "Falló el solapamiento a 6 Hz.")
+        select(d.topic, "sinc")
+        select(d.truncation, "book")
+        require(abs(d.data.first.series[1][24] - 0.928864338) < 1e-9,
+                "No coincide la interpolación del ejemplo 3.")
+    finally:
+        d.reject()
+    require(dialog.analysis is analysis, "Muestreo reemplazó el análisis de Fourier.")
+
+
 def fourier(window, original):
     previous = window.experiment.state.result
     window.fourier_button.click()
@@ -400,6 +441,8 @@ def fourier(window, original):
                 "La inversa de la FFT no recuperó el plano completo.")
         with practice("8B · Experimentos de Fourier"):
             fourier_examples(dialog)
+        with practice("8C · Muestreo y aliasing"):
+            sampling_examples(dialog)
         select(dialog.region, (64, 64))
         select(dialog.channel, "r")
         select(dialog.method, "compare")
