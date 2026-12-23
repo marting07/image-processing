@@ -165,6 +165,33 @@ def geometry(panel, original):
                 "Falló el punto de control proyectivo.")
 
 
+def geometry_study(panel, original):
+    previous = panel.state.result
+    panel.geometry_controls.explore.click()
+    dialog = panel.mapping_dialog
+    dialog.scene.setCurrentIndex(1)
+    dialog.run.click()
+    wait(panel.worker, "mapeo directo")
+    data = dialog.data
+    require(data is not None and data.interior == data.direct.holes == data.direct.outside == 12
+            and data.direct.collisions == 0 and data.backward[0, 2] == 2,
+            "Falló el ejemplo de escala de 4 × 6.")
+    select(dialog.mode, "polar")
+    wait(panel.worker, "reconstrucción log-polar")
+    data = dialog.data
+    require(data is not None and data.polar.shape == data.restored.shape == original.shape
+            and 0 < data.mae < 40, "Falló la reconstrucción log-polar.")
+    dialog.reconstruction.click()
+    require(dialog.output.currentIndex() == 1, "La salida polar no coincide con la vista.")
+    select(dialog.mode, "points")
+    wait(panel.worker, "homografía")
+    data = dialog.data
+    require(data is not None and data.fit.rmse < 1e-7 and data.check_rmse < 1e-7,
+            "Falló la reproyección en ajuste o reserva.")
+    dialog.reject()
+    require(panel.state.result is previous, "Cerrar la práctica cambió el resultado anterior.")
+
+
 def kernels(panel, original):
     panel.kernel_button.click()
     controls = panel.kernel_controls
@@ -327,6 +354,8 @@ def main():
             neighborhoods(panel, original)
         with practice("5 · Geometría e interpolación"):
             geometry(panel, original)
+        with practice("5B · Mapeos, log-polar y homografía"):
+            geometry_study(panel, original)
         with practice("7 · Convolución y correlación"):
             kernels(panel, original)
         with practice("8 · FFT, DFT e inversa"):

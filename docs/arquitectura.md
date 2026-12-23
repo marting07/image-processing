@@ -137,6 +137,19 @@ de entregarla al experimento. El [inspector](../image_processing/app/geometry.py
 reutiliza los vecinos y pesos del motor. La [práctica](geometria.md) especifica
 el centro, los ejes, el borde y la cuantización.
 
+## Etapa 5B · Comparación y estimación geométrica
+
+El [diálogo](../image_processing/app/mapping_dialog.py) delega el cálculo al
+proceso de trabajo. [Las prácticas](../image_processing/lab/mappings.py)
+separan el conteo de llegadas de los colores, comparan la vuelta log-polar
+con la entrada y separan los pares de ajuste y reserva antes de estimar H.
+El [cálculo de espacio nulo](../image_processing/operations/nullspace.py)
+opera sobre matrices rectangulares con escalares y queda disponible para 11B.
+El visor y el motor comparten coordenadas e interpolación. Los cambios de
+parámetros descartan resultados anteriores del diálogo. Solo una acción
+explícita transfiere la matriz o una imagen completa al experimento.
+Véanse las [convenciones y controles](geometria-5b.md).
+
 ## Etapa 6 · Validación
 
 Los [controles de validación](validacion.md) utilizan la misma ventana y el
