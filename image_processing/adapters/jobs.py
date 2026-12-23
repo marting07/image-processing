@@ -215,3 +215,9 @@ def cosine_render(prepared, percent, figure):
 
     return render(prepared, percent, figure,
                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def wavelet_study(source, levels, keep):
+    from image_processing.lab.wavelet_study import study
+
+    return study(source, levels, keep, cancelled=_cancel.is_set if _cancel is not None else None)

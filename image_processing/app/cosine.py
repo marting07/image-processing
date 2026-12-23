@@ -1,7 +1,6 @@
 """Comparación de dos presupuestos de DCT y prácticas del capítulo 6."""
 
 from functools import partial
-from math import isinf
 from time import perf_counter
 
 from PyQt6.QtWidgets import (
@@ -12,6 +11,7 @@ from PyQt6.QtWidgets import (
 from image_processing.adapters import jobs
 from image_processing.adapters.images import to_qimage
 from image_processing.app.canvas import ImageCanvas
+from image_processing.app.compression import metrics_text
 from image_processing.app.cosine_examples import Examples
 from image_processing.app.signal_controls import choice, number
 
@@ -24,13 +24,6 @@ TOPICS = (
     ("noise", "Filtrado con ruido · 6.2.3"),
     ("passes", "Dos pasadas · 6.2.4"),
 )
-
-
-def _metrics(result):
-    energy = "—" if result.energy is None else f"{100 * result.energy:.5f} %"
-    psnr = "∞" if isinf(result.psnr) else f"{result.psnr:.2f}"
-    return (f"RMSE {result.rmse:.4g}    ·    PSNR {psnr} dB\n"
-            f"Máximo {result.maximum:.4g}    ·    Energía retenida {energy}")
 
 
 class CosineDialog(QDialog):
@@ -192,7 +185,7 @@ class CosineDialog(QDialog):
             else:
                 array = {"image": panel.image, "mask": panel.result.mask, "error": panel.error}[mode]
                 title = "DCT global" if single or i == 0 else "DCT por bloques · 8 × 8"
-                text = _metrics(panel.result)
+                text = metrics_text(panel.result)
             self.titles[i].setText(title)
             self.metrics[i].setText(text)
             try:

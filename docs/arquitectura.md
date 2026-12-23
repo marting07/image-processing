@@ -303,6 +303,26 @@ resuelven en memoria con hasta 64 muestras por perfil. Solo una reconstrucción
 vigente de tamaño completo puede pasar de Fourier a la entrada de Experimentos
 por acción explícita. Véase la [práctica](laboratorio-8d.md).
 
+## Etapa 8E · Wavelets de Haar
+
+El [análisis 1D](../image_processing/operations/wavelet.py) conserva
+las filas intermedias de semisuma y semidiferencia para los cuadros 6.5
+y 6.6. El [motor 2D](../image_processing/operations/wavelet_planes.py)
+usa la base ortonormal y recorre solo la aproximación en cada nivel.
+Requiere divisiones exactas por dos y admite hasta nueve niveles en 512 × 512.
+
+La [práctica](laboratorio-8e.md) de compresión limita los controles a
+los tres niveles de la figura 6.20. Comparte con 8D la [extensión,
+máscara y medición](../image_processing/operations/compression.py) y la
+[conversión a mapas visibles](../image_processing/lab/compression.py).
+La DCT recibe un número entero de posiciones por bloque. Sus espectros
+se calculan al entrar en la comparación y se reutilizan en el diálogo.
+
+El [visor](../image_processing/app/wavelets.py) ejecuta las transformaciones
+de imagen en el proceso de cálculo. Al cambiar parámetros descarta el
+resultado anterior y deshabilita el encadenamiento. El ejemplo de ocho
+muestras es independiente del plano y se actualiza en el hilo de la interfaz.
+
 ## Etapa 9 · Filtrado
 
 El [diálogo de filtrado](../image_processing/app/filtering.py) toma del
