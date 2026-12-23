@@ -203,6 +203,22 @@ emplean 16 muestras y las periódicas 32. El inspector 2D sigue obteniendo
 los nueve términos de la etapa 7. Los [casos de control](laboratorio-7c.md)
 contrastan los resultados antes de cuantizar.
 
+## Etapa 7D · Suavizado y derivadas
+
+Los [núcleos 1D](../image_processing/operations/spatial_kernels.py)
+alimentan el [motor separable](../image_processing/operations/spatial_derivatives.py).
+Este reutiliza la extensión de borde de vecindades y conserva las pasadas
+en doble precisión. El [laboratorio](../image_processing/lab/spatial_study.py)
+prepara el gris, la rampa o el escalón y separa planos numéricos y vistas.
+Los mapas se calculan en el proceso hijo con cancelación por fila.
+
+El [diálogo](../image_processing/app/spatial.py) conserva la última selección
+al cambiar de mapas. Cambiar un parámetro de cálculo invalida los resultados.
+La [gráfica de pesos](../image_processing/app/spatial_detail.py) usa el
+visor de 7B sin recalcular la imagen. Solo el suavizado completo y vigente
+puede pasar a Experimentos mediante una acción explícita. La
+[práctica 7D](laboratorio-7d.md) detalla los límites y las escalas.
+
 ## Etapa 8 · Fourier
 
 El [motor](../image_processing/operations/fourier.py) recibe un plano

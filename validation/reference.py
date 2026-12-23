@@ -280,6 +280,37 @@ def sequence_sums(window, original):
     require(window.experiment.state.result is previous, "Las sumas 1D cambiaron el resultado previo.")
 
 
+def spatial_derivatives(window, original):
+    previous = window.experiment.state.result
+    window.spatial_button.click()
+    d = window.spatial
+    try:
+        wait(window.worker, "derivadas de gaussiana")
+        require(d.data is not None, "Faltan los mapas de derivadas.")
+        gray = (sum(int(v) for v in original[256, 256]) + 1) // 3
+        require(d.data["input"][256, 256] == gray, "El perfil gris cambió de origen.")
+        select(d.pair, "mixed")
+        fields = d.data
+        require(fields["laplacian"][256, 256] == fields["dxx"][256, 256] + fields["dyy"][256, 256],
+                "La traza del Hessiano no coincide.")
+        select(d.scene, "ramp")
+        d.run.click()
+        wait(window.worker, "rampa")
+        for key, expected in (("dx", 2), ("dy", 1), ("magnitude", 5**0.5),
+                              ("angle", 26.565051177078), ("laplacian", 0)):
+            require(abs(d.data[key][32, 32] - expected) < 1e-9, f"Rampa incorrecta en {key}.")
+        select(d.scene, "step")
+        select(d.method, "central")
+        d.run.click()
+        wait(window.worker, "escalón")
+        require(d.data["dx"][32, 32] == 80 and d.data["laplacian"][32, 32] == -160,
+                "Las diferencias del escalón perdieron el signo.")
+        require(not d.promote.isEnabled(), "Una escena de control admite promoción.")
+    finally:
+        d.reject()
+    require(window.experiment.state.result is previous, "Derivadas alteró el resultado previo.")
+
+
 def fourier(window, original):
     previous = window.experiment.state.result
     window.fourier_button.click()
@@ -426,6 +457,8 @@ def main():
             signals(window, original)
         with practice("7C · Correlación y convolución"):
             sequence_sums(window, original)
+        with practice("7D · Suavizado y derivadas espaciales"):
+            spatial_derivatives(window, original)
         with practice("8 · FFT, DFT e inversa"):
             fourier(window, original)
         with practice("9 · Filtrado espacial y frecuencial"):
