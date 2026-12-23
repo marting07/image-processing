@@ -187,3 +187,12 @@ def integral_study(image, scene, rx, ry):
     from image_processing.lab.integral_study import study
 
     return study(image, scene, rx, ry, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def fourier_study(key, region, linear):
+    """El padre limita la entrada real a 16 × 16 antes de transferirla."""
+    from image_processing.lab.fourier_study import convolution, planes
+
+    if linear is None:
+        return planes(key, region, 0, 0)
+    return convolution(key, region, 0, 0, linear=linear)

@@ -361,7 +361,7 @@ class MainWindow(QMainWindow):
             self._study.clear(f"Error · {message}")
             return
         if self.fourier is not None:
-            dialog = self.fourier.filter_dialog or self.fourier
+            dialog = self.fourier.study or self.fourier.filter_dialog or self.fourier
             dialog.clear(f"Error · {message}")
             return
         self.experiment.handle_error()

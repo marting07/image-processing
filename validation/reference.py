@@ -348,6 +348,46 @@ def integral_regions(window, original):
     require(window.experiment.state.result is previous, "Integral alteró el resultado previo.")
 
 
+def fourier_examples(dialog):
+    result = dialog.analysis
+    dialog.explore.click()
+    d = dialog.study
+    try:
+        row = tuple(int(v) for v in result.plane[256, 248:264])
+        require(d.data.source == row and d.data.error < 1e-9, "Falló la síntesis del perfil.")
+        d.count.setValue(1)
+        require(all(abs(v - sum(row)/16) < 1e-9 for v in d.data.left), "Falló la continua.")
+        select(d.case, "four")
+        require(abs(d.data.spectrum[1] + 3j) < 1e-9, "Signo incorrecto en 5.2.2.")
+        select(d.case, "pulse")
+        require(d.data.error < 1e-9 and len(d.data.left) == 9, "Falló la síntesis del pulso.")
+        select(d.group, "fft")
+        require(d.stage.value() == 3 and d.data.error < 1e-9, "Fallaron las mariposas.")
+        select(d.group, "pairs")
+        select(d.case, "leakage")
+        require(d.data.error < 1e-9 and abs(d.data.left[6]) > 80, "Fuga espectral incorrecta.")
+        select(d.group, "identities")
+        select(d.case, "5.5.13")
+        require(d.data.left == (sum(v*v for v in row),) and d.data.error < 1e-8,
+                "Falló Parseval sobre el perfil.")
+        select(d.group, "planes")
+        wait(d.worker, "el recorte de Fourier")
+        require(np.array_equal(d.data.source, result.plane[248:264, 248:264])
+                and d.data.error < 1e-8, "Falló el recorte central.")
+        select(d.case, "matrix")
+        wait(d.worker, "el ejemplo 5.6.1")
+        require(abs(d.data.result[1, 1] - (-4+4j)) < 1e-9, "Falló la segunda pasada.")
+        select(d.group, "convolution")
+        for mode, size in (("circular", 16), ("linear", 18)):
+            select(d.support, mode)
+            wait(d.worker, "la convolución " + mode)
+            require(d.data.result.shape == (size, size) and d.data.error < 1e-8,
+                    "Falló la convolución " + mode)
+    finally:
+        d.reject()
+    require(dialog.analysis is result, "8B reemplazó el análisis de entrada.")
+
+
 def fourier(window, original):
     previous = window.experiment.state.result
     window.fourier_button.click()
@@ -358,6 +398,8 @@ def fourier(window, original):
         require(result is not None and result.plane.shape == (512, 512)
                 and np.array_equal(result.plane, result.restored) and result.maximum < 1e-8,
                 "La inversa de la FFT no recuperó el plano completo.")
+        with practice("8B · Experimentos de Fourier"):
+            fourier_examples(dialog)
         select(dialog.region, (64, 64))
         select(dialog.channel, "r")
         select(dialog.method, "compare")
