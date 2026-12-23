@@ -282,3 +282,10 @@ def optical_flow(pair, options):
     from image_processing.lab.flow import analyze
 
     return analyze(pair, options, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def segmentation(image, channel, scene, noise, slope, level, dark, connectivity, minimum):
+    from image_processing.lab.segmentation import study
+
+    return study(image, channel, scene, noise, slope, level, dark, connectivity, minimum,
+                 cancelled=_cancel.is_set if _cancel is not None else None)

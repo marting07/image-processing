@@ -23,6 +23,7 @@ from image_processing.app.local_filters import LocalFiltersDialog
 from image_processing.app.pattern_dialog import PATTERNS, PatternDialog
 from image_processing.app.registration import RegistrationDialog
 from image_processing.app.representation import RepresentationDialog
+from image_processing.app.segmentation import SegmentationDialog
 from image_processing.app.signals_dialog import SignalsDialog
 from image_processing.app.spatial import SpatialDialog
 from image_processing.app.stereo import StereoDialog
@@ -95,6 +96,10 @@ class MainWindow(QMainWindow):
         bar.addWidget(self.stereo_button)
         self.flow_button = button("Flujo", partial(self._open_study, FlowDialog), "Ctrl+K")
         bar.addWidget(self.flow_button)
+        self.segmentation_button = button("Segmentar", partial(self._open_study, SegmentationDialog),
+                                          "Ctrl+G")
+        self.segmentation_button.setToolTip("Segmentación por umbral y regiones · Ctrl+G")
+        bar.addWidget(self.segmentation_button)
         self.camera_button = button("Cámara", partial(self._open_study, CameraDialog), "Ctrl+M")
         bar.addWidget(self.camera_button)
         if DEMO_PATH.is_file():
@@ -186,7 +191,8 @@ class MainWindow(QMainWindow):
 
     def _shorten(self, compact):
         self.bar.setSpacing(3 if compact else 6)
-        for control, label in ((self.pattern_button, "Patrón" if compact else "Generar patrón"),
+        for control, label in ((self.filters_button, "Filtros" if compact else "Filtros 9D"),
+                               (self.pattern_button, "Patrón" if compact else "Generar patrón"),
                                (self.open_button, "Abrir" if compact else "Abrir imagen")):
             if control.text() != label:
                 shortcut = control.shortcut()
@@ -227,6 +233,10 @@ class MainWindow(QMainWindow):
     @property
     def camera(self):
         return self._study if isinstance(self._study, CameraDialog) else None
+
+    @property
+    def segmentation(self):
+        return self._study if isinstance(self._study, SegmentationDialog) else None
 
     @property
     def flow(self):
@@ -356,6 +366,7 @@ class MainWindow(QMainWindow):
         self.registration_button.setEnabled(session is not None)
         self.stereo_button.setEnabled(session is not None)
         self.flow_button.setEnabled(session is not None)
+        self.segmentation_button.setEnabled(session is not None)
         self.camera_button.setEnabled(session is not None)
         self.pages.setEnabled(True)
         self.inspector.setEnabled(session is not None)
@@ -443,6 +454,7 @@ class MainWindow(QMainWindow):
         self.registration_button.setEnabled(False)
         self.stereo_button.setEnabled(False)
         self.flow_button.setEnabled(False)
+        self.segmentation_button.setEnabled(False)
         self.camera_button.setEnabled(False)
         self.status.setText(message)
 
