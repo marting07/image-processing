@@ -238,9 +238,9 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 
 | Apartado | Pág. | Tema | Etapa | Estado inicial | Evidencia | Control de cierre |
 | --- | ---: | --- | --- | --- | --- | --- |
-| 9.1 | 181 | El modelo de cámara pinhole | 11B | Parcial | [DEP](#ref-dep) | Derivar la proyección 3D a 2D y conectarla con la profundidad por disparidad. Tratar Z nula. |
-| 9.2 | 183 | Cámaras CCD | 11B | Pendiente | — | Explicar la discretización del sensor CCD y convertir tamaño físico a coordenadas de píxel. |
-| 9.3 | 183 | Propiedades de la cámara Proyectiva | 11B | Pendiente | — | Verificar invariancia ante escala homogénea no nula y tratar puntos en el infinito. |
+| 9.1 | 181 | El modelo de cámara pinhole | 11B | Parcial | [DEP](#ref-dep) · [Parcial, 11B](#apartado-91) | Derivar la proyección 3D a 2D y conectarla con la profundidad por disparidad. Tratar Z nula. |
+| 9.2 | 183 | Cámaras CCD | 11B | Pendiente | [Parcial, 11B](#apartado-92) | Explicar la discretización del sensor CCD y convertir tamaño físico a coordenadas de píxel. |
+| 9.3 | 183 | Propiedades de la cámara Proyectiva | 11B | Pendiente | [Parcial, 11B](#apartado-93) | Verificar invariancia ante escala homogénea no nula y tratar puntos en el infinito. |
 | 9.4 | 184 | Calibración de Cámaras a partir de puntos correspondientes | 11B | Pendiente | — | Estimar la cámara desde correspondencias conocidas y evaluar puntos reservados. |
 | 9.4.1 | 184 | Centro de la Cámara | 11B | Pendiente | — | Recuperar el centro homogéneo de cámara y comprobar que su proyección es el vector nulo. |
 | 9.4.2 | 184 | Descomposición RQ | 11B | Pendiente | — | Implementar RQ por rotaciones y comprobar triangularidad, ortogonalidad y signos. |
@@ -1792,3 +1792,46 @@ cancelación y encadenamiento.
 **Límites y pendientes.** La solución 2D presupone borde periódico. Los extremos
 libres se estudian en 1D. Las siete filas cumplen sus criterios. Sigue 10B,
 revalidación del registro en 8.1. El flujo óptico continúa en pausa.
+
+## Seguimiento 11B
+
+[PR #33](https://github.com/marting07/image-processing/pull/33) · [Código y pruebas](https://github.com/marting07/image-processing/commit/32d10acceee839280c5cc4475123fcc633083cc3) · 718 pruebas.
+Primera de [cuatro entregas](camara-11b.md#entregas-de-11b). Cubre el modelo de cámara de 9.1 a 9.3 con
+datos sintéticos y tolerancia de 10⁻⁹ px. La [guía](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/docs/camara-11b.md) contiene la derivación,
+los parámetros y los comandos. No hay cambios en la interfaz.
+
+<a id="apartado-91"></a>
+### 9.1 · Modelo de cámara pinhole (p. 181)
+
+Parcial → **Parcial**. [pinhole](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/image_processing/operations/camera.py#L82) sigue la
+[derivación por triángulos semejantes](camara-11b.md#pinhole). [test_similar_triangles](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/tests/test_camera.py#L27)
+da (1, −0,5) mm para (500, −250, 3500) mm y f = 7 mm, y la mitad al doblar Z.
+[test_null_depth_has_no_finite_image](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/tests/test_camera.py#L34) deja sin imagen finita Z = 0.
+[test_disparity_recovers_depth](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/tests/test_camera.py#L46) proyecta con dos cámaras separadas 60 mm y obtiene
+12 y 4 px a 3,5 y 10,5 m. [distance](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/image_processing/operations/depth.py) recupera ambas profundidades.
+
+<a id="apartado-92"></a>
+### 9.2 · Cámaras CCD (p. 183)
+
+Pendiente → **Parcial**. [Sensor](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/image_processing/operations/camera.py#L21), [intrinsics](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/image_processing/operations/camera.py#L96) y [pixel_index](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/image_processing/operations/camera.py#L109) separan
+tamaño físico, [matriz K y discretización](camara-11b.md#sensor-ccd). [test_physical_size_to_pixels](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/tests/test_camera.py#L59)
+pasa de 6,4 × 4,8 mm y 640 × 480 celdas a 0,01 mm por píxel y 700 px de focal.
+[test_rectangular_pixels_skew_and_default_center](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/tests/test_camera.py#L69) cubre píxeles no cuadrados y sesgo.
+[test_discretization_and_limits](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/tests/test_camera.py#L75) fija los bordes de celda y del sensor.
+[test_quantization_error_is_half_a_pixel](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/tests/test_camera.py#L82) mide 2,5 mm de error máximo a 3500 mm.
+
+<a id="apartado-93"></a>
+### 9.3 · Propiedades de la cámara proyectiva (p. 183)
+
+Pendiente → **Parcial**. [compose](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/image_processing/operations/camera.py#L131) y [project](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/image_processing/operations/camera.py#L152) desarrollan las
+[cinco propiedades de la guía](camara-11b.md#cámara-proyectiva). [test_scale_invariance](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/tests/test_camera.py#L108)
+conserva píxel y profundidad con cinco escalas no nulas de P, de 10⁻²⁰⁰ a −10²⁰⁰, y tres del punto.
+[test_vanishing_point](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/tests/test_camera.py#L127) da (1020, 240) para la dirección (1, 0, 1) y diferencias
+de 700, 350 y 1 px al acercarse. [test_image_at_infinity](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/tests/test_camera.py#L136) trata direcciones
+paralelas al sensor, el plano principal y el centro. [test_world_plane_is_a_homography](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/tests/test_camera.py#L148)
+enlaza con 5B y [test_depth_sign_separates_front_from_back](https://github.com/marting07/image-processing/blob/32d10acceee839280c5cc4475123fcc633083cc3/tests/test_camera.py#L120) distingue el lado de la escena.
+
+**Límites y pendientes.** Los tres controles de cierre tienen prueba. Falta cotejar
+la notación, los signos y las figuras de las páginas 181–184 con la guía antes de
+pasar a Verificado. Los apartados 9.4–9.4.5 siguen pendientes y corresponden a
+las entregas 2 y 3. El visor es la entrega 4. El flujo óptico continúa en pausa.
