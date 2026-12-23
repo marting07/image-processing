@@ -38,6 +38,22 @@ Antes de integrar, contrastar la última revisión con las filas y los registros
 | 9. Calibración | 9 | 0 | 0 | 1 | 8 |
 | Total | 146 | 25 | 1 | 18 | 102 |
 
+## Revisión completa antes de la etapa 12
+
+23 de diciembre de 2026 · revisión probada [fd8acc0](https://github.com/marting07/image-processing/commit/fd8acc06653ce7f98d6f793d37eef5a072c9c65b), tras la PR #37.
+
+Las 146 filas tienen registro **Verificado**. No quedan apartados parciales ni pendientes. Se siguieron los cuatro criterios de la [hoja de ruta](../ROADMAP.md#cómo-decidir-cuándo-retomar-la-etapa-12).
+
+| Criterio | Comprobación | Resultado |
+| --- | --- | --- |
+| Filas y ejemplos | Cotejar identificadores y páginas con el índice de los apuntes. Leer cada control de cierre junto a su registro. | Coinciden las 146 entradas. Cada registro responde a su control y declara sus límites. |
+| Evidencia enlazada | Resolver los enlaces internos y al repositorio, con su revisión, línea y ancla. Buscar en main las pruebas citadas. | Sin enlaces rotos. Todas las pruebas citadas siguen en main. |
+| Cálculo propio | Buscar en `image_processing` rutinas numéricas de biblioteca (`numpy.linalg`, `numpy.fft`, convolución, mediana) e importaciones de Qt fuera de la interfaz. | Ninguna rutina. Qt solo aparece en `app`, el arranque y la conversión de imágenes. |
+| Datos | Buscar imágenes versionadas. | Ninguna. La evidencia pública es sintética o procede de los ejemplos impresos. |
+| Ejecución | `python -B -m unittest discover -s tests -v` y `python -B -m validation.reference` con Python 3.13 y Qt sin pantalla. Estado de CI en la misma revisión. | 750 pruebas correctas. Recorrido completo con Ondas RGB. `unittest` y CodeQL en verde. |
+
+Los registros enlazan el código de la revisión en la que se cerró cada bloque. Los avisos de pausa que contienen describen la situación de esa fecha. Esta revisión no repitió el recorrido con Lena local ni la inspección visual en macOS.
+
 ## Evidencia disponible
 
 Los identificadores enlazan con archivos de la revisión inicial. Una referencia parcial muestra dónde se puede reutilizar el método.
