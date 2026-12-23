@@ -187,15 +187,15 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 
 | Apartado | Pág. | Tema | Etapa | Estado inicial | Evidencia | Control de cierre |
 | --- | ---: | --- | --- | --- | --- | --- |
-| 6.1 | 129 | Transformada Coseno a partir de la Transformada de Fourier | 8D | Pendiente | — | Derivar la transformada coseno por extensión par y contrastarla con la suma explícita. |
-| 6.1.1 | 131 | Transformada Inversa | 8D | Pendiente | — | Deshacer la extensión y verificar amplitud y extremos del vector. |
-| 6.1.2 | 132 | Ejemplo | 8D | Pendiente | — | Rehacer la comparación del ejemplo entre Fourier de la extensión y coseno del original. |
-| 6.2 | 132 | Definición de la DCT | 8D | Pendiente | — | Construir las bases de cosenos con pesos y convención de normalización explícitos. |
-| 6.2.1 | 134 | Transformada Coseno Inversa | 8D | Pendiente | — | Verificar la inversa para vectores constantes y no simétricos. |
-| 6.2.2 | 136 | Transformadas Coseno Utilizadas | 8D | Pendiente | — | Comparar tipos I a IV y comprobar sus pares inversos y factores. |
-| 6.2.3 | 136 | Ejemplo de aplicación | 8D | Pendiente | — | Filtrar la sinusoidal con ruido reproducible y medir el error antes y después. |
-| 6.2.4 | 137 | Transformada Discreta Coseno en dos Dimensiones | 8D | Pendiente | — | Comparar suma 2D directa con dos pasadas 1D sobre una matriz rectangular. |
-| 6.2.5 | 138 | Compresión de Imágenes utilizando TDC | 8D | Pendiente | — | Variar los coeficientes retenidos en bloques y medir error y proporción retenida. |
+| 6.1 | 129 | Transformada Coseno a partir de la Transformada de Fourier | 8D | Pendiente | [Verificado](#apartado-61) | Derivar la transformada coseno por extensión par y contrastarla con la suma explícita. |
+| 6.1.1 | 131 | Transformada Inversa | 8D | Pendiente | [Verificado](#apartado-611) | Deshacer la extensión y verificar amplitud y extremos del vector. |
+| 6.1.2 | 132 | Ejemplo | 8D | Pendiente | [Verificado](#apartado-612) | Rehacer la comparación del ejemplo entre Fourier de la extensión y coseno del original. |
+| 6.2 | 132 | Definición de la DCT | 8D | Pendiente | [Verificado](#apartado-62) | Construir las bases de cosenos con pesos y convención de normalización explícitos. |
+| 6.2.1 | 134 | Transformada Coseno Inversa | 8D | Pendiente | [Verificado](#apartado-621) | Verificar la inversa para vectores constantes y no simétricos. |
+| 6.2.2 | 136 | Transformadas Coseno Utilizadas | 8D | Pendiente | [Verificado](#apartado-622) | Comparar tipos I a IV y comprobar sus pares inversos y factores. |
+| 6.2.3 | 136 | Ejemplo de aplicación | 8D | Pendiente | [Verificado](#apartado-623) | Filtrar la sinusoidal con ruido reproducible y medir el error antes y después. |
+| 6.2.4 | 137 | Transformada Discreta Coseno en dos Dimensiones | 8D | Pendiente | [Verificado](#apartado-624) | Comparar suma 2D directa con dos pasadas 1D sobre una matriz rectangular. |
+| 6.2.5 | 138 | Compresión de Imágenes utilizando TDC | 8D | Pendiente | [Verificado](#apartado-625) | Variar los coeficientes retenidos en bloques y medir error y proporción retenida. |
 | 6.3 | 139 | Transformada Wavelet | 8E | Pendiente | — | Separar aproximación y detalle mediante filtros de análisis y submuestreo. |
 | 6.3.1 | 141 | Ejemplo | 8E | Pendiente | — | Resolver las ocho muestras con semisuma y semidiferencia. Registrar la discrepancia final 10/16 entre texto y tabla. |
 | 6.3.2 | 141 | Antitransformada Wavelet | 8E | Pendiente | — | Invertir cada nivel y reconstruir incluso un impulso en el extremo. |
@@ -1255,3 +1255,121 @@ Los recortes y perfiles se inspeccionan sin sustituir la entrada. Se
 reutilizan las señales de 7B y la DFT de 8B, cuyos controles siguen
 pasando sin cambios de estado. Sigue 8D con las transformadas coseno,
 desde 6.1. El flujo óptico permanece en pausa.
+
+## Seguimiento 8D
+
+[PR #26](https://github.com/marting07/image-processing/pull/26) · [Revisión probada 7470803](https://github.com/marting07/image-processing/commit/74708038e02b19afb71b1bcf8e943152946426b7) · [Controles reproducibles](laboratorio-8d.md#controles-reproducibles) · [cosine_examples](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/validation/reference.py#L432) · [Comparación](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/app/cosine.py) · [Ejemplos](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/app/cosine_examples.py)
+
+En 6.1–6.2.5 se conserva el estado de partida en la quinta columna.
+Las nueve filas incorporan la verificación en la columna de evidencia.
+Pasaron las 560 pruebas (33 nuevas) a escalas 1× y 2× y el recorrido de
+Ondas RGB. Los errores de reconstrucción se miden antes de redondear.
+Se usa tolerancia absoluta de 10⁻⁹ para los ejemplos en doble precisión.
+Las cifras impresas se cotejan con su propia precisión.
+
+<a id="apartado-61"></a>
+
+### 6.1 · Extensión par de periodo impar
+
+Pendiente → **Verificado**. El reflejo de (1, 2, 3, 4) produjo
+(1, 2, 3, 4, 4, 3, 2). El máximo de la diferencia compleja entre la DFT
+y la extensión de la suma (6.28) fue 2,89 × 10⁻¹⁵ en el periodo entero.
+
+[even_extension](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct.py#L30) · [odd_cosine](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct.py#L36) · [transform1d](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/fourier.py#L147) · [odd](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/lab/cosine_examples.py#L33) · [test_odd_extension](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_dct.py#L19) · [Derivación y experimento](bases-8d.md#s61)
+
+<a id="apartado-611"></a>
+
+### 6.1.1 · Inversa del periodo impar
+
+Pendiente → **Verificado**. Con el factor 1/7 de (6.29)
+se recuperaron los extremos 1 y 4. El error máximo sobre las cuatro
+muestras fue 4,44 × 10⁻¹⁶.
+
+[odd_cosine](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct.py#L36) · [odd](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/lab/cosine_examples.py#L33) · [test_odd_inverse_endpoints](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_dct.py#L28) · [Derivación y experimento](bases-8d.md#s611)
+
+<a id="apartado-612"></a>
+
+### 6.1.2 · Ejemplo de la página 132
+
+Pendiente → **Verificado**. Las dos vías dieron 19,
+−5,04892, −0,307979 y −0,643104 al redondear como en el ejemplo. La
+inversión se verificó sobre los valores completos antes del redondeo.
+
+[odd_cosine](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct.py#L36) · [transform1d](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/fourier.py#L147) · [odd](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/lab/cosine_examples.py#L33) · [test_example_612](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_dct.py#L36) · [test_odd_extension_and_noise](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_cosine_examples.py#L53) · [Derivación y experimento](bases-8d.md#s612)
+
+<a id="apartado-62"></a>
+
+### 6.2 · DCT-II y normalización
+
+Pendiente → **Verificado**. Con (1, 2, 3, 4) la continua de (6.31)
+fue 20 y la de la base ortonormal fue 5. Al compensar la fase del reflejo
+de longitud 8 y ajustar las escalas, la diferencia máxima respecto de la
+proyección directa fue 1,05 × 10⁻¹⁵.
+
+[basis](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct.py#L71) · [dct](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct.py#L104) · [dct_ii_from_dft](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct.py#L49) · [profile](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/lab/cosine_examples.py#L16) · [test_phase_and_scale_631](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_dct.py#L44) · [Derivación y experimento](bases-8d.md#s62)
+
+<a id="apartado-621"></a>
+
+### 6.2.1 · Inversa de la DCT-II
+
+Pendiente → **Verificado**. Al invertir se obtuvo un error máximo
+de 8,88 × 10⁻¹⁶ en (3, 3, 3, 3) y 3,55 × 10⁻¹⁵ en (1, −3, 5, 0, 8).
+La guía explica la corrección a (6.33) con la media muestra y el peso
+de la continua en la escala de (6.31).
+
+[dct](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct.py#L104) · [basis](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct.py#L71) · [profile](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/lab/cosine_examples.py#L16) · [test_inverse_ii](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_dct.py#L56) · [Derivación y experimento](bases-8d.md#s621)
+
+<a id="apartado-622"></a>
+
+### 6.2.2 · Cuatro bases y sus pares inversos
+
+Pendiente → **Verificado**. I e IV son autoinversas.
+II y III son traspuestas entre sí. Con N = 4 se conservó energía 30 y
+los máximos de ortogonalidad y reconstrucción fueron 4,44 × 10⁻¹⁶ y
+1,78 × 10⁻¹⁵. La guía distingue las escalas y pesos de la tabla impresa.
+La I requiere dos muestras como mínimo.
+
+[basis](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct.py#L71) · [dct](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct.py#L104) · [profile](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/lab/cosine_examples.py#L16) · [test_four_bases](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_dct.py#L69) · [test_known_weights](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_dct.py#L88) · [test_profile_position_and_types](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_cosine_examples.py#L29) · [Derivación y experimento](bases-8d.md#s622)
+
+<a id="apartado-623"></a>
+
+### 6.2.3 · Filtrado de una sinusoidal
+
+Pendiente → **Verificado**. Para 64 muestras de sen(0,5n)
+con desviación típica 0,3 y semilla 623, conservar k de 0 a 15 redujo
+el RMSE de 0,322951 a 0,158584. El pico observado en k = 11 se distingue
+de los índices teóricos 9,6859 y 10,1859 de las dos convenciones.
+
+[denoise](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct_noise.py#L27) · [dct](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct.py#L104) · [noise](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/lab/cosine_examples.py#L50) · [test_example_623](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_dct_noise.py#L16) · [test_frequency_grid](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_dct_noise.py#L31) · [test_cutoff](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_dct_noise.py#L42) · [Derivación y experimento](ruido-8d.md#s623)
+
+<a id="apartado-624"></a>
+
+### 6.2.4 · Separabilidad en dos dimensiones
+
+Pendiente → **Verificado**. En el plano 3 × 5 con 1 a 15
+por filas, las pasadas por columnas y luego por filas difirieron de la suma
+doble en 3,55 × 10⁻¹⁵ como máximo. Invertir el orden cambió el resultado
+en 7,11 × 10⁻¹⁵. El máximo de reconstrucción fue 4,44 × 10⁻¹⁵. La suma
+doble de referencia admite hasta 16 muestras por eje.
+
+[direct2d](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct_planes.py#L98) · [passes](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct_planes.py#L91) · [dct2d](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct_planes.py#L84) · [rectangular](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/lab/cosine_examples.py#L62) · [test_rectangular_passes_and_direct_sum](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_dct_planes.py#L18) · [test_fast_signed_plane_and_energy](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_dct_planes.py#L46) · [test_matrix_order_and_return_to_profile](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_cosine_examples.py#L74) · [Derivación y experimento](planos-8d.md#s624)
+
+<a id="apartado-625"></a>
+
+### 6.2.5 · Figura 6.17 y bloques de 8 × 8
+
+Pendiente → **Verificado**. Con la rampa 8 × 16 al 10 %,
+la figura independiente retuvo 13 de 128 posiciones (RMSE 37,61045).
+La comparación retuvo 12 en cada ruta (9,375 %) con RMSE global 37,95814
+y por bloques 38,01738. Se comprobó la energía de 1 a 100 % y la recuperación
+al 100 %. En Ondas RGB de 512 × 512 se conservaron 24 576 posiciones por
+método frente a 26 214 en la figura independiente al 10 %.
+
+[prepare](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct_compression.py#L67) · [compare](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct_compression.py#L154) · [global_only](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/operations/dct_compression.py#L146) · [render](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/image_processing/lab/dct_study.py#L33) · [test_figure_617_and_block_budgets](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_dct_compression.py#L18) · [test_parseval_and_nested_masks_on_full_support](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_dct_compression.py#L48) · [test_reflection_crop_and_original_metrics](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_dct_compression.py#L60) · [test_comparison_and_figure](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_cosine_window.py#L45) · [test_complete_channel_only](https://github.com/marting07/image-processing/blob/74708038e02b19afb71b1bcf8e943152946426b7/tests/test_cosine_window.py#L101) · [Derivación y experimento](compresion-8d.md#s625)
+
+**Pendientes y límites.** Se cumplieron los nueve criterios de 8D.
+Las comprobaciones de Fourier, muestreo y encadenamiento siguen pasando
+sin cambiar su cobertura. Las fracciones miden posiciones. La cuantización
+y la codificación de archivos quedan fuera de la práctica. En 8E se
+compararán las wavelets con la DCT a igual fracción retenida. El flujo
+óptico permanece en pausa.

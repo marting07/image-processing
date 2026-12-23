@@ -429,6 +429,47 @@ def sampling_examples(dialog):
     require(dialog.analysis is analysis, "Muestreo reemplazó el análisis de Fourier.")
 
 
+def cosine_examples(dialog):
+    analysis = dialog.analysis
+    dialog.cosine.click()
+    d = dialog.study
+    try:
+        wait(d.worker, "la DCT global y por bloques")
+        require(d.data is not None and [v.result.count for v in d.data] == [24576, 24576],
+                "El 10 % debe conservar seis coeficientes por bloque en la comparación.")
+        cache = d.prepared
+        for mode in ("mask", "error", "image"):
+            select(d.mode, mode)
+            d.images[1].pixelSelected.emit(127, 63)
+            require((d.x, d.y) == (127, 63), "Selección incorrecta en el segundo panel.")
+        select(d.topic, "figure")
+        wait(d.worker, "la figura 6.17")
+        require(d.data is not None and d.data[0].result.count == 26214,
+                "El redondeo global de la figura 6.17 cambió.")
+        select(d.topic, "compare")
+        d.percent.setValue(100)
+        wait(d.worker, "la reconstrucción del plano completo")
+        require(d.prepared is cache and d.data is not None and len(d.data) == 2
+                and all(np.array_equal(view.image, analysis.plane)
+                        and view.result.maximum < 1e-9 for view in d.data),
+                "La DCT al 100 % debe recuperar el plano de entrada.")
+        select(d.topic, "profile")
+        for kind in range(1, 5):
+            select(d.examples.kind, kind)
+            a, b = d.examples.graphs[0].series
+            require(max(abs(x-y) for x, y in zip(a, b)) < 1e-9,
+                    "La DCT del perfil perdió muestras.")
+        select(d.topic, "odd")
+        require(d.examples.graphs[1].series[0][0] == 19, "Continua incorrecta en 6.1.2.")
+        select(d.topic, "noise")
+        require(not any(d.examples.graphs[1].series[1][16:]), "Corte incorrecto en 6.2.3.")
+        select(d.topic, "passes")
+        select(d.examples.order, False)
+    finally:
+        d.reject()
+    require(dialog.analysis is analysis, "Coseno reemplazó el análisis de Fourier.")
+
+
 def fourier(window, original):
     previous = window.experiment.state.result
     window.fourier_button.click()
@@ -443,6 +484,8 @@ def fourier(window, original):
             fourier_examples(dialog)
         with practice("8C · Muestreo y aliasing"):
             sampling_examples(dialog)
+        with practice("8D · Coseno y compresión"):
+            cosine_examples(dialog)
         select(dialog.region, (64, 64))
         select(dialog.channel, "r")
         select(dialog.method, "compare")

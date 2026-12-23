@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (
 from image_processing.adapters import jobs
 from image_processing.adapters.images import to_qimage
 from image_processing.app.canvas import canvas_pair
+from image_processing.app.cosine import CosineDialog
 from image_processing.app.filtering import FilterDialog
 from image_processing.app.fourier_detail import FourierDetail
 from image_processing.app.fourier_study import FourierStudy
@@ -48,6 +49,9 @@ class FourierDialog(QDialog):
         fit = QPushButton("Ajustar")
         fit.clicked.connect(self._fit)
         title.addWidget(fit)
+        self.cosine = QPushButton("Coseno 8D…")
+        self.cosine.clicked.connect(lambda: self._explore(CosineDialog))
+        title.addWidget(self.cosine)
         self.filter_button = QPushButton("Filtrado…")
         self.filter_button.setToolTip("Comparar filtros espaciales y frecuenciales en el plano actual")
         self.filter_button.clicked.connect(self._open_filter)
@@ -153,7 +157,7 @@ class FourierDialog(QDialog):
         self.progress.setVisible(busy)
         self.cancel.setEnabled(busy)
         self.run.setEnabled(not busy)
-        for control in (self.explore, self.sampling, self.filter_button):
+        for control in (self.explore, self.sampling, self.cosine, self.filter_button):
             control.setEnabled(not busy and self.analysis is not None)
         for control in (self.center, self.log, self.detail, self.u_spin, self.v_spin):
             control.setEnabled(not busy and self.analysis is not None)
@@ -283,8 +287,12 @@ class FourierDialog(QDialog):
 
     def _finish_study(self):
         self.worker.discard()
+        if isinstance(self.study, CosineDialog):
+            self.chosen = self.study.chosen
         self.study.deleteLater()
         self.study = None
+        if self.chosen is not None:
+            self.accept()
 
     def _open_filter(self):
         method = "dft" if self.method.currentData() == "dft" else "fft"
