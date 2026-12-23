@@ -178,3 +178,24 @@ class MappingWindowTests(unittest.TestCase):
         self.assertIsNone(self.panel.mapping_dialog)
         self.assertIs(self.panel.state.result, self.previous)
         np.testing.assert_array_equal(self.panel.state.input, self.source)
+
+    def test_selection_keeps_center_of_number_readable(self):
+        d = self.d
+        d.scene.setCurrentIndex(1)
+        d.run.click()
+        self.finish()
+        view = d.right
+        self.assertGreaterEqual(view.zoom_factor, 24)
+        center = view._origin()
+        x = round(center.x() + 2.5 * view.zoom_factor)
+        y = round(center.y() + 0.5 * view.zoom_factor)
+
+        def digit():
+            return view.grab().toImage().copy(
+                round((x-8) * view.devicePixelRatio()), round((y-8) * view.devicePixelRatio()),
+                round(16 * view.devicePixelRatio()), round(16 * view.devicePixelRatio()),
+            )
+
+        selected = digit()
+        view.pixelSelected.emit(3, 0)
+        self.assertEqual(selected, digit())

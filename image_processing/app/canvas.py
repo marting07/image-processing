@@ -203,18 +203,21 @@ class ImageCanvas(QWidget):
         target = QRectF(origin, self._image.size().toSizeF() * self._zoom)
         painter.drawImage(target, self._image)
         if self._selected is not None:
-            marker = origin + self._selected * self._zoom
-            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            side = self._window_size * self._zoom
-            if side >= 14:
-                bounds = QRectF(0, 0, side, side)
-                bounds.moveCenter(marker)
-                for color, width in ((Qt.GlobalColor.black, 3), (QColor("#65e3cc"), 1.5)):
-                    painter.setPen(QPen(color, width))
-                    painter.drawRect(bounds)
-            for color, width in ((Qt.GlobalColor.black, 3), (Qt.GlobalColor.white, 1)):
+            self._draw_selection(painter, origin)
+
+    def _draw_selection(self, painter, origin):
+        marker = origin + self._selected * self._zoom
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        side = self._window_size * self._zoom
+        if side >= 14:
+            bounds = QRectF(0, 0, side, side)
+            bounds.moveCenter(marker)
+            for color, width in ((Qt.GlobalColor.black, 3), (QColor("#65e3cc"), 1.5)):
                 painter.setPen(QPen(color, width))
-                painter.drawEllipse(marker, 5.0, 5.0)
+                painter.drawRect(bounds)
+        for color, width in ((Qt.GlobalColor.black, 3), (Qt.GlobalColor.white, 1)):
+            painter.setPen(QPen(color, width))
+            painter.drawEllipse(marker, 5.0, 5.0)
 
 
 def canvas_pair(grid, column, first, second, select):

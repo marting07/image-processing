@@ -28,6 +28,15 @@ class MapCanvas(ImageCanvas):
         self.points, self.active, self.numbers = points, active, numbers
         self.update()
 
+    @property
+    def _show_numbers(self):
+        return self.numbers is not None and self.zoom_factor >= 24
+
+    def _draw_selection(self, painter, origin):
+        # En la matriz numérica el borde de la celda reemplaza el círculo central.
+        if not self._show_numbers:
+            super()._draw_selection(painter, origin)
+
     def paintEvent(self, event):
         super().paintEvent(event)
         if self._image.isNull():
@@ -38,7 +47,7 @@ class MapCanvas(ImageCanvas):
         painter.setClipRect(rect)
         if not self.mask.isNull():
             painter.drawImage(rect, self.mask)
-        if self.numbers is not None and zoom >= 24:
+        if self._show_numbers:
             font = painter.font()
             font.setPixelSize(min(19, int(zoom/2)))
             painter.setFont(font)
