@@ -216,6 +216,38 @@ def kernels(panel, original):
             require(result[256, 256, channel] == expected, f"Orientación incorrecta en {method}.")
 
 
+def signals(window, original):
+    previous = window.experiment.state.result
+    window.signals_button.click()
+    dialog = window.signals
+    try:
+        dialog.profile.canvas.pixelSelected.emit(256, 256)
+        select(dialog.profile.channel, "r")
+        select(dialog.profile.span, 33)
+        x = tuple(int(value) for value in original[256, 240:273, 0])
+        require(dialog.data.source.series == (x,) and dialog.data.result.series[0][16] == x[16] - x[15],
+                "La diferencia no corresponde al perfil rojo.")
+        select(dialog.profile.method, "parity")
+        even, odd = dialog.data.result.series
+        require(odd[16] == 0 and all(a + b == v for a, b, v in zip(even, odd, x, strict=True)),
+                "La suma de partes par e impar no recuperó el perfil.")
+        select(dialog.mode, "wave")
+        select(dialog.wave.kind, "period")
+        for ms, period in ((100, 100), (200, 50), (300, 100)):
+            select(dialog.wave.interval, ms)
+            values = dialog.data.result.series[0]
+            require(len(values) == 2 * period + 1 and
+                    all(abs(values[i] - values[i + period]) < 1e-12 for i in range(period)),
+                    "Falló el periodo discreto del coseno.")
+        select(dialog.mode, "system")
+        select(dialog.system.case, "advance")
+        a, b = dialog.data.result.series
+        require(a[6] == 4 and b[6] == 7, "Falta el contraejemplo de causalidad.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "Señales alteró el resultado previo.")
+
+
 def fourier(window, original):
     previous = window.experiment.state.result
     window.fourier_button.click()
@@ -358,6 +390,8 @@ def main():
             geometry_study(panel, original)
         with practice("7 · Convolución y correlación"):
             kernels(panel, original)
+        with practice("7B · Señales y sistemas"):
+            signals(window, original)
         with practice("8 · FFT, DFT e inversa"):
             fourier(window, original)
         with practice("9 · Filtrado espacial y frecuencial"):
