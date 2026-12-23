@@ -1,8 +1,8 @@
 # Cámara 11B · Del punto en la escena al píxel
 
-¿Qué píxel recibe la luz de un punto situado a 3,5 m? Las dos primeras
-entregas de 11B desarrollan los apartados 9.1 a 9.4.3 de los apuntes de Félix Calderón
-(pp. 181–186) con el [motor de cámara](../image_processing/operations/camera.py).
+¿Qué píxel recibe la luz de un punto situado a 3,5 m? Las tres primeras
+entregas de 11B desarrollan los apartados 9.1 a 9.4.5 de los apuntes de Félix Calderón
+(pp. 181–188) con el [motor de cámara](../image_processing/operations/camera.py).
 Se trabaja con números pequeños desde Python. El visor interactivo llega en
 una [entrega posterior](#entregas-de-11b).
 
@@ -211,6 +211,75 @@ print(result.k)           # K con K33 = 1
 print(result.rotation)    # R
 ```
 
+## Estimación desde puntos 3D–2D
+
+**9.4.** Calibrar es recuperar K, R y C a partir de puntos de la escena y sus
+píxeles. Primero se estima P y después `decompose` la separa.
+
+**9.4.4.** Cada par exige que (x, y, 1) y P Q sean paralelos. Con Pᵢ las filas
+de P y Q = (X, Y, Z, 1), el producto vectorial nulo deja dos ecuaciones
+independientes
+
+$$
+\begin{pmatrix}0&-Q^T&y\,Q^T\\Q^T&0&-x\,Q^T\end{pmatrix}
+\begin{pmatrix}P_1\\P_2\\P_3\end{pmatrix}=0.
+$$
+
+P tiene once grados de libertad y cada par aporta dos ecuaciones, así que se
+piden al menos seis. La solución es el vector singular derecho mínimo.
+
+1. **Normalización.** Se centran escena e imagen y se escalan a distancia media
+   √3 y √2. Al terminar, P = T⁻¹ P̂ U. Sin esto, coordenadas lejanas o unidades
+   pequeñas degradan el sistema.
+2. **Planitud.** Si la escena centrada tiene un valor singular menor que 10⁻⁶
+   veces el mayor, se rechaza. Con ruido, el sistema plano tendría una solución
+   única sin sentido.
+3. **Rango.** Si los dos menores valores singulares del sistema difieren menos
+   de 10⁻¹⁰ veces el mayor, no hay una cámara única. Ocurre, por ejemplo, con
+   cuatro puntos en un plano y dos en una recta que pasa por el centro.
+4. **Escala y signo.** P se entrega con ‖m₃‖ = 1 y det M > 0, de modo que w es
+   la profundidad. `behind` cuenta los puntos con profundidad negativa. Una
+   cámara real no los vería.
+5. **Error.** `camera_rmse` deshomogeneiza y mide píxeles. Evaluarlo en puntos
+   que no entraron en el ajuste mide la predicción.
+
+**Diferencia con la página 186.** El producto vectorial impreso repite la
+segunda componente en la tercera. La tercera es x P₂Q − y P₁Q. Es combinación
+de las otras dos y por eso no se usa. La matriz de la página 187 es correcta.
+
+## Ejemplo de la página 187
+
+**9.4.5.** Los ocho vértices de un cubo de 100 unidades y sus ocho píxeles dan
+
+| Magnitud | Calculado | Impreso |
+| --- | --- | --- |
+| C | (1000,0007, 2000,0020, 1500,0003) | (1000,0007, 2000,002, 1500,0003) |
+| K | La de la página 185 | 468,1648, 91,2251, 300,0001 y 427,201, 199,9999 |
+| R | La de la página 185 | Coincide a cuatro decimales |
+
+El RMSE de reproyección es menor que 10⁻⁶ px. Al ajustar con seis vértices,
+los otros dos se predicen con menos de 10⁻⁵ px. La P impresa en la página 188
+es la calculada salvo escala.
+
+Con esta K y esta R, los ocho vértices quedan detrás del plano principal
+(`behind` vale 8). El ejemplo es válido como álgebra proyectiva, pero no
+describe una escena que la cámara pueda ver.
+
+```python
+from image_processing.operations.camera import decompose
+from image_processing.operations.camera_fit import camera_rmse, estimate_camera
+from tests.test_camera_fit import IMAGE, SCENE
+
+fit = estimate_camera(SCENE[:6], IMAGE[:6])
+print(camera_rmse(fit.camera, SCENE[6:], IMAGE[6:]))   # menor que 1e-5 px
+print(decompose(fit.camera).center)                    # (1000.0007, 2000.0020, 1500.0003)
+print(fit.behind)                                      # 6
+```
+
+```sh
+python -B -m unittest tests.test_camera_fit -v
+```
+
 ## Repetir el experimento
 
 Desde la raíz del repositorio y con el entorno activado:
@@ -250,5 +319,5 @@ y 0,0001 en R.
 | --- | --- | --- |
 | 1 · Modelo | 9.1–9.3 | Pinhole, sensor CCD y propiedades de P. En esta guía. |
 | 2 · Centro y RQ | 9.4.1–9.4.3 | Centro como espacio nulo de P, RQ por rotaciones y matriz de la página 185. En esta guía. |
-| 3 · Estimación | 9.4, 9.4.4 y 9.4.5 | Sistema 3D–2D normalizado, degeneraciones, puntos reservados y ejemplo de la página 187. |
+| 3 · Estimación | 9.4, 9.4.4 y 9.4.5 | Sistema 3D–2D normalizado, degeneraciones, puntos reservados y ejemplo de la página 187. En esta guía. |
 | 4 · Visor | 9.1–9.4.5 | Diálogo PyQt6 con escena sintética, correspondencias y recorrido de validación. |

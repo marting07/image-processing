@@ -241,12 +241,12 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 | 9.1 | 181 | El modelo de cámara pinhole | 11B | Parcial | [DEP](#ref-dep) · [Verificado, 11B](#apartado-91) | Derivar la proyección 3D a 2D y conectarla con la profundidad por disparidad. Tratar Z nula. |
 | 9.2 | 183 | Cámaras CCD | 11B | Pendiente | [Verificado, 11B](#apartado-92) | Explicar la discretización del sensor CCD y convertir tamaño físico a coordenadas de píxel. |
 | 9.3 | 183 | Propiedades de la cámara Proyectiva | 11B | Pendiente | [Verificado, 11B](#apartado-93) | Verificar invariancia ante escala homogénea no nula y tratar puntos en el infinito. |
-| 9.4 | 184 | Calibración de Cámaras a partir de puntos correspondientes | 11B | Pendiente | — | Estimar la cámara desde correspondencias conocidas y evaluar puntos reservados. |
+| 9.4 | 184 | Calibración de Cámaras a partir de puntos correspondientes | 11B | Pendiente | [Verificado, 11B](#apartado-94) | Estimar la cámara desde correspondencias conocidas y evaluar puntos reservados. |
 | 9.4.1 | 184 | Centro de la Cámara | 11B | Pendiente | [Verificado, 11B](#apartado-941) | Recuperar el centro homogéneo de cámara y comprobar que su proyección es el vector nulo. |
 | 9.4.2 | 184 | Descomposición RQ | 11B | Pendiente | [Verificado, 11B](#apartado-942) | Implementar RQ por rotaciones y comprobar triangularidad, ortogonalidad y signos. |
 | 9.4.3 | 185 | Ejemplo | 11B | Pendiente | [Verificado, 11B](#apartado-943) | Reproducir la matriz de la página 185 y acotar el residuo del producto RQ. |
-| 9.4.4 | 186 | Cálculo del modelo utilizando puntos 3D - 2D | 11B | Pendiente | — | Construir el sistema 3D–2D normalizado y detectar rango insuficiente y configuraciones degeneradas. |
-| 9.4.5 | 187 | Ejemplo | 11B | Pendiente | — | Reproyectar las correspondencias del ejemplo y medir el error en píxeles tras deshomogeneizar. |
+| 9.4.4 | 186 | Cálculo del modelo utilizando puntos 3D - 2D | 11B | Pendiente | [Verificado, 11B](#apartado-944) | Construir el sistema 3D–2D normalizado y detectar rango insuficiente y configuraciones degeneradas. |
+| 9.4.5 | 187 | Ejemplo | 11B | Pendiente | [Verificado, 11B](#apartado-945) | Reproyectar las correspondencias del ejemplo y medir el error en píxeles tras deshomogeneizar. |
 
 ## Seguimiento 1B
 
@@ -1918,3 +1918,36 @@ El [experimento](camara-11b.md#ejemplo-de-la-página-185) reproduce los valores.
 
 **Límites y pendientes.** La RQ requiere una cámara finita. 9.4, 9.4.4 y 9.4.5 siguen
 pendientes para la tercera entrega. El visor es la cuarta. El flujo óptico continúa en pausa.
+
+## Seguimiento 11B · Estimación 3D–2D
+
+[PR #36](https://github.com/marting07/image-processing/pull/36) · [Código y pruebas](https://github.com/marting07/image-processing/commit/7f945ee3415b7a145934daee2482299903082987) · 744 pruebas.
+Tercera de [cuatro entregas](camara-11b.md#entregas-de-11b). Se cotejó con las páginas 186–188. La
+[guía](https://github.com/marting07/image-processing/blob/7f945ee3415b7a145934daee2482299903082987/docs/camara-11b.md) contiene la derivación, los comandos y las erratas. Sin cambios en la interfaz.
+
+<a id="apartado-94"></a>
+### 9.4 · Calibración a partir de puntos correspondientes (p. 184)
+
+Pendiente → **Verificado**. [estimate_camera](https://github.com/marting07/image-processing/blob/7f945ee3415b7a145934daee2482299903082987/image_processing/operations/camera_fit.py#L73) estima P y [decompose](https://github.com/marting07/image-processing/blob/7f945ee3415b7a145934daee2482299903082987/image_processing/operations/camera.py#L281)
+separa K, R y C. [test_recovers_known_camera_from_six_points](https://github.com/marting07/image-processing/blob/7f945ee3415b7a145934daee2482299903082987/tests/test_camera_fit.py#L45) recupera P a 10⁻⁶ y predice cuatro puntos
+reservados a 10⁻⁸ px. [test_noisy_overdetermined_fit_on_reserved_points](https://github.com/marting07/image-processing/blob/7f945ee3415b7a145934daee2482299903082987/tests/test_camera_fit.py#L55), con perturbaciones de 0,1 px,
+mide menos de 0,5 px en puntos reservados. El [experimento](camara-11b.md#estimación-desde-puntos-3d2d) explica el recorrido.
+
+<a id="apartado-944"></a>
+### 9.4.4 · Cálculo del modelo con puntos 3D–2D (p. 186)
+
+Pendiente → **Verificado**. [estimate_camera](https://github.com/marting07/image-processing/blob/7f945ee3415b7a145934daee2482299903082987/image_processing/operations/camera_fit.py#L73) construye el sistema normalizado.
+[test_coplanar_scene_is_rejected_even_with_noise](https://github.com/marting07/image-processing/blob/7f945ee3415b7a145934daee2482299903082987/tests/test_camera_fit.py#L70) y [test_other_degeneracies](https://github.com/marting07/image-processing/blob/7f945ee3415b7a145934daee2482299903082987/tests/test_camera_fit.py#L77) rechazan planos,
+rango insuficiente y repeticiones. [test_translation_and_units_do_not_change_prediction](https://github.com/marting07/image-processing/blob/7f945ee3415b7a145934daee2482299903082987/tests/test_camera_fit.py#L62) comprueba
+la normalización con coordenadas desplazadas un millón de unidades.
+
+<a id="apartado-945"></a>
+### 9.4.5 · Ejemplo (p. 187)
+
+Pendiente → **Verificado**. [test_calderon_example](https://github.com/marting07/image-processing/blob/7f945ee3415b7a145934daee2482299903082987/tests/test_camera_fit.py#L102) usa los ocho pares de la página 187. El RMSE es menor
+que 10⁻⁶ px, C = (1000,0007, 2000,0020, 1500,0003) como en la página 188 y K, R y P coinciden con las
+impresas. [test_calderon_reserved_corners](https://github.com/marting07/image-processing/blob/7f945ee3415b7a145934daee2482299903082987/tests/test_camera_fit.py#L126) ajusta con seis vértices y predice los otros dos a menos de 10⁻⁵ px.
+Los puntos quedan detrás del plano principal, y la guía lo documenta.
+
+**Límites y pendientes.** No hay ajuste no lineal ni distorsión de lente, que los apuntes no piden.
+La escena debe ser no coplanar. Falta el visor, cuarta entrega de 11B. El flujo óptico continúa en pausa.

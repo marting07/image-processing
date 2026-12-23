@@ -136,7 +136,8 @@ conocida. También puedes cargar dos capturas rectificadas y usar su calibració
 
 **Etapa 11B · Cámara (en desarrollo).** La [guía de cámara](docs/camara-11b.md)
 proyecta puntos de una escena a un sensor CCD desde Python, relaciona la
-disparidad con la profundidad y separa de P el centro, K y la rotación. El visor llegará en otra entrega.
+disparidad con la profundidad, estima P desde puntos 3D–2D y separa de ella
+el centro, K y la rotación. El visor llegará en otra entrega.
 
 ## Ejecutar el laboratorio
 
