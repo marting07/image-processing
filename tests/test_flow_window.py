@@ -121,6 +121,21 @@ class FlowWindowTests(unittest.TestCase):
                                       if not b.shortcut().isEmpty()], shortcuts)
             self.assertTrue(self.win.brand.isVisible())
 
+    def test_toolbar_refits_when_only_the_font_changes(self):
+        bar = self.win.flow_button.parentWidget().layout()
+        style = self.win.styleSheet()
+        self.win.resize(1600, 700)
+        self.app.processEvents()
+        self.assertTrue(self.win.section.isVisible())
+        size = 13
+        while bar.minimumSize().width() <= 1600 and self.win.section.isVisible():
+            size += 1
+            self.win.setStyleSheet(f"{style}\n#top QPushButton {{ font-size:{size}px; }}")
+            self.app.processEvents()
+        self.assertLessEqual(bar.minimumSize().width(), 1600)
+        self.assertFalse(self.win.section.isVisible())
+        self.assertEqual(self.win.width(), 1600)
+
     def test_view_controls_selection_and_matrix(self):
         p = self.open()
         self.assertFalse(p.promote.isVisible())

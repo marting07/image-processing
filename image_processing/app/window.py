@@ -3,7 +3,7 @@
 from functools import partial
 from pathlib import Path
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QKeySequence
 from PyQt6.QtWidgets import (
     QFileDialog, QHBoxLayout, QLabel, QMainWindow, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
@@ -110,6 +110,7 @@ class MainWindow(QMainWindow):
         self.open_button.setObjectName("primary")
         bar.addWidget(self.open_button)
         self.bar = bar
+        top.installEventFilter(self)
         layout.addWidget(top)
 
         self.pages = QStackedWidget()
@@ -178,6 +179,15 @@ class MainWindow(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        self._fit_bar(event.size().width())
+
+    def eventFilter(self, watched, event):
+        # Un cambio de tipografía ensancha la barra sin cambiar el tamaño de la ventana.
+        if event.type() == QEvent.Type.LayoutRequest and self.bar.minimumSize().width() > self.width():
+            self._fit_bar(self.width())
+        return super().eventFilter(watched, event)
+
+    def _fit_bar(self, width):
         # Medir el contenido evita depender del ancho de cada tipografía.
         for section, brand, compact in ((True, True, False), (False, True, False),
                                         (False, False, False), (False, False, True)):
@@ -185,7 +195,7 @@ class MainWindow(QMainWindow):
             self.brand.setVisible(brand)
             self._shorten(compact)
             needed = self.bar.minimumSize().width()
-            if needed <= event.size().width():
+            if needed <= width:
                 return
         self.setMinimumWidth(needed)
 
