@@ -171,6 +171,21 @@ la promoción y las respuestas pendientes. El [editor](../image_processing/app/k
 trabaja sobre una copia de los valores hasta aceptar. La [práctica](convolucion.md)
 explica el signo de la suma, el desplazamiento y la saturación.
 
+## Etapa 7B · Señales y sistemas
+
+El [perfil](../image_processing/operations/profile.py) lee un intervalo de
+una fila o columna y reutiliza la conversión a gris. Los motores de
+[señales](../image_processing/operations/signals.py) y
+[sistemas](../image_processing/operations/systems.py) operan con escalares
+y secuencias sin Qt. Los periodos racionales usan fracciones exactas.
+
+Las [prácticas](../image_processing/lab/signal_study.py) preparan ejes y
+trazas. El [diálogo](../image_processing/app/signals_dialog.py) sincroniza
+las dos gráficas y el píxel seleccionado sin alterar la sesión ni usar el
+proceso de cálculo de imágenes. Los recorridos interactivos están acotados
+a 2049 píxeles, 3201 posiciones de curva o 64 entradas para los ejemplos
+de sistemas. La [guía](laboratorio-7b.md) define bordes, unidades y límites.
+
 ## Etapa 8 · Fourier
 
 El [motor](../image_processing/operations/fourier.py) recibe un plano

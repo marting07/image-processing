@@ -80,33 +80,33 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 
 | Apartado | Pág. | Tema | Etapa | Estado inicial | Evidencia | Control de cierre |
 | --- | ---: | --- | --- | --- | --- | --- |
-| 2.1 | 29 | Definiciones | 7B | Pendiente | — | Distinguir dominio, unidades, índice, amplitud y periodo de muestreo. |
-| 2.2 | 30 | Señales básicas de tiempo continuo | 7B | Pendiente | — | Mostrar las cuatro señales con el mismo eje y distinguir función continua y muestras. |
-| 2.2.1 | 30 | Señal sinusoidal | 7B | Pendiente | — | Predecir amplitud, periodo y fase. Comparar dos instantes conocidos. |
-| 2.2.2 | 31 | Exponencial compleja | 7B | Pendiente | — | Verificar partes real e imaginaria y módulo unitario para exponente imaginario puro. |
-| 2.2.3 | 32 | Función impulso unitario | 7B | Parcial | [PAT](#ref-pat) | Distinguir impulso de Dirac y delta discreta. Verificar masa unitaria. |
-| 2.2.4 | 32 | Función escalón unitario | 7B | Pendiente | — | Fijar el valor en el origen y recuperar la delta discreta por diferencia. |
-| 2.3 | 33 | Señales Periódicas | 7B | Pendiente | — | Verificar repetición y periodo fundamental, distinguiendo señales aperiódicas. |
-| 2.3.1 | 34 | Ejemplos | 7B | Pendiente | — | Resolver las combinaciones de periodos con razones racionales e irracionales. |
-| 2.3.2 | 36 | Ejemplo | 7B | Pendiente | — | Calcular el periodo discreto de un coseno con dos pasos de muestreo. |
-| 2.4 | 36 | Señales pares e impares | 7B | Pendiente | — | Descomponer una secuencia en parte par e impar y recuperar la original. |
-| 2.4.1 | 37 | Ejemplos | 7B | Pendiente | — | Probar valor nulo de una señal impar en cero y cancelación en intervalo simétrico. |
+| 2.1 | 29 | Definiciones | 7B | Pendiente | [Verificado](#apartado-21) | Distinguir dominio, unidades, índice, amplitud y periodo de muestreo. |
+| 2.2 | 30 | Señales básicas de tiempo continuo | 7B | Pendiente | [Verificado](#apartado-22) | Mostrar las cuatro señales con el mismo eje y distinguir función continua y muestras. |
+| 2.2.1 | 30 | Señal sinusoidal | 7B | Pendiente | [Verificado](#apartado-221) | Predecir amplitud, periodo y fase. Comparar dos instantes conocidos. |
+| 2.2.2 | 31 | Exponencial compleja | 7B | Pendiente | [Verificado](#apartado-222) | Verificar partes real e imaginaria y módulo unitario para exponente imaginario puro. |
+| 2.2.3 | 32 | Función impulso unitario | 7B | Parcial | [PAT](#ref-pat) · [Verificado](#apartado-223) | Distinguir impulso de Dirac y delta discreta. Verificar masa unitaria. |
+| 2.2.4 | 32 | Función escalón unitario | 7B | Pendiente | [Verificado](#apartado-224) | Fijar el valor en el origen y recuperar la delta discreta por diferencia. |
+| 2.3 | 33 | Señales Periódicas | 7B | Pendiente | [Verificado](#apartado-23) | Verificar repetición y periodo fundamental, distinguiendo señales aperiódicas. |
+| 2.3.1 | 34 | Ejemplos | 7B | Pendiente | [Verificado](#apartado-231) | Resolver las combinaciones de periodos con razones racionales e irracionales. |
+| 2.3.2 | 36 | Ejemplo | 7B | Pendiente | [Verificado](#apartado-232) | Calcular el periodo discreto de un coseno con dos pasos de muestreo. |
+| 2.4 | 36 | Señales pares e impares | 7B | Pendiente | [Verificado](#apartado-24) | Descomponer una secuencia en parte par e impar y recuperar la original. |
+| 2.4.1 | 37 | Ejemplos | 7B | Pendiente | [Verificado](#apartado-241) | Probar valor nulo de una señal impar en cero y cancelación en intervalo simétrico. |
 
 ## 3. Sistemas
 
 | Apartado | Pág. | Tema | Etapa | Estado inicial | Evidencia | Control de cierre |
 | --- | ---: | --- | --- | --- | --- | --- |
-| 3.1 | 41 | Introducción | 7B | Pendiente | — | Describir entrada, operador, salida, condiciones iniciales y dominio. |
-| 3.1.1 | 41 | Sistemas inversos | 7B | Pendiente | — | Recuperar una entrada por inversión y exhibir pérdida de información al saturar. |
-| 3.1.2 | 42 | Sistemas causales | 7B | Pendiente | — | Usar entradas con pasado idéntico y futuro distinto para detectar anticipación. |
-| 3.1.3 | 43 | Estabilidad | 7B | Pendiente | — | Justificar una cota de salida y construir un contraejemplo con acumulador. |
-| 3.2 | 43 | Invariancia en el tiempo | 7B | Pendiente | — | Comparar desplazar antes y después del operador con bordes definidos. |
-| 3.2.1 | 44 | Linealidad | 7B | Pendiente | — | Probar superposición para un filtro y refutarla para un umbral. |
-| 3.3 | 44 | Ejemplos | 7B | Pendiente | — | Clasificar los cuatro casos con justificación analítica y contraejemplo cuando corresponda. |
-| 3.3.1 | 44 | Ejemplo | 7B | Pendiente | — | Desplazar una primera diferencia y contrastar ambos resultados. |
-| 3.3.2 | 45 | Ejemplo | 7B | Pendiente | — | Estudiar el efecto del límite inferior en la suma acumulada desplazada. |
-| 3.3.3 | 45 | Ejemplo | 7B | Pendiente | — | Contrastar recurrencia y serie geométrica con estado inicial conocido. |
-| 3.3.4 | 47 | Ejemplo | 7B | Pendiente | — | Verificar si la matriz conmuta con el operador de desplazamiento. |
+| 3.1 | 41 | Introducción | 7B | Pendiente | [Verificado](#apartado-31) | Describir entrada, operador, salida, condiciones iniciales y dominio. |
+| 3.1.1 | 41 | Sistemas inversos | 7B | Pendiente | [Verificado](#apartado-311) | Recuperar una entrada por inversión y exhibir pérdida de información al saturar. |
+| 3.1.2 | 42 | Sistemas causales | 7B | Pendiente | [Verificado](#apartado-312) | Usar entradas con pasado idéntico y futuro distinto para detectar anticipación. |
+| 3.1.3 | 43 | Estabilidad | 7B | Pendiente | [Verificado](#apartado-313) | Justificar una cota de salida y construir un contraejemplo con acumulador. |
+| 3.2 | 43 | Invariancia en el tiempo | 7B | Pendiente | [Verificado](#apartado-32) | Comparar desplazar antes y después del operador con bordes definidos. |
+| 3.2.1 | 44 | Linealidad | 7B | Pendiente | [Verificado](#apartado-321) | Probar superposición para un filtro y refutarla para un umbral. |
+| 3.3 | 44 | Ejemplos | 7B | Pendiente | [Verificado](#apartado-33) | Clasificar los cuatro casos con justificación analítica y contraejemplo cuando corresponda. |
+| 3.3.1 | 44 | Ejemplo | 7B | Pendiente | [Verificado](#apartado-331) | Desplazar una primera diferencia y contrastar ambos resultados. |
+| 3.3.2 | 45 | Ejemplo | 7B | Pendiente | [Verificado](#apartado-332) | Estudiar el efecto del límite inferior en la suma acumulada desplazada. |
+| 3.3.3 | 45 | Ejemplo | 7B | Pendiente | [Verificado](#apartado-333) | Contrastar recurrencia y serie geométrica con estado inicial conocido. |
+| 3.3.4 | 47 | Ejemplo | 7B | Pendiente | [Verificado](#apartado-334) | Verificar si la matriz conmuta con el operador de desplazamiento. |
 
 ## 4. Correlación y convolución
 
@@ -392,3 +392,199 @@ La reconstrucción log-polar admite pérdida y la DLT requiere correspondencias
 manuales. La futura calibración 3D–2D de 11B podrá reutilizar Jacobi.
 No se modifica su cobertura ni la del registro paramétrico. La siguiente
 comprobación corresponde a señales y sistemas en 7B.
+
+## Seguimiento 7B
+
+[PR #20](https://github.com/marting07/image-processing/pull/20) · [Revisión probada 48c15b9](https://github.com/marting07/image-processing/commit/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08) · [Laboratorio y comandos](laboratorio-7b.md#repetir-las-comprobaciones) · [Prácticas](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/lab/signal_study.py) · [Gráficas](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/app/signal_plot.py) · [Recorrido con Ondas RGB](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/validation/reference.py#L219)
+
+Los resultados observados coinciden con las predicciones enlazadas en
+cada experimento. Se exigió igualdad exacta para índices, conteos y
+ejemplos binarios pequeños, error absoluto ≤ 10⁻¹² en trigonometría y
+≤ 10⁻⁹ en las expansiones decimales de sistemas. Pasaron las 40 pruebas
+de 7B y las 361 del laboratorio a 1× y 2×. Los estados de partida permanecen
+en la tabla. La columna de evidencia indica el estado actual.
+
+Cada prueba se puede ejecutar por separado con el comando de su guía.
+Las demostraciones especifican el dominio de validez de los resultados.
+
+<a id="apartado-21"></a>
+
+### 2.1 · Dominio y muestreo
+
+Pendiente → **Verificado**. Para 4t V con Δt = 0.25 s e índices −2…2 se obtuvieron (−2, −1, 0, 1, 2) V. En el perfil espacial se cotejaron ambos ejes y canales sin modificar la imagen.
+
+[sample](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/signals.py#L13) · [test_sampling_units](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signals.py#L14) · [profile](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/profile.py#L7) · [test_profile_axes_and_channels](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signal_study.py#L12) · [test_inspector_channel_row_and_column](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signals_window.py#L32) · [Derivación y experimento](senales.md#s21)
+
+<a id="apartado-22"></a>
+
+### 2.2 · Señales básicas
+
+Pendiente → **Verificado**. En (−0.25, 0, 0.25) s se obtuvieron (0, 1, 0), (−j, 1, j), (2, 2, 0) y (0, 1, 1). En el visor las cuatro funciones comparten el eje temporal y el de muestras para un mismo paso.
+
+[sample](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/signals.py#L13) · [test_common_axis](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signals.py#L17) · [test_common_axes_and_sample_mass](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signal_study.py#L39) · [Derivación y experimento](senales.md#s22)
+
+<a id="apartado-221"></a>
+
+### 2.2.1 · Sinusoide
+
+Pendiente → **Verificado**. A = 3, f = 2 Hz y φ = −π/2 dieron 3, −3 y 3 en 1/8, 3/8 y 5/8 s. El periodo es 1/2 s.
+
+[sinusoid](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/signals.py#L21) · [test_phase_and_amplitude](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signals.py#L28) · [Derivación y experimento](senales.md#s221)
+
+<a id="apartado-222"></a>
+
+### 2.2.2 · Exponencial compleja
+
+Pendiente → **Verificado**. Con ω = 1 rad/s se verificaron las componentes de 1, j, −1 y −j, todas de módulo uno.
+
+[exponential](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/signals.py#L27) · [test_euler](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signals.py#L32) · [Derivación y experimento](senales.md#s222)
+
+<a id="apartado-223"></a>
+
+### 2.2.3 · Impulso unitario
+
+Parcial → **Verificado**. Para anchos 1, 1/2 y 1/4 s los pulsos rectangulares tuvieron área 1. La delta discreta desplazada dos índices sumó 1. Se explica la diferencia respecto de la distribución de Dirac.
+
+[pulse](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/signals.py#L34) · [delta](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/signals.py#L42) · [test_unit_mass](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signals.py#L39) · [Derivación y experimento](senales.md#s223)
+
+<a id="apartado-224"></a>
+
+### 2.2.4 · Escalón unitario
+
+Pendiente → **Verificado**. Se fijó u(0) = 1. La primera diferencia coincidió con la delta discreta en los once índices de −5 a 5.
+
+[step](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/signals.py#L49) · [delta](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/signals.py#L42) · [test_step_difference](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signals.py#L48) · [Derivación y experimento](senales.md#s224)
+
+<a id="apartado-23"></a>
+
+### 2.3 · Periodicidad
+
+Pendiente → **Verificado**. Para −2 Hz se confirmó el periodo fundamental 0.5 s y el cambio de signo en 0.25 s. El escalón refutó diez desplazamientos y la derivación descarta todo periodo positivo.
+
+[exponential](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/signals.py#L27) · [step](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/signals.py#L49) · [test_period_and_counterexample](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signals.py#L53) · [Derivación y experimento](senales.md#s23)
+
+<a id="apartado-231"></a>
+
+### 2.3.1 · Combinaciones de señales
+
+Pendiente → **Verificado**. Los cuatro incisos dieron 2/25, 2π, π/2 y 1/2 s. Para tonos de 1 y √2 Hz se justificó la ausencia de periodo común.
+
+[harmonic_period](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/signals.py#L55) · [sinusoid](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/signals.py#L21) · [test_continuous_examples](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signals.py#L61) · [Derivación y experimento](senales.md#s231)
+
+<a id="apartado-232"></a>
+
+### 2.3.2 · Coseno muestreado
+
+Pendiente → **Verificado**. Con pasos 0.1, 0.2 y 0.3 s se verificaron 100, 50 y 100 muestras por periodo. Se descartaron todos los periodos positivos menores. El tercer caso vuelve al máximo tras tres vueltas, corrigiendo la conclusión de la página 36.
+
+[discrete_period](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/signals.py#L66) · [test_discrete_examples](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signals.py#L78) · [test_wave_controls_and_period](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signals_window.py#L81) · [Derivación y experimento](senales.md#s232)
+
+<a id="apartado-24"></a>
+
+### 2.4 · Simetría y reconstrucción
+
+Pendiente → **Verificado**. Las partes par e impar recuperaron exactamente (1, 2, 3, 6, 8). También se comprobó el último píxel en una fila de ancho par y el perfil de un único punto.
+
+[parity](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/signals.py#L75) · [test_parity_reconstruction](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signals.py#L93) · [test_even_width_parity_and_last_pixel](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signals_window.py#L53) · [Derivación y experimento](senales.md#s24)
+
+<a id="apartado-241"></a>
+
+### 2.4.1 · Cancelación y energía
+
+Pendiente → **Verificado**. La parte impar se anuló en cero. Tanto su suma como la suma del producto par por impar dieron cero. Se obtuvo 114 = 81.5 + 32.5 para la energía.
+
+[parity](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/signals.py#L75) · [test_odd_product_and_energy](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signals.py#L101) · [Derivación y experimento](senales.md#s241)
+
+<a id="apartado-31"></a>
+
+### 3.1 · Entrada y operador
+
+Pendiente → **Verificado**. Con reposo inicial, la acumulación seguida de diferencia recuperó (2, 5, 1). En paralelo, doble entrada más diferencia produjo (6, 13, −2).
+
+[accumulate](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L67) · [difference](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L61) · [gain](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L44) · [test_connections](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_systems.py#L23) · [Derivación y experimento](sistemas.md#s31)
+
+<a id="apartado-311"></a>
+
+### 3.1.1 · Inversión
+
+Pendiente → **Verificado**. Las ganancias −2 y −1/2 recuperaron la entrada. Los valores 260 y 300 produjeron ambos 255 al saturar.
+
+[gain](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L44) · [clip](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L54) · [test_inverse](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_systems.py#L29) · [Derivación y experimento](sistemas.md#s311)
+
+<a id="apartado-312"></a>
+
+### 3.1.2 · Causalidad
+
+Pendiente → **Verificado**. Cuatro sistemas causales conservaron el prefijo común. El anticipo dio 1 frente a 9 en n = 1 para entradas con el mismo pasado y presente.
+
+[shift](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L24) · [test_causality](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_systems.py#L35) · [test_systems_and_causality](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_signals_window.py#L101) · [Derivación y experimento](sistemas.md#s312)
+
+<a id="apartado-313"></a>
+
+### 3.1.3 · Estabilidad
+
+Pendiente → **Verificado**. La diferencia alcanzó la cota 2M = 6. El acumulador de unos terminó en 1, 8 y 64 al aumentar la longitud. Se comprobó la sucesión con semillas 1 y 2 y la cota de la suma de inversos de cuadrados.
+
+[difference](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L61) · [accumulate](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L67) · [test_bounds](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_systems.py#L42) · [Derivación y experimento](sistemas.md#s313)
+
+<a id="apartado-32"></a>
+
+### 3.2 · Desplazamiento y bordes
+
+Pendiente → **Verificado**. Las rutas con seno coincidieron para cinco desplazamientos. Con umbral inclusivo en cero, el primer valor fue 1 frente a 0 según el orden del relleno.
+
+[shift_paths](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L32) · [shift](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L24) · [test_shift](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_systems.py#L56) · [Derivación y experimento](sistemas.md#s32)
+
+<a id="apartado-321"></a>
+
+### 3.2.1 · Superposición
+
+Pendiente → **Verificado**. La diferencia de 2x − z y la combinación de diferencias dieron (1, 10, −9). El umbral aplicado a la suma dio 1 frente a 0 al sumar las salidas.
+
+[difference](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L61) · [threshold](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L49) · [test_superposition](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_systems.py#L68) · [Derivación y experimento](sistemas.md#s321)
+
+<a id="apartado-33"></a>
+
+### 3.3 · Clasificación de sistemas
+
+Pendiente → **Verificado**. Los cuatro casos respetaron superposición con reposo inicial. Diferencia, suma móvil y recurrencia conmutaron con el retardo unitario. La matriz de repetición falló. La guía justifica también causalidad y cotas.
+
+[shift_paths](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L32) · [test_four_cases](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_systems.py#L84) · [Derivación y experimento](sistemas.md#s33)
+
+<a id="apartado-331"></a>
+
+### 3.3.1 · Primera diferencia
+
+Pendiente → **Verificado**. Con retardo unitario se obtuvo (0, 2, 3) por ambas rutas. Con anticipo, el recorte intermedio dio (5, −4, −1) frente a (3, −4, 0).
+
+[difference](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L61) · [shift_paths](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L32) · [test_difference](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_systems.py#L93) · [Derivación y experimento](sistemas.md#s331)
+
+<a id="apartado-332"></a>
+
+### 3.3.2 · Límite inferior de la suma
+
+Pendiente → **Verificado**. La suma móvil de dos muestras y el prefijo desde cero conmutaron con el retardo. Al fijar el inicio en 1 se obtuvieron (0, 2, 7) y (0, 0, 5).
+
+[moving_sum](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L81) · [accumulate](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L67) · [test_lower_limit](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_systems.py#L99) · [Derivación y experimento](sistemas.md#s332)
+
+<a id="apartado-333"></a>
+
+### 3.3.3 · Recurrencia y serie
+
+Pendiente → **Verificado**. La recurrencia y la expansión coincidieron para tres estados iniciales. Con reposo, δ[n−1] dio (0, 1, 1/4, 1/16), mientras δ[n] dio (1, 1/4, 1/16, 1/64). Se distinguen el enunciado y la tabla de los apuntes.
+
+[recurrence](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L96) · [geometric_sum](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L106) · [test_recurrence](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_systems.py#L109) · [Derivación y experimento](sistemas.md#s333)
+
+<a id="apartado-334"></a>
+
+### 3.3.4 · Conmutación matricial
+
+Pendiente → **Verificado**. Se contrastó AD = DA con los tres vectores de la base en cuatro matrices y siete desplazamientos. La matriz de diferencia conmuta con el retardo unitario. La de filas idénticas produce (0, 0, 0) frente a (0, 2, 2).
+
+[apply_matrix](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L126) · [commutes](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/image_processing/operations/systems.py#L140) · [test_commutation](https://github.com/marting07/image-processing/blob/48c15b9cbf7c0d8e14ad085b596d7038bc1d7a08/tests/test_systems.py#L120) · [Derivación y experimento](sistemas.md#s334)
+
+**Pendientes y límites.** Se comprobaron los 22 criterios de 7B.
+El visor muestra tramos finitos y la paridad usa centro entero. La
+inspección 1D conserva la cadena sin promover resultados a imágenes.
+Quedan para 7C las sumas de correlación y convolución y sus convenciones
+de soporte. El muestreo de 7B no acredita la reconstrucción de 8C.

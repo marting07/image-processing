@@ -19,6 +19,7 @@ from image_processing.app.inspector import Inspector
 from image_processing.app.pattern_dialog import PATTERNS, PatternDialog
 from image_processing.app.registration import RegistrationDialog
 from image_processing.app.representation import RepresentationDialog
+from image_processing.app.signals_dialog import SignalsDialog
 from image_processing.app.stereo import StereoDialog
 from image_processing.app.style import STYLE
 from image_processing.app.worker import Worker
@@ -50,6 +51,7 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(920, 640)
         self.setStyleSheet(STYLE)
         self.session = None
+        self.signals = None
         self.fourier = None
         self._pair = None
         self.worker = Worker(self)
@@ -69,6 +71,8 @@ class MainWindow(QMainWindow):
         bar.addStretch()
         self.experiment_button = button("Experimentos", self._toggle_experiment, "Ctrl+E")
         bar.addWidget(self.experiment_button)
+        self.signals_button = button("Señales", self._open_signals, "Ctrl+L")
+        bar.addWidget(self.signals_button)
         self.fourier_button = button("Fourier", self._open_fourier, "Ctrl+F")
         bar.addWidget(self.fourier_button)
         self.registration_button = button("Registro", self._open_registration, "Ctrl+R")
@@ -149,7 +153,7 @@ class MainWindow(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        self.section.setVisible(event.size().width() >= 1090)
+        self.section.setVisible(event.size().width() >= 1190)
 
     def _analysis_input(self):
         experimenting = self.pages.currentWidget() is self.experiment
@@ -193,6 +197,28 @@ class MainWindow(QMainWindow):
     def _finish_pair(self):
         dialog, self._pair = self._pair, None
         self._finish_analysis(dialog)
+
+    def _open_signals(self):
+        experimenting = self.pages.currentWidget() is self.experiment
+        if experimenting:
+            state = self.experiment.state
+            image, source = state.input, f"Entrada · Paso {state.steps}"
+            x, y = self.experiment.selected_pixel
+        else:
+            image, source = self.session.original, "Original"
+            x, y = self.session.x, self.session.y
+        try:
+            channel = "gray" if experimenting else self.session.mode
+            self.signals = SignalsDialog(image, source, x, y, channel, self)
+        except (ValueError, MemoryError) as error:
+            self.status.setText(str(error) or "Memoria insuficiente para mostrar el perfil.")
+            return
+        self.signals.finished.connect(self._finish_signals)
+        self.signals.open()
+
+    def _finish_signals(self):
+        self.signals.deleteLater()
+        self.signals = None
 
     def _open_fourier(self):
         image, source, experimenting = self._analysis_input()
@@ -264,6 +290,7 @@ class MainWindow(QMainWindow):
     def _sync(self):
         session = self.session
         self.experiment_button.setEnabled(session is not None)
+        self.signals_button.setEnabled(session is not None)
         self.fourier_button.setEnabled(session is not None)
         self.registration_button.setEnabled(session is not None)
         self.stereo_button.setEnabled(session is not None)
@@ -345,6 +372,7 @@ class MainWindow(QMainWindow):
         self.experiment.stop()
         self.pages.setEnabled(False)
         self.experiment_button.setEnabled(False)
+        self.signals_button.setEnabled(False)
         self.fourier_button.setEnabled(False)
         self.registration_button.setEnabled(False)
         self.stereo_button.setEnabled(False)
@@ -427,6 +455,8 @@ class MainWindow(QMainWindow):
         self._sync()
 
     def closeEvent(self, event):
+        if self.signals is not None:
+            self.signals.reject()
         if self.experiment.mapping_dialog is not None:
             self.experiment.mapping_dialog.reject()
         if self._pair is not None:

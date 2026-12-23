@@ -51,6 +51,11 @@ núcleo de 3 × 3, edita los pesos y comprueba cómo cambia el relieve de
 Lena al girar el núcleo. La [práctica de convolución](docs/convolucion.md)
 incluye un impulso para comprobar la orientación a mano.
 
+**Etapa 7B · Señales y sistemas.** Abre **Señales** para recorrer una fila
+o columna, separar las partes par e impar y comparar operadores. La
+[práctica interactiva](docs/laboratorio-7b.md) enlaza las gráficas con
+los ejemplos de [señales](docs/senales.md) y [sistemas](docs/sistemas.md).
+
 **Etapa 8 · Fourier.** Abre **Fourier** para comparar la DFT directa con
 la FFT radix 2. Inspecciona la magnitud, la fase, el aporte de un píxel
 y el error de la inversa. La [práctica con Lena](docs/fourier.md) comienza

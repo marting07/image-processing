@@ -408,6 +408,10 @@ class ExperimentPanel(QWidget):
         self.right.select_pixel(x, y)
         self._readout()
 
+    @property
+    def selected_pixel(self):
+        return self._x, self._y
+
     def _selected_center(self):
         step = self._stride
         return self._x // step * step, self._y // step * step
