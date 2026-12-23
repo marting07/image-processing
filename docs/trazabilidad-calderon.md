@@ -123,9 +123,9 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 | 4.3.3 | 57 | Ejemplos | 7C | Pendiente | [Verificado](#apartado-433) | Convolucionar exponenciales causales para bases iguales y distintas. |
 | 4.4 | 59 | Convolución en dos dimensiones | 7C | Con evidencia | [CON](#ref-con) · [Verificado](#apartado-44) | Contrastar nueve productos inspeccionables con una suma manual 2D. |
 | 4.5 | 59 | Núcleos Separables | 7C | Con evidencia | [CON](#ref-con) · [Verificado](#apartado-45) | Comparar media y binomial directos con dos pasadas usando el mismo borde. |
-| 4.6 | 61 | Algunos núcleos interesantes | 7D | Parcial | [WIN](#ref-win) · [REG](#ref-reg) | Distinguir núcleos de suavizado y derivación por suma de pesos y respuesta a una rampa. |
-| 4.6.1 | 61 | Suavizadores | 7D | Parcial | [WIN](#ref-win) | Agregar gaussiana espacial normalizada a caja y binomial. Comprobar separabilidad. |
-| 4.6.2 | 64 | Derivadas | 7D | Parcial | [REG](#ref-reg) | Ampliar diferencias centrales a primera y segunda derivada, gaussianas y recurrencia de Hermite hasta orden seis. |
+| 4.6 | 61 | Algunos núcleos interesantes | 7D | Parcial | [WIN](#ref-win) · [REG](#ref-reg) · [Verificado](#apartado-46) | Distinguir núcleos de suavizado y derivación por suma de pesos y respuesta a una rampa. |
+| 4.6.1 | 61 | Suavizadores | 7D | Parcial | [WIN](#ref-win) · [Verificado](#apartado-461) | Agregar gaussiana espacial normalizada a caja y binomial. Comprobar separabilidad. |
+| 4.6.2 | 64 | Derivadas | 7D | Parcial | [REG](#ref-reg) · [Verificado](#apartado-462) | Ampliar diferencias centrales a primera y segunda derivada, gaussianas y recurrencia de Hermite hasta orden seis. |
 | 4.7 | 67 | Convolución con Imágenes Integrales | 7E | Pendiente | — | Comparar sumas rectangulares por cuatro accesos con suma directa, incluyendo los bordes. |
 | 4.7.1 | 72 | Ejemplo | 7E | Pendiente | — | Rehacer la tabla de prefijos del ejemplo y contrastar la convolución de caja. |
 | 4.8 | 73 | Respuesta de Sistemas lineales invariantes en el tiempo a exponenciales complejas | 7C | Pendiente | [Verificado](#apartado-48) | Verificar que una exponencial compleja conserva su frecuencia y medir ganancia y fase. |
@@ -702,3 +702,60 @@ El recorrido 2D mantiene el tamaño de imagen y cuantiza al final.
 El inspector actualizado conserva la entrada de 7B y el resultado del
 experimento. La identidad de diferencias en 4.3.3 no acredita el estudio
 de derivadas de 4.6. Los apartados 4.6 y 4.7 permanecen en 7D y 7E.
+
+## Seguimiento 7D
+
+[PR #22](https://github.com/marting07/image-processing/pull/22) · [Revisión probada 67270e6](https://github.com/marting07/image-processing/commit/67270e60f98fb422a52be027fd2feb64541e2409) · [Controles reproducibles](laboratorio-7d.md#controles-reproducibles) · [spatial_derivatives](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/validation/reference.py#L283) · [Visor 7D](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/image_processing/app/spatial.py) · [Inspector de núcleos](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/image_processing/app/spatial_detail.py)
+
+Los tres apartados superaron sus controles. Se preservan los estados
+iniciales y los recuentos de partida. La evidencia nueva corresponde
+a las 27 pruebas de 7D y al recorrido con Ondas RGB. Las 416 pruebas
+pasaron a escalas 1× y 2×. Los resultados numéricos siguientes usan
+tolerancia absoluta de 10⁻⁹ antes del redondeo salvo indicación distinta.
+
+<a id="apartado-46"></a>
+
+### 4.6 · Clasificación por respuesta
+
+Parcial → **Verificado**. La suma de pesos esperada y observada fue 1 para los
+tres suavizadores y 0 para las diferencias centrales. En la rampa
+20 + 2x + y se conservaron los 116 niveles del centro. El gradiente
+(2, 1) dio magnitud √5 y orientación 26.56505° a cinco decimales.
+La curvatura fue nula dentro de la tolerancia.
+
+[difference_kernel](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/image_processing/operations/spatial_kernels.py#L39) · [analyze](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/image_processing/operations/spatial_derivatives.py#L49) · [study](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/image_processing/lab/spatial_study.py#L67) · [test_ramp_and_orientation](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_derivatives.py#L52) · [test_smoothers](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_kernels.py#L18) · [test_ramp_separates_numeric_planes_from_shared_display_scale](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_study.py#L17) · [test_maps_reuse_planes_and_share_pixel](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_window.py#L36) · [Derivación y experimento](laboratorio-7d.md#clasificar-los-núcleos)
+
+<a id="apartado-461"></a>
+
+### 4.6.1 · Caja, binomial y gaussiana
+
+Parcial → **Verificado**. Los tres suavizadores fueron simétricos y de suma
+unitaria a 10⁻¹² para radios de 1 a 8. La prueba sobre una matriz de
+2 × 4 con radio 3 y σ = 1.2 confirmó que la suma separable reproduce
+la convolución directa en los ocho píxeles con ceros, réplica y reflexión.
+El suavizado de 85.5 y 86.5 produjo 86 y 87 al cuantizar. Solo se
+admite promover un suavizado completo de la entrada activa.
+
+[smooth_kernel](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/image_processing/operations/spatial_kernels.py#L81) · [_convolve](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/image_processing/operations/spatial_derivatives.py#L15) · [test_smoothers](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_kernels.py#L18) · [test_separable_matches_direct](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_derivatives.py#L32) · [test_rgb_average_and_half_up_smoothing](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_study.py#L56) · [test_only_full_smoothing_can_be_promoted](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_window.py#L72) · [test_crop_cannot_be_promoted](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_window.py#L88) · [Derivación](nucleos-7d.md#comprobación-reproducible) · [Experimento](derivadas-7d.md#experimentos-reproducibles)
+
+<a id="apartado-462"></a>
+
+### 4.6.2 · Diferencias, derivadas gaussianas y Hermite
+
+Parcial → **Verificado**. En el escalón 40 → 200, Dx central dio
+80 y el laplaciano cambió de +160 a −160. Para 100 + x² + 2xy + 3y²
+en el origen, las tres rutas dieron (Dxx, Dxy, Dyy) = (2, 2, 6) y
+laplaciano 8, sin dirección definida. Sobre un impulso de amplitud
+80, el laplaciano central de −320 se redujo a −26.178574 con el
+laplaciano de gaussiana de radio 3 y σ = 1, a seis decimales.
+La recurrencia en 2 reprodujo exactamente 1, 2, 3, 2, −5, −18, −11
+desde orden 0 a 6. Se comprobó la cuarta diferencia con +1 final
+mediante convolución repetida.
+
+[repeated_difference](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/image_processing/operations/spatial_kernels.py#L33) · [hermite](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/image_processing/operations/spatial_kernels.py#L49) · [gaussian_derivative](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/image_processing/operations/spatial_kernels.py#L98) · [analyze](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/image_processing/operations/spatial_derivatives.py#L49) · [test_repetition_is_backward_difference](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_kernels.py#L32) · [test_hermite_and_analytic_scale](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_kernels.py#L49) · [test_moments_on_interior_polynomials](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_kernels.py#L61) · [test_polynomial_hessian](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_derivatives.py#L65) · [test_impulse_noise_and_log](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_derivatives.py#L84) · [test_step_preserves_sign_and_marks_undefined_angles](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_study.py#L35) · [test_scene_change_discards_and_cannot_chain](https://github.com/marting07/image-processing/blob/67270e60f98fb422a52be027fd2feb64541e2409/tests/test_spatial_window.py#L50) · [Derivación](nucleos-7d.md#hermite-y-muestreo) · [Experimento](laboratorio-7d.md#controles-reproducibles)
+
+**Pendientes y límites.** No quedan criterios abiertos de 4.6. Los
+órdenes 3 a 6 se inspeccionan en una dimensión sin ajuste de momentos.
+Los mapas se limitan a las primeras y segundas derivadas. Las imágenes
+integrales y el ejemplo de 4.7.1 siguen pendientes para 7E. Estudiar el
+gradiente no cierra los controles de registro de 10B ni de flujo óptico.

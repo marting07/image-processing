@@ -8,7 +8,7 @@ de cambios y se verifica sobre el último commit.
 
 **La etapa 12 queda en pausa.** Conservar por separado los avances de Lucas–Kanade. Retomar su desarrollo e integración después de verificar los capítulos 1–9 de los apuntes de Félix Calderón. Se mantienen las entregas 0–11. Los sufijos identifican prácticas complementarias, sin renumerar lo publicado.
 
-La [matriz de trazabilidad](docs/trazabilidad-calderon.md) vincula cada apartado con evidencia en el repositorio, una etapa y una comprobación. La [práctica 1B](docs/representacion.md) verifica las ocho filas de representación. La [práctica 5B](docs/geometria-5b.md) verifica las seis filas de geometría. El [laboratorio 7B](docs/laboratorio-7b.md) verifica los 22 apartados de señales y sistemas. La [práctica 7C](docs/laboratorio-7c.md) verifica los doce apartados de correlación, convolución y respuesta a exponenciales. El siguiente bloque es **7D · Suavizado y derivadas**. Cada bloque admite varias entregas pequeñas. Cuando un apartado ya tenga evidencia, reutilizarla y comprobarla antes de escribir más código.
+La [matriz de trazabilidad](docs/trazabilidad-calderon.md) vincula cada apartado con evidencia en el repositorio, una etapa y una comprobación. La [práctica 1B](docs/representacion.md) verifica las ocho filas de representación. La [práctica 5B](docs/geometria-5b.md) verifica las seis filas de geometría. El [laboratorio 7B](docs/laboratorio-7b.md) verifica los 22 apartados de señales y sistemas. La [práctica 7C](docs/laboratorio-7c.md) verifica los doce apartados de correlación, convolución y respuesta a exponenciales. La [práctica 7D](docs/laboratorio-7d.md) verifica los tres apartados de suavizado y derivadas. El siguiente bloque es **7E · Imágenes integrales**. Cada bloque admite varias entregas pequeñas. Cuando un apartado ya tenga evidencia, reutilizarla y comprobarla antes de escribir más código.
 
 | Orden | Etapa | Apartados | Entrega y comprobación de cierre |
 | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ La [matriz de trazabilidad](docs/trazabilidad-calderon.md) vincula cada apartado
 3. Usar casos sintéticos deterministas en las pruebas y Lena local como referencia visual donde tenga sentido. Mantener la entrada original, el modo independiente y el encadenamiento explícito. Evitar incorporar imágenes privadas al repositorio.
 4. Verificar en la revisión candidata que cada fila tenga evidencia enlazada y resultado registrado, incluidas las adaptaciones. Resolver los pendientes y parciales. Ejecutar la suite y revisar el estado de CI. Documentar la revisión usada antes de reanudar flujo.
 
-Después se retoman Lucas–Kanade y segmentación de Visión I. En Visión II se conservan tensor de estructura, puntos y Hough para rectas y círculos antes de regularización, seguidos de flujo de Horn y multiescala, registro y segmentación avanzada. El reconocimiento general y facial sigue en el tercer plan. Sobel, Prewitt, Roberts, LoG y Canny son extensiones didácticas posibles de 7D y Visión II, sin atribuirles apartados propios en este índice.
+Después se retoman Lucas–Kanade y segmentación de Visión I. En Visión II se conservan tensor de estructura, puntos y Hough para rectas y círculos antes de regularización, seguidos de flujo de Horn y multiescala, registro y segmentación avanzada. El reconocimiento general y facial sigue en el tercer plan. El laplaciano de gaussiana (LoG) se estudia en 4.6.2. Sobel, Prewitt, Roberts y Canny son extensiones didácticas posibles de 7D y Visión II, sin atribuirles apartados propios en este índice.
 
 ## Historial de entregas
 

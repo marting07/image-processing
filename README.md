@@ -62,6 +62,11 @@ localiza máximos empatados. La [práctica 7C](docs/laboratorio-7c.md)
 conecta los perfiles con las sumas por fila del inspector 2D y permite
 medir ganancia y fase de un filtro.
 
+**Etapa 7D · Suavizado y derivadas.** Pulsa **Derivadas** para comparar
+caja, binomial y gaussiana, inspeccionar el gradiente y leer la curvatura.
+La [práctica 7D](docs/laboratorio-7d.md) incluye una rampa, un escalón,
+una rueda de orientación y los núcleos de Hermite hasta sexto orden.
+
 **Etapa 8 · Fourier.** Abre **Fourier** para comparar la DFT directa con
 la FFT radix 2. Inspecciona la magnitud, la fase, el aporte de un píxel
 y el error de la inversa. La [práctica con Lena](docs/fourier.md) comienza

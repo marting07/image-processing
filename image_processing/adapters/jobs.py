@@ -174,3 +174,10 @@ def geometry_study(mode, image, options):
 
     analysis = {"mapping": compare_maps, "polar": polar_pair, "points": fit_pairs}[mode]
     return analysis(image, *options, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def spatial_study(image, scene, kind, radius, sigma, method, border):
+    from image_processing.lab.spatial_study import study
+
+    return study(image, scene, kind, radius, sigma, method, border,
+                 cancelled=_cancel.is_set if _cancel is not None else None)
