@@ -242,3 +242,17 @@ def restore_image(experiment, strength, regularizer):
 
     return restore(experiment, strength, regularizer,
                    cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def median_study(image, channel, size, probability, seed):
+    from image_processing.lab.local_filters import median_study as study
+
+    return study(image, channel, size, probability, seed,
+                 cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def binary_study(image, channel, size, level, operation, shape):
+    from image_processing.lab.local_filters import binary_study as study
+
+    return study(image, channel, size, level, operation, shape,
+                 cancelled=_cancel.is_set if _cancel is not None else None)

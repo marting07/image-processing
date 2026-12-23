@@ -17,6 +17,7 @@ from image_processing.app.experiment import ExperimentPanel
 from image_processing.app.fourier import FourierDialog
 from image_processing.app.inspector import Inspector
 from image_processing.app.integral import IntegralDialog
+from image_processing.app.local_filters import LocalFiltersDialog
 from image_processing.app.pattern_dialog import PATTERNS, PatternDialog
 from image_processing.app.registration import RegistrationDialog
 from image_processing.app.representation import RepresentationDialog
@@ -82,13 +83,18 @@ class MainWindow(QMainWindow):
         bar.addWidget(self.integral_button)
         self.fourier_button = button("Fourier", self._open_fourier, "Ctrl+F")
         bar.addWidget(self.fourier_button)
+        self.filters_button = button("Filtros 9D", partial(self._open_study, LocalFiltersDialog),
+                                     "Ctrl+Shift+D")
+        self.filters_button.setToolTip("Mediana y morfología · Ctrl+Shift+D")
+        bar.addWidget(self.filters_button)
         self.registration_button = button("Registro", self._open_registration, "Ctrl+R")
         bar.addWidget(self.registration_button)
         self.stereo_button = button("Estéreo", self._open_stereo, "Ctrl+T")
         bar.addWidget(self.stereo_button)
         if DEMO_PATH.is_file():
             bar.addWidget(button("Lena", self.start_demo))
-        bar.addWidget(button("Generar patrón", self.choose_pattern, "Ctrl+N"))
+        self.pattern_button = button("Generar patrón", self.choose_pattern, "Ctrl+N")
+        bar.addWidget(self.pattern_button)
         open_button = button("Abrir imagen", self.choose_image, "Ctrl+O")
         open_button.setObjectName("primary")
         bar.addWidget(open_button)
@@ -160,6 +166,11 @@ class MainWindow(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        label = "Patrón" if event.size().width() < 1040 else "Generar patrón"
+        if self.pattern_button.text() != label:
+            shortcut = self.pattern_button.shortcut()
+            self.pattern_button.setText(label)
+            self.pattern_button.setShortcut(shortcut)
         self.brand.setVisible(event.size().width() >= 1160)
         self.section.setVisible(event.size().width() >= 1380)
 
@@ -177,6 +188,10 @@ class MainWindow(QMainWindow):
     @property
     def integral(self):
         return self._study if isinstance(self._study, IntegralDialog) else None
+
+    @property
+    def filters(self):
+        return self._study if isinstance(self._study, LocalFiltersDialog) else None
 
     @property
     def spatial(self):
@@ -310,6 +325,7 @@ class MainWindow(QMainWindow):
         self.spatial_button.setEnabled(session is not None)
         self.integral_button.setEnabled(session is not None)
         self.fourier_button.setEnabled(session is not None)
+        self.filters_button.setEnabled(session is not None)
         self.registration_button.setEnabled(session is not None)
         self.stereo_button.setEnabled(session is not None)
         self.pages.setEnabled(True)
@@ -394,6 +410,7 @@ class MainWindow(QMainWindow):
         self.spatial_button.setEnabled(False)
         self.integral_button.setEnabled(False)
         self.fourier_button.setEnabled(False)
+        self.filters_button.setEnabled(False)
         self.registration_button.setEnabled(False)
         self.stereo_button.setEnabled(False)
         self.status.setText(message)

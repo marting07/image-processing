@@ -112,6 +112,11 @@ la inversión directa y dos regularizaciones sobre la misma imagen degradada.
 La [práctica 9C](docs/laboratorio-9c.md) muestra cómo interpretar la ganancia,
 los errores y las frecuencias que se pierden con el desenfoque.
 
+**Etapa 9D · Mediana y morfología.** En **Filtros 9D** compara la media y la
+mediana sobre el mismo ruido sal y pimienta. Inspecciona los vecinos
+ordenados y prueba dilatación, erosión, apertura, cierre y borde exterior
+con la [guía 9D](docs/laboratorio-9d.md).
+
 **Etapa 10 · Registro paramétrico.** Abre **Registro** para alinear una
 segunda imagen o simular movimiento con seis controles afines. La
 [práctica con Lena](docs/registro.md) compara Gauss–Newton y
