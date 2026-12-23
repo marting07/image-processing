@@ -1795,44 +1795,44 @@ revalidación del registro en 8.1. El flujo óptico continúa en pausa.
 
 ## Seguimiento 10B
 
-[PR #34](https://github.com/marting07/image-processing/pull/34) · [Pruebas y guía](https://github.com/marting07/image-processing/commit/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b) · 709 pruebas.
+[PR #34](https://github.com/marting07/image-processing/pull/34) · [Pruebas y guía](https://github.com/marting07/image-processing/commit/a73444680d8f5ff124c37c3838d04af4a1bd3282) · 709 pruebas.
 Se conserva el diagnóstico inicial. La revisión corresponde a 8.1, página 175,
-y reutiliza el estimador de la etapa 10 sin cambiar su código. La [práctica 10B](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/docs/laboratorio-10b.md)
+y reutiliza el estimador de la etapa 10 sin cambiar su código. La [práctica 10B](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/docs/laboratorio-10b.md)
 incluye la derivación, los parámetros, el comando y las tablas completas.
 
 <a id="apartado-81"></a>
 ### 8.1 · Registro (p. 175)
 
-Con evidencia → **Verificado**. El [motor](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/image_processing/operations/registration.py) estima seis parámetros
+Con evidencia → **Verificado**. El [motor](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/image_processing/operations/registration.py) estima seis parámetros
 con Gauss–Newton y Levenberg–Marquardt.
 
-- **Jacobiano.** [_evaluate](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/image_processing/operations/registration.py#L74) acumula JᵀJ y Jᵀr.
-[test_matches_finite_differences_of_residuals](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/tests/test_registration_10b.py#L29) los contrasta con diferencias
+- **Jacobiano.** [_evaluate](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/image_processing/operations/registration.py#L74) acumula JᵀJ y Jᵀr.
+[test_matches_finite_differences_of_residuals](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/tests/test_registration_10b.py#L29) los contrasta con diferencias
 finitas del residuo a tolerancia relativa 10⁻⁸ fuera de la identidad.
-[test_uses_central_derivatives_from_7d](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/tests/test_registration_10b.py#L87) obtiene los mismos valores con
-Dx y Dy de 7D. [test_increment_is_measured_from_the_center](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/tests/test_registration_10b.py#L73) comprueba en
-[_update](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/image_processing/operations/registration.py#L110) el paso al origen de la imagen. No había una prueba directa.
-- **Error en esquinas.** [test_known_distances](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/tests/test_registration_10b.py#L106) contrasta
-[estimate](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/image_processing/lab/registration.py#L46) con dos distancias
-calculadas a mano, 5 y 6,1 px. [test_recovers_reference_to_moving](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/tests/test_registration.py#L38)
+[test_uses_central_derivatives_from_7d](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/tests/test_registration_10b.py#L87) obtiene los mismos valores con
+Dx y Dy de 7D. [test_increment_is_measured_from_the_center](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/tests/test_registration_10b.py#L73) comprueba en
+[_update](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/image_processing/operations/registration.py#L110) el paso al origen de la imagen. No había una prueba directa.
+- **Error en esquinas.** [test_known_distances](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/tests/test_registration_10b.py#L106) contrasta
+[estimate](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/image_processing/lab/registration.py#L46) con dos distancias
+calculadas a mano, 5 y 6,1 px. [test_recovers_reference_to_moving](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/tests/test_registration.py#L38)
 recupera una traslación y un movimiento combinado con ambos métodos.
-- **Convergencia.** En [test_small_final_change_and_known_corners](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/tests/test_registration_10b.py#L120) el error
+- **Convergencia.** En [test_small_final_change_and_known_corners](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/tests/test_registration_10b.py#L120) el error
 combinado baja de 4,243 a 0,01014 px y el último cambio es menor que 0,01 px.
-[test_large_shift_stops_in_a_local_minimum](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/tests/test_registration_10b.py#L134) recupera Δx = 12 y registra
+[test_large_shift_stops_in_a_local_minimum](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/tests/test_registration_10b.py#L134) recupera Δx = 12 y registra
 el mínimo local de Δx = 16, con 29,14 px en GN y 29,02 px en LM.
-- **Falta de textura.** [test_insufficient_texture](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/tests/test_registration.py#L69) rechaza planos lisos y
-rampas en un eje. [test_diagonal_stripes_have_one_direction](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/tests/test_registration_10b.py#L152) rechaza
-franjas oblicuas. [test_noise_can_hide_the_missing_direction](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/tests/test_registration_10b.py#L163) muestra que
+- **Falta de textura.** [test_insufficient_texture](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/tests/test_registration.py#L69) rechaza planos lisos y
+rampas en un eje. [test_diagonal_stripes_have_one_direction](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/tests/test_registration_10b.py#L152) rechaza
+franjas oblicuas. [test_noise_can_hide_the_missing_direction](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/tests/test_registration_10b.py#L163) muestra que
 con ruido de σ = 1 el rango se completa, el RMSE es 1,31 y las esquinas quedan
 a unos 25 px.
 - **Lena.** En la copia local de 512 × 512 en gris, el ejemplo inicial del
 diálogo pasa de 15,35 a 0,083 px con GN y 0,081 px con LM. Se recupera
 Δx = 40. Con Δx = 80 ambos métodos fallan, con 119,1 y 128,4 px. El recorrido
-[registration](https://github.com/marting07/image-processing/blob/5ad2d201e341b3878a1c3fa6fb6405cdb50d380b/validation/reference.py#L706) pasó con Lena y con Ondas RGB.
+[registration](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/validation/reference.py#L706) pasó con Lena y con Ondas RGB.
 
 **Límites y pendientes.** El motivo «Cambio inferior a 0,01 píxeles» describe el
 último paso y puede aparecer lejos de la solución, como en Δx = 80. El control
 de rango no detecta una dirección sin textura cubierta por ruido. En pares
-reales no hay error de esquinas que lo revele. Esta revisión se contrastó con el
-control de cierre y la guía de la etapa 10, sin volver a abrir el PDF de los
-apuntes. Sigue 11B, cámara. El flujo óptico continúa en pausa.
+reales no hay error de esquinas que lo revele. El [contraste con las páginas 175 a 179](https://github.com/marting07/image-processing/blob/a73444680d8f5ff124c37c3838d04af4a1bd3282/docs/laboratorio-10b.md#contraste-con-las-páginas-175-a-179)
+señala tres detalles de los apuntes, entre ellos el orden de c y r en las
+derivadas y el signo de Levenberg–Marquardt. Sigue 11B, cámara. El flujo óptico continúa en pausa.
