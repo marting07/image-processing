@@ -470,6 +470,44 @@ def cosine_examples(dialog):
     require(dialog.analysis is analysis, "Coseno reemplazó el análisis de Fourier.")
 
 
+def wavelet_examples(dialog):
+    analysis = dialog.analysis
+    dialog.wavelets.click()
+    d = dialog.study
+    try:
+        for depth in (1, 2, 3):
+            d.levels.setValue(depth)
+            wait(d.worker, "la figura 6.20")
+            require(d.data is not None, "Faltan las subbandas de Haar.")
+            view = d.data.views[0]
+            require(view.result.count == 512**2 // 4**depth, "Máscara LL incorrecta.")
+            side = 2**depth
+            patch = analysis.plane[:side, :side]
+            mean = sum(int(v) for v in patch.flat) / patch.size
+            require(abs(view.result.restored[0, 0] - mean) < 1e-9,
+                    "La aproximación debe recuperar la media de cada bloque.")
+            select(d.keep, "all")
+            wait(d.worker, "la síntesis de todas las bandas")
+            require(d.data is not None and d.data.views[0].result.maximum < 1e-9
+                    and np.array_equal(d.data.views[0].image, analysis.plane),
+                    "La síntesis de Haar perdió píxeles.")
+            select(d.keep, "LL")
+        select(d.topic, "compare")
+        wait(d.worker, "la comparación Haar y DCT")
+        require(d.data is not None and [v.result.count for v in d.data.views] == [4096]*3,
+                "No coincide el número de posiciones.")
+        haar, _, blocks = d.data.views
+        require(np.array_equal(haar.image, blocks.image),
+                "La media de 8 × 8 difiere de la continua de cada bloque.")
+        select(d.topic, "signal")
+        d.signal.threshold.setValue(9)
+        require(d.signal.graph.series[1] == (51, 51, 19, 19, 45, 45, 37, 13),
+                "Salida inesperada en el ejemplo de ocho muestras.")
+    finally:
+        d.reject()
+    require(dialog.analysis is analysis, "Wavelets reemplazó el análisis de Fourier.")
+
+
 def fourier(window, original):
     previous = window.experiment.state.result
     window.fourier_button.click()
@@ -486,6 +524,8 @@ def fourier(window, original):
             sampling_examples(dialog)
         with practice("8D · Coseno y compresión"):
             cosine_examples(dialog)
+        with practice("8E · Wavelets y comparación con DCT"):
+            wavelet_examples(dialog)
         select(dialog.region, (64, 64))
         select(dialog.channel, "r")
         select(dialog.method, "compare")

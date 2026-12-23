@@ -16,6 +16,7 @@ from image_processing.app.filtering import FilterDialog
 from image_processing.app.fourier_detail import FourierDetail
 from image_processing.app.fourier_study import FourierStudy
 from image_processing.app.sampling import SamplingDialog
+from image_processing.app.wavelets import WaveletDialog
 from image_processing.lab.fourier import center_region, regions
 from image_processing.operations.spectrum import frequency_index, signed_frequency
 
@@ -52,6 +53,9 @@ class FourierDialog(QDialog):
         self.cosine = QPushButton("Coseno 8D…")
         self.cosine.clicked.connect(lambda: self._explore(CosineDialog))
         title.addWidget(self.cosine)
+        self.wavelets = QPushButton("Wavelets 8E…")
+        self.wavelets.clicked.connect(lambda: self._explore(WaveletDialog))
+        title.addWidget(self.wavelets)
         self.filter_button = QPushButton("Filtrado…")
         self.filter_button.setToolTip("Comparar filtros espaciales y frecuenciales en el plano actual")
         self.filter_button.clicked.connect(self._open_filter)
@@ -157,7 +161,7 @@ class FourierDialog(QDialog):
         self.progress.setVisible(busy)
         self.cancel.setEnabled(busy)
         self.run.setEnabled(not busy)
-        for control in (self.explore, self.sampling, self.cosine, self.filter_button):
+        for control in (self.explore, self.sampling, self.cosine, self.wavelets, self.filter_button):
             control.setEnabled(not busy and self.analysis is not None)
         for control in (self.center, self.log, self.detail, self.u_spin, self.v_spin):
             control.setEnabled(not busy and self.analysis is not None)
@@ -287,7 +291,7 @@ class FourierDialog(QDialog):
 
     def _finish_study(self):
         self.worker.discard()
-        if isinstance(self.study, CosineDialog):
+        if isinstance(self.study, (CosineDialog, WaveletDialog)):
             self.chosen = self.study.chosen
         self.study.deleteLater()
         self.study = None

@@ -92,6 +92,11 @@ y la DCT por bloques de 8 × 8 con igual número de coeficientes. Inspecciona
 máscaras y errores, cambia de base en una fila y reproduce el filtrado
 de una señal con ruido en la [guía 8D](docs/laboratorio-8d.md).
 
+**Etapa 8E · Wavelets.** En **Fourier → Wavelets 8E…** separa
+aproximación y detalles con Haar. Compara las tres máscaras de la figura
+6.20 con las dos DCT a igual retención y experimenta con los umbrales de
+una señal de ocho muestras en la [guía 8E](docs/laboratorio-8e.md).
+
 **Etapa 9 · Filtrado espacial y frecuencial.** En **Fourier → Filtrado…**
 compara la convolución circular con la inversa del espectro filtrado.
 La [práctica con Lena](docs/filtrado.md) separa detalles y fondo con los

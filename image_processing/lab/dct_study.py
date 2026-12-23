@@ -1,33 +1,8 @@
-"""Mapas visibles de la práctica de coseno. Las métricas conservan su precisión."""
+"""Comparación de reconstrucciones de la DCT."""
 
-from concurrent.futures import CancelledError
-from typing import NamedTuple
-
-import numpy as np
-
-from image_processing.operations.dct_compression import (
-    Cancel, Prepared, Reconstruction, compare, global_only,
-)
-from image_processing.operations.geometry import round_sample
-
-
-class View(NamedTuple):
-    result: Reconstruction
-    image: np.ndarray
-    error: np.ndarray
-
-
-def _display(plane, result, cancelled):
-    image = np.empty(plane.shape, dtype=np.uint8)
-    error = np.empty(plane.shape, dtype=np.uint8)
-    for y, row in enumerate(plane):
-        if cancelled is not None and cancelled():
-            raise CancelledError
-        for x, original in enumerate(row):
-            value = float(result.restored[y, x])
-            image[y, x] = min(255, max(0, round_sample(value)))
-            error[y, x] = min(255, round_sample(4 * abs(value - int(original))))
-    return View(result, image, error)
+from image_processing.lab.compression import View, display
+from image_processing.operations.compression import Cancel
+from image_processing.operations.dct_compression import Prepared, compare, global_only
 
 
 def render(prepared: Prepared, percent: int, figure: bool, *,
@@ -36,4 +11,4 @@ def render(prepared: Prepared, percent: int, figure: bool, *,
         results = (global_only(prepared, percent, cancelled=cancelled),)
     else:
         results = compare(prepared, percent, cancelled=cancelled)
-    return tuple(_display(prepared.original, result, cancelled) for result in results)
+    return tuple(display(prepared.original, result, cancelled) for result in results)

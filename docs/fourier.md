@@ -13,6 +13,10 @@ y sigue la [práctica de muestreo y aliasing](laboratorio-8c.md).
 Para explorar las bases I–IV y comparar la compresión global y por
 bloques, abre **Coseno 8D…** y sigue la [práctica de DCT](laboratorio-8d.md).
 
+En **Wavelets 8E…** estudia las [subbandas de Haar](laboratorio-8e.md)
+y compara su reconstrucción con ambas DCT al conservar el mismo número
+de posiciones.
+
 ## Explorar Lena
 
 1. Abre [Lena local](../README.md#ejecutar-el-laboratorio) y pulsa **Fourier**
