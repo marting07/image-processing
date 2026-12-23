@@ -67,13 +67,19 @@ class FlowWindowTests(unittest.TestCase):
         buttons = bar.findChildren(QPushButton)
         shortcuts = [b.shortcut().toString() for b in buttons if not b.shortcut().isEmpty()]
         self.assertEqual(len(shortcuts), len(set(shortcuts)))
-        for width in (920, 1059, 1060, 1160, 1219, 1220, 1399, 1400):
-            self.win.resize(width, 700)
-            self.app.processEvents()
-            self.assertEqual(self.win.width(), width)
-            self.assertLessEqual(bar.layout().minimumSize().width(), width)
-            self.assertEqual([b.shortcut().toString() for b in buttons
-                              if not b.shortcut().isEmpty()], shortcuts)
+        style = self.win.styleSheet()
+        # El ancho del texto depende de la tipografía del sistema.
+        for size in (12, 13, 15):
+            self.win.setStyleSheet(f"{style}\n#top QPushButton {{ font-size:{size}px; }}")
+            for width in (1600, 1400, 1220, 1160, 1060, 920, 1060, 1600):
+                with self.subTest(size=size, width=width):
+                    self.win.resize(width, 700)
+                    self.app.processEvents()
+                    self.assertGreaterEqual(self.win.width(), width)
+                    self.assertLessEqual(bar.layout().minimumSize().width(), self.win.width())
+                    self.assertEqual([b.shortcut().toString() for b in buttons
+                                      if not b.shortcut().isEmpty()], shortcuts)
+            self.assertTrue(self.win.brand.isVisible())
 
     def test_view_controls_selection_and_matrix(self):
         p = self.open()

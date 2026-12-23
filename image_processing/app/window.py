@@ -173,8 +173,18 @@ class MainWindow(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        width = event.size().width()
-        compact = width < 1060
+        # Medir el contenido evita depender del ancho de cada tipografía.
+        for section, brand, compact in ((True, True, False), (False, True, False),
+                                        (False, False, False), (False, False, True)):
+            self.section.setVisible(section)
+            self.brand.setVisible(brand)
+            self._shorten(compact)
+            needed = self.bar.minimumSize().width()
+            if needed <= event.size().width():
+                return
+        self.setMinimumWidth(needed)
+
+    def _shorten(self, compact):
         self.bar.setSpacing(3 if compact else 6)
         for control, label in ((self.pattern_button, "Patrón" if compact else "Generar patrón"),
                                (self.open_button, "Abrir" if compact else "Abrir imagen")):
@@ -182,8 +192,6 @@ class MainWindow(QMainWindow):
                 shortcut = control.shortcut()
                 control.setText(label)
                 control.setShortcut(shortcut)
-        self.brand.setVisible(width >= 1220)
-        self.section.setVisible(width >= 1400)
 
     def _analysis_input(self):
         experimenting = self.pages.currentWidget() is self.experiment
