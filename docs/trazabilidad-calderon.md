@@ -220,13 +220,13 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 | 7.8 | 163 | Filtro Elimina Banda | 9B | Pendiente | [Verificado](#apartado-78) | Suprimir la interferencia elegida y conservar una frecuencia de control. |
 | 7.9 | 164 | Filtro de Mediana | 9D | Pendiente | [Verificado](#apartado-79) | Inyectar sal y pimienta con semilla fija y comparar mediana manual y media. |
 | 7.10 | 166 | Filtro Binario | 9D | Pendiente | [Verificado](#apartado-710) | Validar dilatación, erosión, apertura y cierre sobre máscaras binarias con borde explícito. |
-| 7.11 | 167 | Filtro de Membrana | 9E | Pendiente | — | Plantear fidelidad y suavidad. Comparar energía inicial y final a distintos pesos. |
-| 7.11.1 | 167 | Probabilidad de un evento | 9E | Pendiente | — | Calcular frecuencias relativas y verificar normalización. |
-| 7.11.2 | 168 | Probabilidad condicional | 9E | Pendiente | — | Verificar una tabla condicional y tratar el condicionante de probabilidad cero. |
-| 7.11.3 | 169 | Independencia | 9E | Pendiente | — | Comprobar factorización conjunta en casos independientes y dependientes. |
-| 7.11.4 | 169 | Regla de Bayes | 9E | Pendiente | — | Reconstruir una posterior con priori y verosimilitud y comprobar la suma. |
-| 7.11.5 | 169 | Estimador de máxima verosimilitud | 9E | Pendiente | — | Comparar el máximo de una verosimilitud gaussiana con la media muestral. Distinguir ML y MAP. |
-| 7.11.6 | 171 | Interpretación del filtro de Membrana en el dominio de la Frecuencia | 9E | Pendiente | — | Con borde periódico, comparar la solución espectral y el residuo de la ecuación espacial. |
+| 7.11 | 167 | Filtro de Membrana | 9E | Pendiente | [Verificado](#apartado-711) | Plantear fidelidad y suavidad. Comparar energía inicial y final a distintos pesos. |
+| 7.11.1 | 167 | Probabilidad de un evento | 9E | Pendiente | [Verificado](#apartado-7111) | Calcular frecuencias relativas y verificar normalización. |
+| 7.11.2 | 168 | Probabilidad condicional | 9E | Pendiente | [Verificado](#apartado-7112) | Verificar una tabla condicional y tratar el condicionante de probabilidad cero. |
+| 7.11.3 | 169 | Independencia | 9E | Pendiente | [Verificado](#apartado-7113) | Comprobar factorización conjunta en casos independientes y dependientes. |
+| 7.11.4 | 169 | Regla de Bayes | 9E | Pendiente | [Verificado](#apartado-7114) | Reconstruir una posterior con priori y verosimilitud y comprobar la suma. |
+| 7.11.5 | 169 | Estimador de máxima verosimilitud | 9E | Pendiente | [Verificado](#apartado-7115) | Comparar el máximo de una verosimilitud gaussiana con la media muestral. Distinguir ML y MAP. |
+| 7.11.6 | 171 | Interpretación del filtro de Membrana en el dominio de la Frecuencia | 9E | Pendiente | [Verificado](#apartado-7116) | Con borde periódico, comparar la solución espectral y el residuo de la ecuación espacial. |
 
 ## 8. Registro
 
@@ -1700,3 +1700,95 @@ blancos al tocar el marco. El visor trabaja con elementos de lado 1, 3, 5 o 7.
 
 **Pendientes.** Ambos criterios de 9D quedan cubiertos. Sigue 9E, filtro de
 membrana y fundamentos de probabilidad de 7.11. El flujo óptico continúa en pausa.
+
+## Seguimiento 9E
+
+[PR #31](https://github.com/marting07/image-processing/pull/31) · [Código y pruebas](https://github.com/marting07/image-processing/commit/6e6e8a004729818436dcda55866ed76127607f43) · 701 pruebas.
+Se conserva el diagnóstico inicial. La [guía de laboratorio](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/docs/laboratorio-9e.md)
+y la [derivación](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/docs/membrana-9e.md) explican las figuras 7.27–7.30
+y el algoritmo 6. El [visor 2D](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/image_processing/app/membrane.py),
+los [controles de señal y probabilidad](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/image_processing/app/membrane_examples.py)
+y el recorrido [membrane_example](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/validation/reference.py#L571)
+comparten el plano vigente. Se mantienen los criterios anteriores de Fourier y Wiener.
+
+<a id="apartado-711"></a>
+### 7.11 · Filtro de membrana (p. 167)
+
+Pendiente → **Verificado**. [solve](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/image_processing/operations/membrane.py#L74) y
+[_measure](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/image_processing/operations/membrane.py#L39) calculan U = D + λS. Para la cadena libre
+de cuatro muestras con impulso inicial (figura 7.28), [test_gain_and_energy_at_both_weights](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_membrane_signal.py#L16)
+da U de 1 a 0,380952 con λ = 1 y de 1000 a 0,749126 con λ = 1000.
+Se compara cada par al mismo peso. En el control 2D de la guía,
+[test_periodic_spatial_system](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_membrane.py#L11) da D = 776 y S = 124. Con λ = 1
+la energía pasa de 6824 a 900. La caída del coste no mide por sí sola la
+calidad visual.
+
+<a id="apartado-7111"></a>
+### 7.11.1 · Probabilidad de un evento (p. 167)
+
+Pendiente → **Verificado**. [events](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/image_processing/operations/probability.py#L25)
+y [test_figure_727_and_partition](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_probability.py#L12) reproducen la figura 7.27.
+[Experimento 1](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/docs/probabilidad-9e.md#7111-eventos) con conteos 2, 2, 3 y 0. Las frecuencias suman uno, P(A) = 4/7,
+P(B) = 5/7 y P(A ∩ B) = 2/7. [test_invalid_table](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_probability.py#L36) rechaza
+una tabla sin observaciones.
+
+<a id="apartado-7112"></a>
+### 7.11.2 · Probabilidad condicional (p. 168)
+
+Pendiente → **Verificado**. Con [events](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/image_processing/operations/probability.py#L25)
+y la misma tabla, [Experimento 2](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/docs/probabilidad-9e.md#7112-condicionales) obtiene P(A | B) = 2/5 y P(B | A) = 1/2.
+[test_null_condition_is_distinct_from_zero_probability](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_probability.py#L21)
+verifica que con 0, 2, 0, 1 la primera queda indefinida y la segunda vale cero.
+
+<a id="apartado-7113"></a>
+### 7.11.3 · Independencia (p. 169)
+
+Pendiente → **Verificado**. [events](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/image_processing/operations/probability.py#L25) comprueba
+la factorización mediante productos enteros. [Experimento 3](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/docs/probabilidad-9e.md#7113-independencia) y
+[test_independence_and_exact_counts](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_probability.py#L28) dan 18 = 18 con 2, 1, 4, 2,
+frente a 14 ≠ 20 en la figura 7.27. La prueba incluye conteos grandes para
+evitar falsas igualdades debidas al redondeo.
+
+<a id="apartado-7114"></a>
+### 7.11.4 · Regla de Bayes (p. 169)
+
+Pendiente → **Verificado**. [bayes](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/image_processing/operations/probability.py#L54) normaliza
+en escala logarítmica. [Experimento 4](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/docs/probabilidad-9e.md#7114-bayes) y
+[test_reconstruct_conditional_and_three_hypotheses](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_probability.py#L47) recuperan
+(0,5 y 0,5) para la partición de la figura 7.27 y (0,4, 0,6 y 0) para tres
+hipótesis. Ambas distribuciones suman uno.
+[test_undefined_posterior_and_invalid_probabilities](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_probability.py#L59) rechaza evidencia nula.
+
+<a id="apartado-7115"></a>
+### 7.11.5 · Estimador de máxima verosimilitud (p. 169)
+
+Pendiente → **Verificado**. [log_likelihood](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/image_processing/operations/probability.py#L78)
+y [gaussian_estimate](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/image_processing/operations/probability.py#L94) permiten verificar [Experimento 5](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/docs/probabilidad-9e.md#7115-ml-y-map).
+[test_grid_maxima_match_ml_and_map](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_probability.py#L71) compara la solución
+analítica y un barrido con paso 0,25 sobre (1, 2, 6). Con ambas varianzas
+en 0,5 y media previa cero se obtiene ML = 3 y MAP = 2,25.
+[test_events_and_gaussian_updates](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_membrane_window.py#L89) confirma el efecto
+de cambiar la información previa. El ejercicio estima una media común.
+En 7.43 hay un parámetro por posición y la penalización acopla vecinos.
+
+<a id="apartado-7116"></a>
+### 7.11.6 · Interpretación en frecuencia (p. 171)
+
+Pendiente → **Verificado**. [signal_study](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/image_processing/operations/membrane_signal.py#L52)
+distingue la cadena libre del anillo. Para λ = 1,
+[test_edge_impulse_distinguishes_free_chain_from_ring](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_membrane_signal.py#L11)
+da 1/21 y 3/15 en la última muestra. En Nyquist, las figuras 7.29 y 7.30
+dan ganancias 1/5 y 1/4001 para λ = 1 y 1000. El algoritmo 6 reutiliza
+[solve_spectrum](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/image_processing/operations/membrane.py#L85) en [study](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/image_processing/lab/membrane.py#L21).
+[test_weight_sweep_and_cached_spectrum](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_membrane.py#L46) verifica DFT y FFT,
+ganancia unitaria en continua y residuo espacial menor que 10⁻⁹ para λ = 0, 1
+y 1000. [test_spatial_residual_detects_a_different_spectrum](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_membrane.py#L71)
+detecta un espectro inconsistente con residuo máximo 0,5.
+[test_two_levels](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_membrane_study.py#L13) confirma el centrado y la medida
+antes de redondear. [test_signal_and_explicit_promotion](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_membrane_window.py#L68)
+y [test_crop_cancel_and_failure](https://github.com/marting07/image-processing/blob/6e6e8a004729818436dcda55866ed76127607f43/tests/test_membrane_window.py#L111) verifican vigencia,
+cancelación y encadenamiento.
+
+**Límites y pendientes.** La solución 2D presupone borde periódico. Los extremos
+libres se estudian en 1D. Las siete filas cumplen sus criterios. Sigue 10B,
+revalidación del registro en 8.1. El flujo óptico continúa en pausa.

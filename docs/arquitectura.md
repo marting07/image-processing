@@ -389,6 +389,23 @@ salida anterior. Solo la inspección de hasta 49 muestras se ejecuta en Qt.
 El diálogo acepta únicamente una salida vigente, completa y elegida de forma
 explícita en Experimentos. La región máxima de 512 × 512 se toma del centro.
 
+## Etapa 9E · Filtro de membrana
+
+La [práctica 9E](laboratorio-9e.md) recibe el plano y el espectro sin centrar
+del mismo análisis vigente de Fourier. El motor de membrana reutiliza la
+respuesta del laplaciano de cuatro vecinos. Calcula una ganancia de primer
+orden en esa respuesta, preserva el espectro y mide el residuo por diferencias
+espaciales sobre la parte real de la inversa. El proceso de cálculo devuelve
+la solución y los mapas de visualización a través de `lab/membrane.py`.
+Se centran las frecuencias solo en el mapa de ganancia.
+
+El diálogo conserva la solución al cambiar de vista sin modificar λ.
+Un cambio de peso invalida la promoción hasta recibir el resultado actualizado.
+Los ejemplos de eventos, estimación gaussiana y señales de hasta 512 muestras
+son independientes de la sesión. El motor 1D usa Thomas para extremos libres
+y Fourier para el anillo. Las dos condiciones se comprueban en el espacio.
+El modelo bidimensional utiliza el anillo en cada eje.
+
 ## Etapa 10 · Registro paramétrico
 
 El [laboratorio](../image_processing/lab/registration.py) prepara la referencia
