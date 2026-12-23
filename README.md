@@ -37,6 +37,11 @@ traslación, escala, cizalla u homografía. Compara vecino más cercano y biline
 obtiene cada píxel de salida. La [práctica de geometría](docs/geometria.md)
 incluye el ejemplo proyectivo de Lena de la figura 1.20.
 
+**Etapa 5B · Geometría por puntos.** En **Geometría → Explorar 5B…**
+compara el mapeo directo con el inverso, reconstruye una imagen desde
+coordenadas log-polares y estima una homografía. La [práctica 5B](docs/geometria-5b.md)
+muestra cómo reservar puntos para medir el error de predicción.
+
 **Etapa 6 · Validación.** La [guía de validación](docs/validacion.md) recorre
 las prácticas con Lena local o con Ondas RGB. Incluye controles de
 precisión, cancelación, cierre y consumo de memoria.

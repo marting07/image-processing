@@ -33,6 +33,9 @@ class GeometryControls(QWidget):
         self.edit_button.setToolTip("Componer una transformación afín o introducir una homografía")
         layout.addWidget(self.edit_button)
         self.edit_button.clicked.connect(self._edit)
+        self.explore = QPushButton("Explorar 5B…")
+        self.explore.setToolTip("Directo e inverso, log-polar y homografía por puntos")
+        layout.addWidget(self.explore)
         self.method.currentIndexChanged.connect(self._change)
         self.interpolation.currentIndexChanged.connect(self._change)
         self.reset()
@@ -67,11 +70,16 @@ class GeometryControls(QWidget):
             *self._size, key, amount, self.interpolation.currentData(), self._custom or IDENTITY,
         ))
 
+    def use_matrix(self, value, interpolation):
+        self._custom = value
+        with QSignalBlocker(self.interpolation):
+            self.interpolation.setCurrentIndex(self.interpolation.findData(interpolation))
+        self._emit("custom", 0)
+
     def _edit(self):
         dialog = MatrixEditor(*self._size, self._current.direct, self)
         if dialog.exec():
-            self._custom = dialog.value
-            self._emit("custom", 0)
+            self.use_matrix(dialog.value, self.interpolation.currentData())
         else:
             with QSignalBlocker(self.method):
                 self.method.setCurrentIndex(self.method.findData(self._current.key))

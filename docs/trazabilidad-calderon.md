@@ -69,12 +69,12 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 | 1.2 | 4 | Operadores Sobre imágenes | 1B | Con evidencia | [INT](#ref-int) · [WIN](#ref-win) · [Verificado](#apartado-12) | Comparar una operación puntual con otra que lee vecinos. |
 | 1.2.1 | 4 | Operadores puntuales sobre Imágenes | 1B | Con evidencia | [INT](#ref-int) · [Verificado](#apartado-121) | Comprobar extremos del rango 10–50 y punto medio de la sigmoide. |
 | 1.2.2 | 6 | Operadores de Ventana sobre imágenes | 1B | Con evidencia | [WIN](#ref-win) · [Verificado](#apartado-122) | Obtener nueve valores de 20 con una media 3 × 3 sobre un impulso de 180. |
-| 1.3 | 7 | Transformaciones Geométricas | 5B | Parcial | [GEO](#ref-geo) | Completar log-polar y estimación a partir de puntos. |
-| 1.3.1 | 7 | Transformación Afín | 5B | Con evidencia | [GEO](#ref-geo) | Componer giro y traslación y comprobar los centros resultantes. |
-| 1.3.2 | 11 | Interpolación | 5B | Con evidencia | [GEO](#ref-geo) | Contrastar vecino y bilineal en índices fraccionarios y en la última fila. |
-| 1.3.3 | 14 | Problemas con la transformación Afín | 5B | Parcial | [GEO](#ref-geo) | Comparar huecos del mapeo directo con el inverso en la matriz de 4 × 6. |
-| 1.3.4 | 21 | Transformación Log Polar | 5B | Pendiente | — | Verificar que un giro desplaza el eje angular y definir el tratamiento del centro. |
-| 1.3.5 | 24 | Transformación Proyectiva | 5B | Parcial | [GEO](#ref-geo) | Ya se aplica H. Estimarla a partir de correspondencias, documentar la SVD manual y rechazar degeneraciones. |
+| 1.3 | 7 | Transformaciones Geométricas | 5B | Parcial | [GEO](#ref-geo) · [Verificado](#apartado-13) | Completar log-polar y estimación a partir de puntos. |
+| 1.3.1 | 7 | Transformación Afín | 5B | Con evidencia | [GEO](#ref-geo) · [Verificado](#apartado-131) | Componer giro y traslación y comprobar los centros resultantes. |
+| 1.3.2 | 11 | Interpolación | 5B | Con evidencia | [GEO](#ref-geo) · [Verificado](#apartado-132) | Contrastar vecino y bilineal en índices fraccionarios y en la última fila. |
+| 1.3.3 | 14 | Problemas con la transformación Afín | 5B | Parcial | [GEO](#ref-geo) · [Verificado](#apartado-133) | Comparar huecos del mapeo directo con el inverso en la matriz de 4 × 6. |
+| 1.3.4 | 21 | Transformación Log Polar | 5B | Pendiente | [Verificado](#apartado-134) | Verificar que un giro desplaza el eje angular y definir el tratamiento del centro. |
+| 1.3.5 | 24 | Transformación Proyectiva | 5B | Parcial | [GEO](#ref-geo) · [Verificado](#apartado-135) | Ya se aplica H. Estimarla a partir de correspondencias, documentar la SVD manual y rechazar degeneraciones. |
 
 ## 2. Procesamiento de señales
 
@@ -328,3 +328,67 @@ La práctica limita la edición a una copia de hasta seis tripletas y la
 lectura a P3 ASCII. El siguiente bloque, 5B, empieza en el apartado 1.3.
 Los selectores de archivos de Registro y Estéreo reutilizan el lector
 sin cambiar sus algoritmos ni la cobertura de sus apartados.
+
+## Seguimiento 5B
+
+[PR #19](https://github.com/marting07/image-processing/pull/19) · [Revisión probada c485117](https://github.com/marting07/image-processing/commit/c4851179036f028b1ed0a40654693334df63255f) · [Comandos de reproducción](geometria-5b.md) · [Recorrido con Ondas RGB](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/validation/reference.py)
+
+Se comprobaron los seis criterios con datos sintéticos. Pasaron las 32
+pruebas específicas y las 321 de la suite local en Qt a 1× y 2×.
+Se conserva la columna de estado inicial y se indica el estado vigente
+en los enlaces de evidencia. Cada resultado coincide con la predicción
+de la práctica, con igualdad exacta para los bytes.
+
+<a id="apartado-13"></a>
+
+### 1.3 · Transformaciones geométricas
+
+Parcial → **Verificado**. La práctica integra el mapeo, la vuelta log-polar y la estimación por puntos. Al encadenar se conservó exactamente la matriz elegida sin marcas. Cerrar o cancelar preservó la entrada y el resultado. Las comprobaciones numéricas se desglosan a continuación.
+
+[Prácticas](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/image_processing/lab/mappings.py) · [Interfaz](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/image_processing/app/mapping_dialog.py) · [test_coverage_and_explicit_chaining_without_marks](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_mapping_window.py#L57) · [test_polar_view_matches_selected_output](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_mapping_window.py#L93) · [test_cancel_and_close_preserve_previous_result](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_mapping_window.py#L169) · [Experimento](geometria-5b.md#coordenadas-y-composición)
+
+<a id="apartado-131"></a>
+
+### 1.3.1 · Transformación afín
+
+Con evidencia → **Verificado**. En 5 × 3, giro horario de 90° seguido de traslación (1, −1) llevó (2, 1) a (3, 0) y (3, 1) a (3, 1). Al invertir el orden, el centro llegó a (3, 2). Ambos recorridos coincidieron en el primer caso.
+
+[Composición](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/image_processing/operations/matrix.py) · [test_rotation_followed_by_translation](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_forward.py#L14) · [Experimento](geometria-5b.md#coordenadas-y-composición)
+
+<a id="apartado-132"></a>
+
+### 1.3.2 · Interpolación
+
+Con evidencia → **Verificado**. En la rampa 2 × 2, vecino dio 20 tanto en (0.25, 0.5) como en (0.25, 1). Bilineal dio 12.5 y 22.5 antes de cuantizar, y 13 y 23 después. Se verificó el borde sin extrapolar.
+
+[Remuestreo](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/image_processing/operations/geometry.py) · [test_fractional_samples_and_last_row](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_forward.py#L28) · [Experimento](geometria-5b.md#interpolación)
+
+<a id="apartado-133"></a>
+
+### 1.3.3 · Problemas del recorrido directo
+
+Parcial → **Verificado**. La escala 1.5 respecto del origen en 4 × 6 dejó 12 huecos, 12 orígenes fuera y cero colisiones con piso y con vecino. El inverso dio soporte a 24 destinos. Las 24 sumas bilineales coincidieron con 1 + 4y + 2x/3 dentro de 10⁻⁹. Seleccionar una celda conservó intacto el centro del dígito a 1× y 2×. La práctica explica la lectura de ejes del cuadro 1.2.
+
+[Directo](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/image_processing/operations/forward.py) · [Inverso](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/image_processing/operations/geometry.py) · [test_calderon_scale_about_origin](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_forward.py#L37) · [test_rgb_collisions_count_destinations_and_preserve_black](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_forward.py#L77) · [test_tiny_example_and_rounding](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_mapping_window.py#L75) · [Visor](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/image_processing/app/map_canvas.py) · [test_selection_keeps_center_of_number_readable](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_mapping_window.py#L182) · [Experimento](geometria-5b.md#directo-e-inverso)
+
+<a id="apartado-134"></a>
+
+### 1.3.4 · Log-polar
+
+Pendiente → **Verificado**. Un giro horario de 90° desplazó exactamente dos de ocho filas con ambos interpoladores. Se reservó la columna cero para el centro. El cruce periódico dio 120 por interpolación y 60 por vecino. Las 21 parejas del cuadro 1.3 se cotejaron con las fórmulas a 10⁻¹⁰ y la vuelta a 10⁻⁹ px. La práctica documenta la discrepancia impresa en (4, 2).
+
+[Rejilla y vuelta](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/image_processing/operations/log_polar.py) · [test_table_1_3](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_log_polar.py#L13) · [test_quarter_turn_shifts_rows](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_log_polar.py#L25) · [test_center_and_black_background](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_log_polar.py#L47) · [test_seam_between_last_and_first_row](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_log_polar.py#L37) · [Experimento](geometria-5b.md#log-polar)
+
+<a id="apartado-135"></a>
+
+### 1.3.5 · Transformación proyectiva
+
+Parcial → **Verificado**. En tres puntos reservados el RMSE fue 4.12 × 10⁻¹⁴ px con cuatro pares exactos (límite 10⁻¹¹) y 0.01651 px con ocho perturbados (límite 0.08). Se rechazaron repeticiones, colinealidad e inestabilidad en los dos planos. Desplazar 4 px uno de dos puntos reservados produjo √8 px sin alterar H.
+
+[DLT](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/image_processing/operations/homography.py) · [Jacobi](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/image_processing/operations/nullspace.py) · [test_four_exact_pairs_predict_other_points](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_homography.py#L40) · [test_overdetermined_noisy_pairs](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_homography.py#L47) · [test_degenerate_configurations_in_either_plane](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_homography.py#L72) · [test_reserve_changes_only_validation_and_transfers_matrix](https://github.com/marting07/image-processing/blob/c4851179036f028b1ed0a40654693334df63255f/tests/test_mapping_window.py#L110) · [Experimento](geometria-5b.md#homografía-por-puntos)
+
+**Pendientes y límites.** No quedan criterios de cierre abiertos en 1.3–1.3.5.
+La reconstrucción log-polar admite pérdida y la DLT requiere correspondencias
+manuales. La futura calibración 3D–2D de 11B podrá reutilizar Jacobi.
+No se modifica su cobertura ni la del registro paramétrico. La siguiente
+comprobación corresponde a señales y sistemas en 7B.

@@ -167,3 +167,10 @@ def stereo_depth(disparity, focal, baseline):
     from image_processing.operations.depth import depth_map
 
     return depth_map(disparity, focal, baseline, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def geometry_study(mode, image, options):
+    from image_processing.lab.mappings import compare_maps, fit_pairs, polar_pair
+
+    analysis = {"mapping": compare_maps, "polar": polar_pair, "points": fit_pairs}[mode]
+    return analysis(image, *options, cancelled=_cancel.is_set if _cancel is not None else None)

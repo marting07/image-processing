@@ -208,6 +208,13 @@ class Experiment:
             raise ValueError("El plano debe cubrir toda la entrada.")
         self._use_input(_snapshot(plane))
 
+    def use_mapped_image(self, image: np.ndarray) -> None:
+        """Encadena un resultado geométrico completo del mismo tipo que la entrada."""
+        validate_image(image)
+        if image.shape != self.input.shape:
+            raise ValueError("El resultado geométrico debe conservar el tamaño y los canales.")
+        self._use_input(_snapshot(image))
+
     def _use_input(self, image):
         self.input = image
         if self.operation == "gray":

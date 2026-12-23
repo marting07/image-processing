@@ -309,6 +309,9 @@ class MainWindow(QMainWindow):
             self.inspector.inspect(self.session)
 
     def _error(self, message):
+        if self.experiment.mapping_dialog is not None:
+            self.experiment.mapping_dialog.clear(f"Error · {message}")
+            return
         if self._pair is not None:
             self._pair.clear(f"Error · {message}")
             return
@@ -424,6 +427,8 @@ class MainWindow(QMainWindow):
         self._sync()
 
     def closeEvent(self, event):
+        if self.experiment.mapping_dialog is not None:
+            self.experiment.mapping_dialog.reject()
         if self._pair is not None:
             self._pair.reject()
         if self.fourier is not None:
