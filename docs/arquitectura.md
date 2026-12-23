@@ -372,6 +372,23 @@ reutiliza el resultado. Los paneles comparten selección y zoom, con coordenadas
 independientes para espacio y frecuencia. La promoción requiere un resultado
 vigente del plano completo en la vista de restauración de Experimentos.
 
+## Etapa 9D · Mediana y morfología
+
+La [práctica 9D](laboratorio-9d.md) tiene dos motores independientes del visor.
+`operations/median.py` comparte la extracción y el ordenamiento de muestras
+entre el cálculo de ambos filtros y la inspección local. El generador de ruido
+se reinicia por ensayo para conservar la misma realización entre ventanas.
+`operations/morphology.py` reduce las posiciones activas con OR o AND.
+Las composiciones devuelven también la primera pasada y mantienen el
+borde negro incluso en la segunda.
+
+`lab/local_filters.py` extrae el plano y calcula errores, máscaras y recuentos.
+`app/local_filters.py` usa el proceso de cálculo común y el ciclo de vida de
+los estudios de la ventana principal. Al cambiar parámetros se invalida la
+salida anterior. Solo la inspección de hasta 49 muestras se ejecuta en Qt.
+El diálogo acepta únicamente una salida vigente, completa y elegida de forma
+explícita en Experimentos. La región máxima de 512 × 512 se toma del centro.
+
 ## Etapa 10 · Registro paramétrico
 
 El [laboratorio](../image_processing/lab/registration.py) prepara la referencia

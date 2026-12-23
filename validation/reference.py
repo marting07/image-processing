@@ -638,6 +638,37 @@ def filtering(window):
     require(window.experiment.state.result is previous, "El filtro alteró el resultado anterior.")
 
 
+def local_filters(window):
+    previous = window.experiment.state.result
+    window.filters_button.click()
+    dialog = window.filters
+    try:
+        wait(window.worker, "la comparación con ruido impulsivo")
+        r = dialog.data
+        require(r is not None and (r.salt, r.pepper) == (1291, 1234)
+                and r.median_rmse < r.mean_rmse < r.noisy_rmse,
+                "Revisar el experimento de la figura 7.26.")
+        dialog.frames[1].pixelSelected.emit(0, 0)
+        require("4 valores" in dialog.detail.text(), "La esquina debe usar cuatro muestras.")
+        select(dialog.mode, "binary")
+        wait(window.worker, "la dilatación binaria")
+        dilated = dialog.data
+        require(dilated is not None and dilated.after > dilated.before
+                and dilated.changed == dilated.after - dilated.before,
+                "La dilatación no conservó la máscara inicial.")
+        select(dialog.operation, "closing")
+        wait(window.worker, "el cierre")
+        require(dialog.data is not None and np.array_equal(dialog.data.intermediate, dilated.result)
+                and not dialog.data.result[0, 0], "El cierre debe erosionar la dilatación.")
+        select(dialog.operation, "edge")
+        wait(window.worker, "el borde exterior")
+        require(dialog.data is not None and np.array_equal(dialog.data.result, dilated.changes),
+                "El borde debe contener solo las adiciones de la dilatación.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "Los filtros alteraron el resultado previo.")
+
+
 def registration(window):
     previous = window.experiment.state.result
     window.registration_button.click()
@@ -734,6 +765,8 @@ def main():
             fourier(window, original)
         with practice("9 · Filtrado espacial y frecuencial"):
             filtering(window)
+        with practice("9D · Mediana y morfología"):
+            local_filters(window)
         with practice("10 · Registro paramétrico"):
             registration(window)
         with practice("11 · Estereoscopía y profundidad"):

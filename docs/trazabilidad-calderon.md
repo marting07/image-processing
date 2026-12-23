@@ -218,8 +218,8 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 | 7.7 | 162 | Cómo entonar un filtro | 9B | Pendiente | [Verificado](#apartado-77) | Convertir Hz a índices de DFT y ciclos por píxel a índices por eje. |
 | 7.7.1 | 162 | Ejemplo | 9B | Pendiente | [Verificado](#apartado-771) | Recuperar el tono de 100 Hz y mostrar cómo cambia su índice al variar el muestreo. |
 | 7.8 | 163 | Filtro Elimina Banda | 9B | Pendiente | [Verificado](#apartado-78) | Suprimir la interferencia elegida y conservar una frecuencia de control. |
-| 7.9 | 164 | Filtro de Mediana | 9D | Pendiente | — | Inyectar sal y pimienta con semilla fija y comparar mediana manual y media. |
-| 7.10 | 166 | Filtro Binario | 9D | Pendiente | — | Validar dilatación, erosión, apertura y cierre sobre máscaras binarias con borde explícito. |
+| 7.9 | 164 | Filtro de Mediana | 9D | Pendiente | [Verificado](#apartado-79) | Inyectar sal y pimienta con semilla fija y comparar mediana manual y media. |
+| 7.10 | 166 | Filtro Binario | 9D | Pendiente | [Verificado](#apartado-710) | Validar dilatación, erosión, apertura y cierre sobre máscaras binarias con borde explícito. |
 | 7.11 | 167 | Filtro de Membrana | 9E | Pendiente | — | Plantear fidelidad y suavidad. Comparar energía inicial y final a distintos pesos. |
 | 7.11.1 | 167 | Probabilidad de un evento | 9E | Pendiente | — | Calcular frecuencias relativas y verificar normalización. |
 | 7.11.2 | 168 | Probabilidad condicional | 9E | Pendiente | — | Verificar una tabla condicional y tratar el condicionante de probabilidad cero. |
@@ -1638,3 +1638,65 @@ verifica cancelación, reintento y encadenamiento explícito.
 **Límites y pendientes.** El núcleo es uniforme y conocido, el borde periódico y
 la regularización manual. Quedan fuera de 7.6 la estimación ciega del núcleo y
 la selección automática del parámetro. El siguiente bloque es 9D, apartados 7.9–7.10.
+
+## Seguimiento 9D
+
+[PR #30](https://github.com/marting07/image-processing/pull/30) · [Código y pruebas](https://github.com/marting07/image-processing/commit/a527c7d99046760423fe390e2205dd59d17969eb) · 672 pruebas.
+Se conserva el diagnóstico inicial. La [guía de laboratorio](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/docs/laboratorio-9d.md)
+y los [controles calculados a mano](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/docs/controles-9d.md) incluyen
+los comandos y resultados para ambos apartados. El [visor](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/image_processing/app/local_filters.py)
+y el recorrido [local_filters](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/validation/reference.py#L641) comprueban
+la figura 7.26 y los pasos binarios sobre el plano activo. Se reutilizan la extracción
+de canales y el umbral inclusivo sin cambiar sus criterios de cierre.
+
+<a id="apartado-79"></a>
+### 7.9 · Filtro de mediana (p. 164)
+
+Pendiente → **Verificado**. [impulse_noise](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/image_processing/operations/median.py#L33) genera dos
+uniformes por píxel. [compare_filters](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/image_processing/operations/median.py#L123) aplica media y mediana
+sobre las mismas muestras. [window_values](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/image_processing/operations/median.py#L111) y
+[_quicksort](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/image_processing/operations/median.py#L76) permiten inspeccionar el orden descendente.
+[median_study](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/image_processing/lab/local_filters.py#L52) mide
+RMSE antes de cuantizar la media.
+
+- **Figura 7.26.** En gris, con probabilidad del 1 %, semilla 79 y ventana
+3 × 3, el recorrido de 512 × 512 registra 1291 impulsos de sal y 1234 de
+pimienta. [test_waves_fixed_seed](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/tests/test_local_filters.py#L13) reproduce con Ondas RGB
+de 64 × 64, en la misma configuración, un RMSE de 14,31966 con ruido,
+5,63609 con la media y 2,49976 con la mediana. Se mantiene la realización
+al cambiar el tamaño. [test_rmse_before_quantization](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/tests/test_local_filters.py#L25)
+comprueba el redondeo y [test_selected_window_and_noise](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/tests/test_local_filters_window.py#L46)
+la selección compartida y la semilla.
+- **Ventana y contraste.** [test_contrast_after_two_impulses](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/tests/test_filters_9d.py#L12)
+conserva un salto de 180 en la fila central con la mediana, frente a 35/3
+con la media. [test_descending_order_and_lower_median_on_clipped_edges](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/tests/test_median.py#L47)
+verifica que la esquina [9, 8, 2, 1] produce mediana 2 y media 5.
+- **Límite.** Se recorta la ventana al área válida y se elige el índice n // 2.
+Una mayoría local distinta en el borde puede desplazar un escalón. La semilla
+fija permite repetir el ensayo, sin presuponer los sorteos originales del libro.
+
+<a id="apartado-710"></a>
+### 7.10 · Filtro binario (p. 166)
+
+Pendiente → **Verificado**. [binary_study](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/image_processing/lab/local_filters.py#L72)
+aplica [threshold](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/image_processing/operations/point.py#L81) y conserva los recuentos de blancos y cambios.
+[footprint](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/image_processing/operations/morphology.py#L17) y [morphology](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/image_processing/operations/morphology.py#L62) usan OR y
+AND sobre las posiciones activas de un cuadrado o cruz centrados. Cada pasada
+extiende con ceros fuera de la imagen.
+
+- **Dilatación y erosión.** [test_cross_dilates_point_and_erodes_without_testing_corners](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/tests/test_morphology.py#L28)
+expande un punto a cinco blancos y vuelve a un punto. [test_inclusive_threshold_and_changes](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/tests/test_local_filters.py#L32)
+incluye el nivel 128 en la máscara con T = 128.
+- **Apertura y cierre.** [test_block_and_isolated_point](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/tests/test_filters_9d.py#L43)
+contrasta las dos pasadas con máscaras explícitas. Un cuadrado de 3 × 3 deja
+nueve blancos al abrir y once al cerrar. [test_closing_fills_hole_and_extends_intermediate_with_zero](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/tests/test_morphology.py#L58)
+verifica el relleno del hueco y la pérdida del marco.
+- **Borde exterior.** [test_signed_exterior_at_frame](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/tests/test_filters_9d.py#L60) comprueba
+tres diferencias de −255. [test_binary_edge_and_chain](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/tests/test_local_filters_window.py#L65)
+lee el signo y encadena la magnitud 255. [test_cropped_input_and_error](https://github.com/marting07/image-processing/blob/a527c7d99046760423fe390e2205dd59d17969eb/tests/test_local_filters_window.py#L103)
+descarta resultados fallidos e impide promover el recorte central.
+- **Límite.** Solo intervienen las posiciones activas. El cierre puede perder
+blancos al tocar el marco. El visor trabaja con elementos de lado 1, 3, 5 o 7.
+
+**Pendientes.** Ambos criterios de 9D quedan cubiertos. Sigue 9E, filtro de
+membrana y fundamentos de probabilidad de 7.11. El flujo óptico continúa en pausa.
