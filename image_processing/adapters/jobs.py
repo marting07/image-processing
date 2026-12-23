@@ -196,3 +196,9 @@ def fourier_study(key, region, linear):
     if linear is None:
         return planes(key, region, 0, 0)
     return convolution(key, region, 0, 0, linear=linear)
+
+
+def sampling_comparison(region, factor, offset):
+    from image_processing.lab.sampling_study import compare
+
+    return compare(region, factor, offset, cancelled=_cancel.is_set if _cancel is not None else None)

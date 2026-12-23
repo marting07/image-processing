@@ -14,6 +14,7 @@ from image_processing.app.canvas import canvas_pair
 from image_processing.app.filtering import FilterDialog
 from image_processing.app.fourier_detail import FourierDetail
 from image_processing.app.fourier_study import FourierStudy
+from image_processing.app.sampling import SamplingDialog
 from image_processing.lab.fourier import center_region, regions
 from image_processing.operations.spectrum import frequency_index, signed_frequency
 
@@ -137,8 +138,11 @@ class FourierDialog(QDialog):
                 layout.addWidget(self.detail)
         layout.addStretch()
         self.explore = QPushButton("Explorar 8B…")
-        self.explore.clicked.connect(self._explore)
+        self.explore.clicked.connect(lambda: self._explore(FourierStudy))
+        self.sampling = QPushButton("Muestreo 8C…")
+        self.sampling.clicked.connect(lambda: self._explore(SamplingDialog))
         layout.addWidget(self.explore)
+        layout.addWidget(self.sampling)
         return panel
 
     def _fit(self):
@@ -149,8 +153,8 @@ class FourierDialog(QDialog):
         self.progress.setVisible(busy)
         self.cancel.setEnabled(busy)
         self.run.setEnabled(not busy)
-        self.explore.setEnabled(not busy and self.analysis is not None)
-        self.filter_button.setEnabled(not busy and self.analysis is not None)
+        for control in (self.explore, self.sampling, self.filter_button):
+            control.setEnabled(not busy and self.analysis is not None)
         for control in (self.center, self.log, self.detail, self.u_spin, self.v_spin):
             control.setEnabled(not busy and self.analysis is not None)
 
@@ -272,8 +276,8 @@ class FourierDialog(QDialog):
             f"\nMagnitud    {abs(value):.7g}\nFase    {angle}"
         )
 
-    def _explore(self):
-        self.study = FourierStudy(self.analysis.plane, self.x, self.y, self.channel.currentText(), self)
+    def _explore(self, dialog):
+        self.study = dialog(self.analysis.plane, self.x, self.y, self.channel.currentText(), self)
         self.study.finished.connect(self._finish_study)
         self.study.open()
 

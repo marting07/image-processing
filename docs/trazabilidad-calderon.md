@@ -173,15 +173,15 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 | 5.7.1 | 111 | Ejemplo | 8B | Pendiente | [Verificado](#apartado-571) | Predecir las dos coordenadas espectrales de un coseno bidimensional. |
 | 5.7.2 | 111 | Ejemplo | 8B | Pendiente | [Verificado](#apartado-572) | Generar filas desplazadas con semilla fija y explicar la recta espectral diagonal. |
 | 5.8 | 113 | Convolución utilizando TF | 8B | Con evidencia | [FF](#ref-ff) · [ESP](#ref-esp) · [Verificado](#apartado-58) | Comparar la suma espacial y el producto espectral con igual extensión e índices. |
-| 5.9 | 114 | Teorema del Muestreo para señales discretas | 8C | Pendiente | — | Comparar espectros antes y después de diezmar con y sin prefiltro. |
-| 5.9.1 | 115 | Teorema del muestreo de Nyquist | 8C | Pendiente | — | Ensayar por encima, en el límite y por debajo de dos veces la frecuencia máxima. Variar la fase. |
-| 5.9.2 | 117 | Transformada Discreta de Fourier de un tren de Pulso | 8C | Pendiente | — | Predecir espaciado y escala de las líneas de un tren periódico de pulsos. |
-| 5.10 | 119 | Teorema del Muestreo señales continuas | 8C | Pendiente | — | Justificar la separación de réplicas espectrales para una señal limitada en banda. |
-| 5.10.1 | 120 | Transformada de Fourier de una señal periódica | 8C | Pendiente | — | Relacionar coeficientes de serie con líneas espectrales y sus unidades. |
-| 5.10.2 | 121 | Transformada de Fourier de un Tren de Pulsos | 8C | Pendiente | — | Calcular el periodo recíproco del tren de impulsos y distinguirlo de la DFT finita. |
-| 5.10.3 | 123 | Señal Muestreada en el Tiempo | 8C | Pendiente | — | Mostrar cómo se superponen réplicas al aumentar el intervalo de muestreo. |
-| 5.10.4 | 124 | Integración de la señal continua | 8C | Pendiente | — | Interpolar mediante sinc truncada y verificar las muestras originales. |
-| 5.10.5 | 125 | Ejemplos | 8C | Pendiente | — | Medir error entre muestras al cambiar la frecuencia y el ancho de truncamiento. |
+| 5.9 | 114 | Teorema del Muestreo para señales discretas | 8C | Pendiente | [Verificado](#apartado-59) | Comparar espectros antes y después de diezmar con y sin prefiltro. |
+| 5.9.1 | 115 | Teorema del muestreo de Nyquist | 8C | Pendiente | [Verificado](#apartado-591) | Ensayar por encima, en el límite y por debajo de dos veces la frecuencia máxima. Variar la fase. |
+| 5.9.2 | 117 | Transformada Discreta de Fourier de un tren de Pulso | 8C | Pendiente | [Verificado](#apartado-592) | Predecir espaciado y escala de las líneas de un tren periódico de pulsos. |
+| 5.10 | 119 | Teorema del Muestreo señales continuas | 8C | Pendiente | [Verificado](#apartado-510) | Justificar la separación de réplicas espectrales para una señal limitada en banda. |
+| 5.10.1 | 120 | Transformada de Fourier de una señal periódica | 8C | Pendiente | [Verificado](#apartado-5101) | Relacionar coeficientes de serie con líneas espectrales y sus unidades. |
+| 5.10.2 | 121 | Transformada de Fourier de un Tren de Pulsos | 8C | Pendiente | [Verificado](#apartado-5102) | Calcular el periodo recíproco del tren de impulsos y distinguirlo de la DFT finita. |
+| 5.10.3 | 123 | Señal Muestreada en el Tiempo | 8C | Pendiente | [Verificado](#apartado-5103) | Mostrar cómo se superponen réplicas al aumentar el intervalo de muestreo. |
+| 5.10.4 | 124 | Integración de la señal continua | 8C | Pendiente | [Verificado](#apartado-5104) | Interpolar mediante sinc truncada y verificar las muestras originales. |
+| 5.10.5 | 125 | Ejemplos | 8C | Pendiente | [Verificado](#apartado-5105) | Medir error entre muestras al cambiar la frecuencia y el ancho de truncamiento. |
 
 ## 6. Coseno y wavelets
 
@@ -1132,3 +1132,126 @@ Las comparaciones reutilizan la convolución de 7C y el motor de Fourier
 de la etapa 8. Las pruebas de regresión de filtrado siguen pasando. No cambia
 el estado de los apartados de muestreo ni de filtrado. Sigue 8C, desde 5.9,
 con el contraste de espectros al diezmar con y sin prefiltro.
+
+## Seguimiento 8C
+
+[PR #25](https://github.com/marting07/image-processing/pull/25) · [Revisión probada d24d198](https://github.com/marting07/image-processing/commit/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3) · [Controles reproducibles](laboratorio-8c.md#controles-reproducibles) · [sampling_examples](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/validation/reference.py#L392) · [Visor de muestreo](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/app/sampling.py) · [Gráficas](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/lab/sampling_study.py)
+
+Los nueve controles de 5.9 a 5.10.5 conservan su clasificación de partida.
+Las 34 pruebas nuevas y las 527 de la suite pasaron a escalas 1× y 2×.
+El recorrido con Ondas RGB comprobó las ocho prácticas. Las guías enlazadas
+detallan las predicciones, las convenciones y los pasos para repetir cada
+ejemplo. Los errores son absolutos y se calculan antes de cuantizar. Se
+verifican exactamente índices y nodos retenidos y se usa una tolerancia
+de 10⁻⁹ para las comparaciones numéricas salvo indicación específica.
+
+<a id="apartado-59"></a>
+
+### 5.9 · Espectros antes y después del diezmado
+
+Pendiente → **Verificado**. En 128 muestras con tonos de 5 y 27
+ciclos y factor 4, el módulo en 5 pasó de 64 a 32 sin prefiltro y a 16 con él.
+Con las longitudes respectivas, las amplitudes fueron 1, 2 y 1. La suma de
+réplicas con fase coincidió para los 14 desfases de M = 2, 4 y 8 a menos de
+2 × 10⁻¹³. En el tablero de 16 × 16 se obtuvo nivel 0 frente a 100, con
+diferencia RMS de 100 en la rejilla de 4 × 4.
+
+[decimate](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/sampling.py#L44) · [reduce_plane](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/decimation.py#L22) · [transform1d](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/fourier.py#L147) · [profile_charts](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/lab/sampling_study.py#L61) · [test_table_5_4](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sampling.py#L17) · [test_prefilter_before_folding](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sampling.py#L28) · [test_folding_with_offset](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sampling.py#L43) · [test_strict_cutoff_and_odd_length](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sampling.py#L60) · [test_checkerboard_alias](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_decimation.py#L14) · [test_rectangular_separable_reference](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_decimation.py#L25) · [test_boundary_and_precision](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_decimation.py#L39) · [test_profile_normalization](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_decimation.py#L49) · [test_grid_replacement_and_return](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sampling_window.py#L36) · [test_active_channel_and_small_region](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sampling_window.py#L59) · [Derivación y experimento](discreto-8c.md#s59)
+
+[Control de imagen y bandas por eje](laboratorio-8c.md#de-la-rejilla-al-error)
+
+<a id="apartado-591"></a>
+
+### 5.9.1 · Nyquist y fase
+
+Pendiente → **Verificado**. El coseno de 7,5 Hz a 30 muestras/s dejó dos
+líneas conjugadas. A 15 muestras/s el pico sin normalizar dio 100, 50 y 0
+para fases 0, π/3 y π/2. A 12,5 muestras/s la secuencia coincidió con la
+de 5 Hz y fase opuesta.
+
+[tone](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/sampling.py#L19) · [transform1d](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/fourier.py#L147) · [nyquist](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/lab/sampling_study.py#L97) · [test_nyquist_phase](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sampling.py#L65) · [test_alias_and_phase](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sampling_window.py#L90) · [Derivación y experimento](discreto-8c.md#s591)
+
+<a id="apartado-592"></a>
+
+### 5.9.2 · Tren discreto
+
+Pendiente → **Verificado**. Con N = 150 y periodo 6 se obtuvieron seis
+líneas de módulo 25 cada 25 casillas. Los desplazamientos 1 y 5 conservaron
+ese módulo. Para la gaussiana con desviación 10, la DFT del producto con
+el tren y la suma de réplicas difirieron menos de 4 × 10⁻¹⁵.
+
+[pulse_train](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/sampling.py#L38) · [transform1d](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/fourier.py#L147) · [comb](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/lab/sampling_study.py#L124) · [test_pulse_spacing_scale_and_shift](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sampling.py#L76) · [test_gaussian_replicas](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sampling.py#L85) · [test_combs_and_copies](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sampling_window.py#L104) · [Derivación y experimento](discreto-8c.md#s592)
+
+<a id="apartado-510"></a>
+
+### 5.10 · Separación de réplicas
+
+Pendiente → **Verificado**. Con B = 8 Hz y tasa 24 Hz quedaron 8 Hz de
+separación. A 16 Hz los triángulos se tocaron en cero. En ambos casos se
+recuperaron las 65 ordenadas de la banda central. A 16 Hz un seno de 8 Hz
+también dio muestras nulas pese a alcanzar uno entre dos nodos.
+
+[replicas](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/replicas.py#L60) · [copies](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/lab/sampling_study.py#L137) · [test_separation_and_touch](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_replicas.py#L12) · [test_nyquist_sine](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_replicas.py#L22) · [Derivación y experimento](replicas-8c.md#s510)
+
+<a id="apartado-5101"></a>
+
+### 5.10.1 · Serie periódica y líneas espectrales
+
+Pendiente → **Verificado**. Para T = 0,25 s la señal de
+referencia produjo líneas en −4, 0 y 4 Hz de pesos j, 3 y −j. La síntesis
+de las líneas en 17 instantes tuvo error inferior a 10⁻¹⁵.
+
+[periodic_lines](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/replicas.py#L23) · [lines](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/lab/sampling_study.py#L150) · [test_periodic_lines](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_replicas.py#L27) · [test_combs_and_copies](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sampling_window.py#L104) · [Derivación y experimento](replicas-8c.md#s5101)
+
+<a id="apartado-5102"></a>
+
+### 5.10.2 · Peine de Dirac y DFT finita
+
+Pendiente → **Verificado**. T = 1/8 s dio una separación de 8 Hz y
+peso 8 s⁻¹ por línea. En cambio, el registro discreto de ocho muestras a 32 Hz
+dio magnitud 2 en los índices pares y cero en los impares.
+
+[comb_lines](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/replicas.py#L40) · [transform1d](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/fourier.py#L147) · [lines](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/lab/sampling_study.py#L150) · [test_comb_and_finite_dft](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_replicas.py#L37) · [Derivación y experimento](replicas-8c.md#s5102)
+
+<a id="apartado-5103"></a>
+
+### 5.10.3 · Superposición de copias
+
+Pendiente → **Verificado**. Al pasar de 24 a 16 y a 12 muestras/s, el
+solape para B = 8 Hz fue 0, 0 y 4 Hz. El error máximo en banda de la suma
+normalizada fue 0, 0 y 0,5 en el barrido de 289 frecuencias.
+
+[replicas](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/replicas.py#L60) · [copies](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/lab/sampling_study.py#L137) · [test_overlap](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_replicas.py#L46) · [test_many_copies](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_replicas.py#L60) · [test_combs_and_copies](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sampling_window.py#L104) · [Derivación y experimento](replicas-8c.md#s5103)
+
+<a id="apartado-5104"></a>
+
+### 5.10.4 · Interpolación sinc truncada
+
+Pendiente → **Verificado**. Error cero en los nodos de −9 a 9
+con radios 1, 2 y 10. Con (1, 2, 3, 4) y posición −0,5, el radio 1 dio
+10/π y el radio 2 restó 10/(3π). Coincidieron los nodos retenidos del perfil
+con desfase.
+
+[sinc](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/sinc.py#L10) · [interpolate](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/sinc.py#L34) · [profile_charts](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/lab/sampling_study.py#L61) · [test_cardinal_kernel_and_periodic_nodes](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sinc.py#L17) · [test_signed_weights_and_wrap](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sinc.py#L24) · [test_profile_and_sparse_spectrum](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sampling_window.py#L75) · [Derivación y experimento](sinc-8c.md#s5104)
+
+<a id="apartado-5105"></a>
+
+### 5.10.5 · Tres ejemplos de las páginas 125 a 128
+
+Pendiente → **Verificado**. El primer ejemplo dio umbrales
+de Nyquist de 4000 y 200 Hz. Para sen²(10πt) las dos DFT de 128 muestras
+tuvieron continua 64 y pares de −32 en 25 y 103 o en 50 y 78.
+Con radios de 4 y 64 el RMSE en 128 puntos medios bajó de 0,040277384 a
+0,003287560 con T = 5/256 s y de 0,070880706 a 0,005776912 con T = 5/128 s.
+En este último caso el código impreso dio 0,886505, 0,928864 y 0,402455
+en T, 1,5T y 2T, como la tabla a seis decimales. En 1,5T el error de la
+ventana fija fue 3,29 × 10⁻⁸, diferente del de la ventana centrada.
+
+[squared_sine](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/sinc.py#L53) · [squared_sine_samples](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/sinc.py#L58) · [printed_interpolate](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/sinc.py#L46) · [interpolate](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/sinc.py#L34) · [transform1d](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/operations/fourier.py#L147) · [sinc_example](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/image_processing/lab/sampling_study.py#L164) · [test_example_1_nyquist](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sinc.py#L50) · [test_example_2_spectra](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sinc.py#L67) · [test_midpoint_rmse](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sinc.py#L75) · [test_example_3_fixed_window](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sinc.py#L90) · [test_sinc_window](https://github.com/marting07/image-processing/blob/d24d19852c7fc9c00ddf48d31b65446ea8bbadb3/tests/test_sampling_window.py#L118) · [Derivación y experimento](sinc-8c.md#s5105)
+
+**Pendientes y límites.** Se cumplieron los nueve criterios de 8C.
+La extensión periódica y el corte ideal son supuestos de la práctica.
+Los recortes y perfiles se inspeccionan sin sustituir la entrada. Se
+reutilizan las señales de 7B y la DFT de 8B, cuyos controles siguen
+pasando sin cambios de estado. Sigue 8D con las transformadas coseno,
+desde 6.1. El flujo óptico permanece en pausa.
