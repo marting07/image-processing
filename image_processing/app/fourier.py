@@ -13,6 +13,7 @@ from image_processing.adapters.images import to_qimage
 from image_processing.app.canvas import canvas_pair
 from image_processing.app.filtering import FilterDialog
 from image_processing.app.fourier_detail import FourierDetail
+from image_processing.app.fourier_study import FourierStudy
 from image_processing.lab.fourier import center_region, regions
 from image_processing.operations.spectrum import frequency_index, signed_frequency
 
@@ -23,6 +24,7 @@ class FourierDialog(QDialog):
         self.setWindowTitle("Visión I · Transformada de Fourier")
         self.resize(1160, 820)
         self.experimenting = experimenting
+        self.study = None
         self.filter_dialog = None
         self.chosen = None
         self.image = image
@@ -134,6 +136,9 @@ class FourierDialog(QDialog):
             if field is self.frequency:
                 layout.addWidget(self.detail)
         layout.addStretch()
+        self.explore = QPushButton("Explorar 8B…")
+        self.explore.clicked.connect(self._explore)
+        layout.addWidget(self.explore)
         return panel
 
     def _fit(self):
@@ -144,6 +149,7 @@ class FourierDialog(QDialog):
         self.progress.setVisible(busy)
         self.cancel.setEnabled(busy)
         self.run.setEnabled(not busy)
+        self.explore.setEnabled(not busy and self.analysis is not None)
         self.filter_button.setEnabled(not busy and self.analysis is not None)
         for control in (self.center, self.log, self.detail, self.u_spin, self.v_spin):
             control.setEnabled(not busy and self.analysis is not None)
@@ -266,6 +272,16 @@ class FourierDialog(QDialog):
             f"\nMagnitud    {abs(value):.7g}\nFase    {angle}"
         )
 
+    def _explore(self):
+        self.study = FourierStudy(self.analysis.plane, self.x, self.y, self.channel.currentText(), self)
+        self.study.finished.connect(self._finish_study)
+        self.study.open()
+
+    def _finish_study(self):
+        self.worker.discard()
+        self.study.deleteLater()
+        self.study = None
+
     def _open_filter(self):
         method = "dft" if self.method.currentData() == "dft" else "fft"
         full = self.analysis.plane.shape == self.image.shape[:2]
@@ -287,6 +303,8 @@ class FourierDialog(QDialog):
             self.accept()
 
     def done(self, result):
+        if self.study is not None:
+            self.study.reject()
         if self.filter_dialog is not None:
             self.filter_dialog.reject()
         super().done(result)

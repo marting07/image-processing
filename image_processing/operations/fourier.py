@@ -4,6 +4,7 @@ from cmath import exp, isfinite
 from collections.abc import Callable
 from concurrent.futures import CancelledError
 from math import tau
+from numbers import Complex
 
 import numpy as np
 
@@ -42,7 +43,7 @@ def _dft(samples, roots, cancelled):
     return result
 
 
-def _fft(samples, roots, cancelled):
+def _fft(samples, roots, cancelled, stages=None):
     """Radix 2 iterativa con diezmado en el tiempo."""
     size = len(samples)
     # Avanzar el índice con acarreo desde el bit más significativo.
@@ -57,6 +58,9 @@ def _fft(samples, roots, cancelled):
         reverse |= bit
         if i < reverse:
             samples[i], samples[reverse] = samples[reverse], samples[i]
+
+    if stages is not None:
+        stages.append(tuple(samples))
 
     # Cada mariposa combina las transformadas de pares e impares.
     span = 2
@@ -74,6 +78,8 @@ def _fft(samples, roots, cancelled):
                 odd = samples[i + half] * roots[j * step]
                 samples[i] = even + odd
                 samples[i + half] = even - odd
+        if stages is not None:
+            stages.append(tuple(samples))
         span *= 2
     return samples
 
@@ -123,3 +129,35 @@ def transform2d(
                 raise ValueError("La transformada contiene valores no finitos.")
             destination[:] = values
     return output
+
+
+def _values(samples):
+    values = []
+    for value in samples:
+        if isinstance(value, bool) or not isinstance(value, Complex):
+            raise TypeError("Se requieren muestras reales o complejas.")
+        if not isfinite(value):
+            raise ValueError("Se requieren muestras finitas.")
+        values.append(complex(value))
+    if not values:
+        raise ValueError("Se necesita al menos una muestra.")
+    return values
+
+
+def transform1d(samples, method="dft", *, inverse=False) -> tuple[complex, ...]:
+    """Un vector es una sola fila. La segunda pasada tiene longitud uno."""
+    row = np.array([_values(samples)], dtype=np.complex128)
+    return tuple(complex(z) for z in transform2d(row, method, inverse=inverse)[0])
+
+
+def fft_stages(samples) -> tuple[tuple[complex, ...], ...]:
+    """Observa la permutación inicial y cada etapa del mismo motor radix 2."""
+    values = _values(samples)
+    n = len(values)
+    if n & (n - 1):
+        raise ValueError("La FFT requiere una potencia de dos.")
+    stages = []
+    _fft(values, _roots(n, False, None), None, stages)
+    if not all(isfinite(z) for z in values):
+        raise ValueError("La transformada contiene valores no finitos.")
+    return tuple(stages)

@@ -4,6 +4,9 @@
 Esta práctica de la unidad 4 de Visión I sigue los apartados 5.2, 5.3,
 5.4, 5.5.12–13, 5.6 y 5.7 de los [apuntes de Félix Calderón](temario.md).
 
+Tras calcular el plano, abre **Explorar 8B…** para estudiar los
+[armónicos del perfil y los ejemplos de Calderón](laboratorio-8b.md).
+
 ## Explorar Lena
 
 1. Abre [Lena local](../README.md#ejecutar-el-laboratorio) y pulsa **Fourier**

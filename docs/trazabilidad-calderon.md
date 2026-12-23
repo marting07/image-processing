@@ -134,45 +134,45 @@ Los identificadores enlazan con archivos de la revisión inicial. Una referencia
 
 | Apartado | Pág. | Tema | Etapa | Estado inicial | Evidencia | Control de cierre |
 | --- | ---: | --- | --- | --- | --- | --- |
-| 5.1 | 75 | Representación de señales periódicas | 8B | Pendiente | — | Reconstruir un periodo por suma de armónicos y comprobar ortogonalidad. |
-| 5.2 | 76 | Cálculo de la Transformada Discreta de Fourier | 8B | Con evidencia | [DFT](#ref-dft) | Comprobar la suma directa sobre un vector representado por una fila. |
-| 5.2.1 | 78 | Implementación de la Transformada de Fourier | 8B | Con evidencia | [DFT](#ref-dft) | Revisar signo de las raíces y normalización de la inversa. |
-| 5.2.2 | 80 | Ejemplo | 8B | Pendiente | — | Reproducir los coeficientes 7, −3i, −3 y 3i del vector de cuatro muestras. |
-| 5.2.3 | 80 | Ejemplo | 8B | Pendiente | — | Descomponer y reconstruir el pulso periódico de nueve muestras. |
-| 5.3 | 82 | Transformada Rápida de Fourier | 8B | Con evidencia | [DFT](#ref-dft) | Contrastar radix 2 con la suma directa para longitudes compatibles. |
-| 5.3.1 | 84 | Ejemplo | 8B | Pendiente | — | Desglosar las mariposas del ejemplo de ocho muestras y contrastarlas con la DFT. |
-| 5.3.2 | 85 | Complejidad | 8B | Pendiente | — | Contar operaciones al duplicar N y explicar N² frente a N log₂ N. |
-| 5.3.3 | 85 | Implementación | 8B | Con evidencia | [DFT](#ref-dft) | Verificar caso base, combinación par e impar y validación de tamaños. |
-| 5.4 | 88 | Transformada de Fourier de algunas funciones interesantes | 8B | Parcial | [DFT](#ref-dft) | Completar pares analíticos, incluyendo el efecto de observar un intervalo finito. |
-| 5.4.1 | 88 | Exponencial Compleja | 8B | Pendiente | — | Situar el pico de una exponencial compleja en su índice entero. |
-| 5.4.2 | 88 | Función seno | 8B | Pendiente | — | Verificar dos picos imaginarios opuestos para un seno alineado con la rejilla. |
-| 5.4.3 | 89 | Función coseno | 8B | Pendiente | — | Verificar dos picos reales iguales para un coseno fuera de continua y Nyquist. |
-| 5.4.4 | 89 | Función impulso unitario | 8B | Con evidencia | [DFT](#ref-dft) | Comprobar magnitud plana y fase de un impulso desplazado. |
-| 5.4.5 | 90 | Constante | 8B | Con evidencia | [DFT](#ref-dft) | Una constante solo aporta continua con amplitud N por el valor de la muestra. |
-| 5.4.6 | 90 | Escalón Unitario | 8B | Pendiente | — | Calcular la DFT del escalón truncado y tratar por separado la continua. |
-| 5.4.7 | 91 | Caja | 8B | Pendiente | — | Comparar el pulso rectangular con la suma geométrica y localizar sus ceros. |
-| 5.4.8 | 92 | Ejemplos | 8B | Pendiente | — | Reproducir las gráficas con fase y magnitud. Explicar la fuga espectral. |
-| 5.5 | 95 | Propiedades de la Transformada Discreta de Fourier | 8B | Parcial | [DFT](#ref-dft) · [FF](#ref-ff) | Completar una prueba por propiedad indicando soporte, convención y factores de escala. |
-| 5.5.1 | 95 | Periodicidad | 8B | Pendiente | — | Comparar el coeficiente k con k más N por suma directa. |
-| 5.5.2 | 97 | Linealidad | 8B | Pendiente | — | Verificar la transformada de una combinación lineal compleja. |
-| 5.5.3 | 97 | Desplazamiento en tiempo | 8B | Parcial | [DFT](#ref-dft) | Generalizar el impulso a un corrimiento circular arbitrario y comprobar su rampa de fase. |
-| 5.5.4 | 98 | Desplazamiento en frecuencia | 8B | Pendiente | — | Modular por una exponencial y verificar la permutación circular del espectro. |
-| 5.5.5 | 98 | Conjugación | 8B | Pendiente | — | Contrastar conjugación temporal con conjugación e inversión espectral. |
-| 5.5.6 | 99 | Inversión en Tiempo | 8B | Pendiente | — | Verificar inversión circular de índices, incluido el origen. |
-| 5.5.7 | 99 | Escalamiento en tiempo | 8B | Pendiente | — | Distinguir reindexado invertible módulo N de diezmado con solapamiento. |
-| 5.5.8 | 100 | Convolución | 8B | Con evidencia | [FF](#ref-ff) · [ESP](#ref-esp) | Comparar convolución circular directa y producto espectral bajo borde periódico. |
-| 5.5.9 | 101 | Multiplicación | 8B | Pendiente | — | Contrastar producto puntual con convolución circular espectral dividida por N. |
-| 5.5.10 | 102 | Diferenciación en Tiempo | 8B | Pendiente | — | Comparar la diferencia periódica con su multiplicador espectral exacto. |
-| 5.5.11 | 103 | Diferenciación en Frecuencia | 8B | Pendiente | — | Derivar el espectro continuo en frecuencia de una secuencia finita y contrastar con diferencias pequeñas. |
-| 5.5.12 | 103 | Propiedades de Simetría de la transformada de Fourier | 8B | Parcial | [DFT](#ref-dft) | Verificar simetría hermítica para datos reales y los índices autoconjugados. |
-| 5.5.13 | 104 | Relación de Parseval | 8B | Con evidencia | [DFT](#ref-dft) | Comprobar igualdad de energías al dividir la espectral por el número de muestras. |
-| 5.5.14 | 105 | Resumen de Propiedades | 8B | Pendiente | — | Vincular cada identidad a una prueba y anotar restricciones y normalización. |
-| 5.6 | 106 | Transformada discreta de Fourier en Dos dimensiones | 8B | Con evidencia | [DFT](#ref-dft) | Verificar ejes y signo en una matriz rectangular, incluida su inversa. |
-| 5.6.1 | 107 | Ejemplo | 8B | Parcial | [DFT](#ref-dft) | Reproducir la matriz del ejemplo por renglones y columnas y mostrar el paso intermedio. |
-| 5.7 | 108 | Implementación de la Transformada Discreta de Fourier en 2D | 8B | Con evidencia | [DFT](#ref-dft) | Contrastar DFT y FFT separables con datos complejos y medir el error de reconstrucción. |
-| 5.7.1 | 111 | Ejemplo | 8B | Pendiente | — | Predecir las dos coordenadas espectrales de un coseno bidimensional. |
-| 5.7.2 | 111 | Ejemplo | 8B | Pendiente | — | Generar filas desplazadas con semilla fija y explicar la recta espectral diagonal. |
-| 5.8 | 113 | Convolución utilizando TF | 8B | Con evidencia | [FF](#ref-ff) · [ESP](#ref-esp) | Comparar la suma espacial y el producto espectral con igual extensión e índices. |
+| 5.1 | 75 | Representación de señales periódicas | 8B | Pendiente | [Verificado](#apartado-51) | Reconstruir un periodo por suma de armónicos y comprobar ortogonalidad. |
+| 5.2 | 76 | Cálculo de la Transformada Discreta de Fourier | 8B | Con evidencia | [DFT](#ref-dft) · [Verificado](#apartado-52) | Comprobar la suma directa sobre un vector representado por una fila. |
+| 5.2.1 | 78 | Implementación de la Transformada de Fourier | 8B | Con evidencia | [DFT](#ref-dft) · [Verificado](#apartado-521) | Revisar signo de las raíces y normalización de la inversa. |
+| 5.2.2 | 80 | Ejemplo | 8B | Pendiente | [Verificado](#apartado-522) | Reproducir los coeficientes 7, −3i, −3 y 3i del vector de cuatro muestras. |
+| 5.2.3 | 80 | Ejemplo | 8B | Pendiente | [Verificado](#apartado-523) | Descomponer y reconstruir el pulso periódico de nueve muestras. |
+| 5.3 | 82 | Transformada Rápida de Fourier | 8B | Con evidencia | [DFT](#ref-dft) · [Verificado](#apartado-53) | Contrastar radix 2 con la suma directa para longitudes compatibles. |
+| 5.3.1 | 84 | Ejemplo | 8B | Pendiente | [Verificado](#apartado-531) | Desglosar las mariposas del ejemplo de ocho muestras y contrastarlas con la DFT. |
+| 5.3.2 | 85 | Complejidad | 8B | Pendiente | [Verificado](#apartado-532) | Contar operaciones al duplicar N y explicar N² frente a N log₂ N. |
+| 5.3.3 | 85 | Implementación | 8B | Con evidencia | [DFT](#ref-dft) · [Verificado](#apartado-533) | Verificar caso base, combinación par e impar y validación de tamaños. |
+| 5.4 | 88 | Transformada de Fourier de algunas funciones interesantes | 8B | Parcial | [DFT](#ref-dft) · [Verificado](#apartado-54) | Completar pares analíticos, incluyendo el efecto de observar un intervalo finito. |
+| 5.4.1 | 88 | Exponencial Compleja | 8B | Pendiente | [Verificado](#apartado-541) | Situar el pico de una exponencial compleja en su índice entero. |
+| 5.4.2 | 88 | Función seno | 8B | Pendiente | [Verificado](#apartado-542) | Verificar dos picos imaginarios opuestos para un seno alineado con la rejilla. |
+| 5.4.3 | 89 | Función coseno | 8B | Pendiente | [Verificado](#apartado-543) | Verificar dos picos reales iguales para un coseno fuera de continua y Nyquist. |
+| 5.4.4 | 89 | Función impulso unitario | 8B | Con evidencia | [DFT](#ref-dft) · [Verificado](#apartado-544) | Comprobar magnitud plana y fase de un impulso desplazado. |
+| 5.4.5 | 90 | Constante | 8B | Con evidencia | [DFT](#ref-dft) · [Verificado](#apartado-545) | Una constante solo aporta continua con amplitud N por el valor de la muestra. |
+| 5.4.6 | 90 | Escalón Unitario | 8B | Pendiente | [Verificado](#apartado-546) | Calcular la DFT del escalón truncado y tratar por separado la continua. |
+| 5.4.7 | 91 | Caja | 8B | Pendiente | [Verificado](#apartado-547) | Comparar el pulso rectangular con la suma geométrica y localizar sus ceros. |
+| 5.4.8 | 92 | Ejemplos | 8B | Pendiente | [Verificado](#apartado-548) | Reproducir las gráficas con fase y magnitud. Explicar la fuga espectral. |
+| 5.5 | 95 | Propiedades de la Transformada Discreta de Fourier | 8B | Parcial | [DFT](#ref-dft) · [FF](#ref-ff) · [Verificado](#apartado-55) | Completar una prueba por propiedad indicando soporte, convención y factores de escala. |
+| 5.5.1 | 95 | Periodicidad | 8B | Pendiente | [Verificado](#apartado-551) | Comparar el coeficiente k con k más N por suma directa. |
+| 5.5.2 | 97 | Linealidad | 8B | Pendiente | [Verificado](#apartado-552) | Verificar la transformada de una combinación lineal compleja. |
+| 5.5.3 | 97 | Desplazamiento en tiempo | 8B | Parcial | [DFT](#ref-dft) · [Verificado](#apartado-553) | Generalizar el impulso a un corrimiento circular arbitrario y comprobar su rampa de fase. |
+| 5.5.4 | 98 | Desplazamiento en frecuencia | 8B | Pendiente | [Verificado](#apartado-554) | Modular por una exponencial y verificar la permutación circular del espectro. |
+| 5.5.5 | 98 | Conjugación | 8B | Pendiente | [Verificado](#apartado-555) | Contrastar conjugación temporal con conjugación e inversión espectral. |
+| 5.5.6 | 99 | Inversión en Tiempo | 8B | Pendiente | [Verificado](#apartado-556) | Verificar inversión circular de índices, incluido el origen. |
+| 5.5.7 | 99 | Escalamiento en tiempo | 8B | Pendiente | [Verificado](#apartado-557) | Distinguir reindexado invertible módulo N de diezmado con solapamiento. |
+| 5.5.8 | 100 | Convolución | 8B | Con evidencia | [FF](#ref-ff) · [ESP](#ref-esp) · [Verificado](#apartado-558) | Comparar convolución circular directa y producto espectral bajo borde periódico. |
+| 5.5.9 | 101 | Multiplicación | 8B | Pendiente | [Verificado](#apartado-559) | Contrastar producto puntual con convolución circular espectral dividida por N. |
+| 5.5.10 | 102 | Diferenciación en Tiempo | 8B | Pendiente | [Verificado](#apartado-5510) | Comparar la diferencia periódica con su multiplicador espectral exacto. |
+| 5.5.11 | 103 | Diferenciación en Frecuencia | 8B | Pendiente | [Verificado](#apartado-5511) | Derivar el espectro continuo en frecuencia de una secuencia finita y contrastar con diferencias pequeñas. |
+| 5.5.12 | 103 | Propiedades de Simetría de la transformada de Fourier | 8B | Parcial | [DFT](#ref-dft) · [Verificado](#apartado-5512) | Verificar simetría hermítica para datos reales y los índices autoconjugados. |
+| 5.5.13 | 104 | Relación de Parseval | 8B | Con evidencia | [DFT](#ref-dft) · [Verificado](#apartado-5513) | Comprobar igualdad de energías al dividir la espectral por el número de muestras. |
+| 5.5.14 | 105 | Resumen de Propiedades | 8B | Pendiente | [Verificado](#apartado-5514) | Vincular cada identidad a una prueba y anotar restricciones y normalización. |
+| 5.6 | 106 | Transformada discreta de Fourier en Dos dimensiones | 8B | Con evidencia | [DFT](#ref-dft) · [Verificado](#apartado-56) | Verificar ejes y signo en una matriz rectangular, incluida su inversa. |
+| 5.6.1 | 107 | Ejemplo | 8B | Parcial | [DFT](#ref-dft) · [Verificado](#apartado-561) | Reproducir la matriz del ejemplo por renglones y columnas y mostrar el paso intermedio. |
+| 5.7 | 108 | Implementación de la Transformada Discreta de Fourier en 2D | 8B | Con evidencia | [DFT](#ref-dft) · [Verificado](#apartado-57) | Contrastar DFT y FFT separables con datos complejos y medir el error de reconstrucción. |
+| 5.7.1 | 111 | Ejemplo | 8B | Pendiente | [Verificado](#apartado-571) | Predecir las dos coordenadas espectrales de un coseno bidimensional. |
+| 5.7.2 | 111 | Ejemplo | 8B | Pendiente | [Verificado](#apartado-572) | Generar filas desplazadas con semilla fija y explicar la recta espectral diagonal. |
+| 5.8 | 113 | Convolución utilizando TF | 8B | Con evidencia | [FF](#ref-ff) · [ESP](#ref-esp) · [Verificado](#apartado-58) | Comparar la suma espacial y el producto espectral con igual extensión e índices. |
 | 5.9 | 114 | Teorema del Muestreo para señales discretas | 8C | Pendiente | — | Comparar espectros antes y después de diezmar con y sin prefiltro. |
 | 5.9.1 | 115 | Teorema del muestreo de Nyquist | 8C | Pendiente | — | Ensayar por encima, en el límite y por debajo de dos veces la frecuencia máxima. Variar la fase. |
 | 5.9.2 | 117 | Transformada Discreta de Fourier de un tren de Pulso | 8C | Pendiente | — | Predecir espaciado y escala de las líneas de un tren periódico de pulsos. |
@@ -801,3 +801,334 @@ Solo la media completa y vigente se puede encadenar. El ejemplo y los
 recortes se limitan a inspección. Las sumas de caja complementan la
 separabilidad de 4.5 y el suavizado de 4.6.1 sin cambiar su estado.
 El siguiente bloque es 8B, Fourier.
+
+## Seguimiento 8B
+
+[PR #24](https://github.com/marting07/image-processing/pull/24) · [Revisión probada 170c3d1](https://github.com/marting07/image-processing/commit/170c3d157f8eefa2af2e0b4981056a5a0c0fcced) · [Comandos](laboratorio-8b.md#controles-reproducibles) · [fourier_examples](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/validation/reference.py#L351) · [Visor](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/app/fourier_study.py) · [Experimentos](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/lab/fourier_study.py)
+
+Se verificaron los 39 controles de 5.1 a 5.8, incluidos los ejemplos.
+Se preservan los estados iniciales de 23 pendientes, 5 parciales y 11 con
+evidencia. Pasaron las 54 pruebas nuevas y el total de 493 a escalas 1× y 2×.
+El recorrido con Ondas RGB comprobó las seis familias del visor. Cada
+guía indica los datos, las predicciones y la forma de repetir la prueba.
+Se mide el módulo de la diferencia compleja antes de cuantizar. Las
+tolerancias son absolutas. Los índices y recuentos se comparan exactamente.
+
+<a id="apartado-51"></a>
+
+### 5.1 · Ortogonalidad y síntesis
+
+Pendiente → **Verificado**. Los cinco tonos dieron 5 en su frecuencia y 0 en las demás. Se recuperó el periodo complejo con error < 10⁻⁹.
+
+[harmonic_sum](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/harmonics.py#L13) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_orthogonality_and_period](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_harmonics.py#L19) · [Derivación y experimento](armonicos-8b.md#s51)
+
+<a id="apartado-52"></a>
+
+### 5.2 · Suma directa en una fila
+
+Con evidencia → **Verificado**. La fila (2+3i, −1, 4i) dio X[0] = 1+7i. Las tres proyecciones coincidieron con la suma escalar a 10⁻⁹.
+
+[transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [transform2d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L87) · [test_direct_row](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_harmonics.py#L30) · [Derivación y experimento](armonicos-8b.md#s52)
+
+<a id="apartado-521"></a>
+
+### 5.2.1 · Raíces y escala
+
+Con evidencia → **Verificado**. Al transformar el mismo impulso en n = 1 se obtuvo (1, −i, −1, i) con la directa y (1, i, −1, −i)/4 con la inversa. Tolerancia 10⁻⁹.
+
+[transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_roots_and_scale](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_harmonics.py#L42) · [Derivación y experimento](armonicos-8b.md#s521)
+
+<a id="apartado-522"></a>
+
+### 5.2.2 · Cuatro muestras
+
+Pendiente → **Verificado**. (1, 4, 1, 1) dio (7, −3i, −3, 3i) y se recuperó con error < 10⁻⁹.
+
+[transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_four_samples](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_harmonics.py#L47) · [test_profile_and_coefficients](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_study.py#L37) · [Derivación y experimento](armonicos-8b.md#s522)
+
+<a id="apartado-523"></a>
+
+### 5.2.3 · Pulso de nueve muestras
+
+Pendiente → **Verificado**. Se verificaron los nueve prefijos a 10⁻⁹, desde la media 5/9 hasta el pulso completo, con X[k] calculado por cosenos.
+
+[harmonic_sum](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/harmonics.py#L13) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_pulse_prefixes](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_harmonics.py#L52) · [Derivación y experimento](armonicos-8b.md#s523)
+
+<a id="apartado-53"></a>
+
+### 5.3 · FFT radix 2
+
+Con evidencia → **Verificado**. Para N = 2, 4, 8, 16, 32 y 64 el error frente a la DFT y el de reconstrucción fueron < 10⁻⁹.
+
+[transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_radix_two_matches_direct](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_harmonics.py#L66) · [Derivación y experimento](armonicos-8b.md#s53)
+
+<a id="apartado-531"></a>
+
+### 5.3.1 · Traza de ocho muestras
+
+Pendiente → **Verificado**. La permutación y las tres etapas de cuatro mariposas coincidieron con el cálculo manual. X[0] = 37 y error frente a la DFT < 10⁻⁹.
+
+[fft_stages](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L153) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_eight_butterflies](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_harmonics.py#L73) · [test_butterflies](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_study.py#L63) · [Derivación y experimento](armonicos-8b.md#s531)
+
+<a id="apartado-532"></a>
+
+### 5.3.2 · Coste al duplicar N
+
+Pendiente → **Verificado**. De 32 a 64 muestras, los productos directos pasan de 1024 a 4096 y las mariposas de 80 a 192. Conteos exactos.
+
+[operation_counts](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/harmonics.py#L28) · [fft_stages](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L153) · [test_doubling_cost](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_harmonics.py#L87) · [Derivación y experimento](armonicos-8b.md#s532)
+
+<a id="apartado-533"></a>
+
+### 5.3.3 · Caso base y mitades
+
+Con evidencia → **Verificado**. N = 1 conservó 2i. La combinación par e impar coincidió a 10⁻⁹ y radix 2 rechazó N = 0, 3 y 9.
+
+[fft_stages](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L153) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_base_split_and_sizes](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_harmonics.py#L95) · [Derivación y experimento](armonicos-8b.md#s533)
+
+<a id="apartado-54"></a>
+
+### 5.4 · Pares analíticos
+
+Parcial → **Verificado**. Los 12 pares de 128 muestras coincidieron con la DFT. Error complejo máximo 1,4 × 10⁻¹² < 10⁻⁹.
+
+[analytic_pair](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_pairs.py#L103) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_catalog](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_pairs.py#L27) · [test_leakage](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_pairs.py#L99) · [Derivación y experimento](pares-8b.md#s54)
+
+<a id="apartado-541"></a>
+
+### 5.4.1 · Exponencial compleja
+
+Pendiente → **Verificado**. Se obtuvo el único pico previsto, X[5] = 128, con error < 10⁻⁹.
+
+[analytic_pair](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_pairs.py#L103) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_exponential](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_pairs.py#L35) · [Derivación y experimento](pares-8b.md#s541)
+
+<a id="apartado-542"></a>
+
+### 5.4.2 · Seno
+
+Pendiente → **Verificado**. Los dos picos previstos en 5 y 123 dieron −64j y 64j con error < 10⁻⁹.
+
+[analytic_pair](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_pairs.py#L103) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_sine](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_pairs.py#L40) · [Derivación y experimento](pares-8b.md#s542)
+
+<a id="apartado-543"></a>
+
+### 5.4.3 · Coseno
+
+Pendiente → **Verificado**. Se observaron solo los picos reales previstos de 64 en 5 y 123 con error < 10⁻⁹.
+
+[analytic_pair](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_pairs.py#L103) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_cosine](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_pairs.py#L46) · [Derivación y experimento](pares-8b.md#s543)
+
+<a id="apartado-544"></a>
+
+### 5.4.4 · Impulso desplazado
+
+Con evidencia → **Verificado**. El impulso en 3 dio módulo 1 y paso de fase −6π/128 rad en toda la rejilla, con error < 10⁻⁹.
+
+[analytic_pair](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_pairs.py#L103) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_impulse](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_pairs.py#L52) · [Derivación y experimento](pares-8b.md#s544)
+
+<a id="apartado-545"></a>
+
+### 5.4.5 · Constante
+
+Con evidencia → **Verificado**. Para a = 2 se obtuvo X[0] = 256 y magnitud < 10⁻⁹ en los otros 127 índices.
+
+[analytic_pair](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_pairs.py#L103) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_constant](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_pairs.py#L59) · [Derivación y experimento](pares-8b.md#s545)
+
+<a id="apartado-546"></a>
+
+### 5.4.6 · Escalón truncado
+
+Pendiente → **Verificado**. Desde n = 32 se obtuvo continua 96 y ceros en los múltiplos positivos de 4, con error < 10⁻⁹.
+
+[analytic_pair](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_pairs.py#L103) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_step](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_pairs.py#L64) · [Derivación y experimento](pares-8b.md#s546)
+
+<a id="apartado-547"></a>
+
+### 5.4.7 · Caja
+
+Pendiente → **Verificado**. La caja centrada dio continua 21 y ningún cero. La de ancho 16 dio los 15 ceros previstos en 8, 16, …, 120 con error < 10⁻⁹.
+
+[analytic_pair](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_pairs.py#L103) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_box](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_pairs.py#L70) · [Derivación y experimento](pares-8b.md#s547)
+
+<a id="apartado-548"></a>
+
+### 5.4.8 · Ejemplos y fuga espectral
+
+Pendiente → **Verificado**. Las tres señales dieron X₁[5] = −64j, X₂[32] = 1+j y X₃[0] = 129 con error < 10⁻⁹. Con 5,5 ciclos hay 128 magnitudes no nulas y máximos de ≈81,4894 en 5 y 6.
+
+[analytic_pair](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_pairs.py#L103) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_examples](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_pairs.py#L82) · [test_leakage](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_pairs.py#L99) · [test_pairs_and_undefined_phase](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_study.py#L76) · [Derivación y experimento](pares-8b.md#s548)
+
+<a id="apartado-55"></a>
+
+### 5.5 · Propiedades de la Transformada Discreta de Fourier
+
+Parcial → **Verificado**. Para el impulso en el origen de longitud 4 se obtuvieron cuatro unos al aplicar la directa y cuatro valores de 1/4 al aplicar la inversa al mismo impulso. Tolerancia 10⁻⁹.
+
+[identity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_identities.py#L121) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_convention](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L20) · [Derivación y experimento](identidades-8b.md#s55)
+
+<a id="apartado-551"></a>
+
+### 5.5.1 · Periodicidad
+
+Pendiente → **Verificado**. X[1] y X[5] dieron −2+2j por suma directa. Tolerancia 10⁻⁹.
+
+[identity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_identities.py#L121) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_periodicity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L31) · [Derivación y experimento](identidades-8b.md#s551)
+
+<a id="apartado-552"></a>
+
+### 5.5.2 · Linealidad
+
+Pendiente → **Verificado**. Con a=1+2j y b=−j la continua dio 12+20j. Tolerancia 10⁻⁹.
+
+[identity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_identities.py#L121) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_linearity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L34) · [Derivación y experimento](identidades-8b.md#s552)
+
+<a id="apartado-553"></a>
+
+### 5.5.3 · Desplazamiento en tiempo
+
+Parcial → **Verificado**. Retardos 3 y −1 con N=4 dieron −2−2j en k=1. Tolerancia 10⁻⁹.
+
+[identity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_identities.py#L121) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_delay](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L37) · [Derivación y experimento](identidades-8b.md#s553)
+
+<a id="apartado-554"></a>
+
+### 5.5.4 · Desplazamiento en frecuencia
+
+Pendiente → **Verificado**. La modulación movió la continua de 10 a k=2. Tolerancia 10⁻⁹.
+
+[identity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_identities.py#L121) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_modulation](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L47) · [Derivación y experimento](identidades-8b.md#s554)
+
+<a id="apartado-555"></a>
+
+### 5.5.5 · Conjugación
+
+Pendiente → **Verificado**. Con (0,j,0,0) se obtuvo (−j,−1,j,1). Tolerancia 10⁻⁹.
+
+[identity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_identities.py#L121) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_conjugation](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L50) · [Derivación y experimento](identidades-8b.md#s555)
+
+<a id="apartado-556"></a>
+
+### 5.5.6 · Inversión en Tiempo
+
+Pendiente → **Verificado**. La inversión conservó el origen y permutó k=1 y 3. Tolerancia 10⁻⁹.
+
+[identity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_identities.py#L121) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_time_reversal](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L53) · [Derivación y experimento](identidades-8b.md#s556)
+
+<a id="apartado-557"></a>
+
+### 5.5.7 · Escalamiento en tiempo
+
+Pendiente → **Verificado**. Escala 2 permutó cinco tonos y con N=4 dio (8,0,−4,0). Insertar ceros duplicó el espectro. Tolerancia 10⁻⁹.
+
+[identity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_identities.py#L121) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_coprime_scale](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L57) · [test_folded_scale](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L63) · [test_zero_insertion](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L67) · [Derivación y experimento](identidades-8b.md#s557)
+
+<a id="apartado-558"></a>
+
+### 5.5.8 · Convolución
+
+Con evidencia → **Verificado**. Con borde circular la continua dio 20j por ambas vías. Tolerancia 10⁻⁹.
+
+[identity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_identities.py#L121) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [convolve](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/sequence_filter.py#L97) · [test_convolution](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L72) · [Derivación y experimento](identidades-8b.md#s558)
+
+<a id="apartado-559"></a>
+
+### 5.5.9 · Multiplicación
+
+Pendiente → **Verificado**. En k=1 el producto dio 8 y la convolución espectral 32/4. Tolerancia 10⁻⁹.
+
+[identity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_identities.py#L121) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [convolve](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/sequence_filter.py#L97) · [test_product](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L75) · [Derivación y experimento](identidades-8b.md#s559)
+
+<a id="apartado-5510"></a>
+
+### 5.5.10 · Diferenciación en Tiempo
+
+Pendiente → **Verificado**. La diferencia periódica de la rampa dio (0,−4,−4,−4). Tolerancia 10⁻⁹.
+
+[identity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_identities.py#L121) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_time_difference](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L78) · [Derivación y experimento](identidades-8b.md#s5510)
+
+<a id="apartado-5511"></a>
+
+### 5.5.11 · Diferenciación en Frecuencia
+
+Pendiente → **Verificado**. En k=0 la diferencia dio 12+2j y la derivada −20j. Error máximo de derivada < 3·10⁻⁹ para N=4.
+
+[identity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_identities.py#L121) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_frequency_difference](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L82) · [test_frequency_derivative](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L85) · [Derivación y experimento](identidades-8b.md#s5511)
+
+<a id="apartado-5512"></a>
+
+### 5.5.12 · Propiedades de Simetría de la transformada de Fourier
+
+Parcial → **Verificado**. Continua 10 y Nyquist −2 reales. Simetría comprobada con N par e impar. Tolerancia 10⁻⁹.
+
+[identity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_identities.py#L121) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_hermitian](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L89) · [Derivación y experimento](identidades-8b.md#s5512)
+
+<a id="apartado-5513"></a>
+
+### 5.5.13 · Relación de Parseval
+
+Con evidencia → **Verificado**. Energía temporal 30, espectral 120/4 y caso complejo 26. Tolerancia 10⁻⁹.
+
+[identity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_identities.py#L121) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_parseval](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L102) · [Derivación y experimento](identidades-8b.md#s5513)
+
+<a id="apartado-5514"></a>
+
+### 5.5.14 · Resumen de Propiedades
+
+Pendiente → **Verificado**. 45 comparaciones de 15 opciones con N=1, 5 y 16 dentro de 10⁻⁹, derivada dentro de 10⁻⁴.
+
+[identity](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_identities.py#L121) · [transform1d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L147) · [test_summary](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_identities.py#L106) · [test_identities_and_singleton](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_study.py#L91) · [Derivación y experimento](identidades-8b.md#s5514)
+
+<a id="apartado-56"></a>
+
+### 5.6 · Ejes y signo
+
+Con evidencia → **Verificado**. La DFT del plano complejo de 2 × 3 dio continua 5+i. Las seis celdas coincidieron con la doble suma y la inversa recuperó las seis muestras a 10⁻¹².
+
+[transform2d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L87) · [test_rectangular_definition](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_planes.py#L16) · [test_small_planes](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_study.py#L54) · [Derivación y experimento](laboratorio-8b.md#s56)
+
+<a id="apartado-561"></a>
+
+### 5.6.1 · Pasada intermedia
+
+Parcial → **Verificado**. La matriz de 2 × 4 dio 2−2i en [1, 1] por filas y −4+4i tras las columnas. Se verificaron ambas matrices completas a 10⁻¹².
+
+[row_pass](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_planes.py#L13) · [transform2d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L87) · [test_example_561](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_planes.py#L27) · [test_matrix_and_replacement](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_study.py#L102) · [Derivación y experimento](laboratorio-8b.md#s561)
+
+<a id="apartado-57"></a>
+
+### 5.7 · Plano complejo de 4 × 8
+
+Con evidencia → **Verificado**. La FFT coincidió con la DFT a 10⁻¹⁰. Las dos inversas recuperaron la matriz compleja a 10⁻¹².
+
+[transform2d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L87) · [row_pass](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_planes.py#L13) · [test_complex_reconstruction](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_planes.py#L37) · [Derivación y experimento](laboratorio-8b.md#s57)
+
+<a id="apartado-571"></a>
+
+### 5.7.1 · Dos picos de un coseno
+
+Pendiente → **Verificado**. El coseno de 128 × 128 dio 8192 en [10, 20] y [118, 108] y cero en el resto a 10⁻⁹. La directa sin escala da N²/2 por pico.
+
+[cosine_plane](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_planes.py#L22) · [transform2d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L87) · [test_cosine_peaks](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_planes.py#L47) · [Derivación y experimento](laboratorio-8b.md#s571)
+
+<a id="apartado-572"></a>
+
+### 5.7.2 · Recta espectral
+
+Pendiente → **Verificado**. Con semilla 5712 y desplazamiento unitario a la derecha, las 4096 posiciones coincidieron con 64 A[u] si v+u es múltiplo de 64 y cero en otro caso a 10⁻⁹.
+
+[shifted_rows](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_planes.py#L32) · [transform2d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L87) · [test_diagonal](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_planes.py#L54) · [Derivación y experimento](laboratorio-8b.md#s572)
+
+<a id="apartado-58"></a>
+
+### 5.8 · Convolución circular y lineal
+
+Con evidencia → **Verificado**. Las matrices de 2 × 3 y 3 × 4 dieron 43 y 1 respectivamente en el origen. La suma directa y la inversa del producto espectral coincidieron a 10⁻¹². El impulso en [1, 1] desplazó ambos ejes y produjo la rampa de fase prevista.
+
+[compare_convolution](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier_planes.py#L52) · [transform2d](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/image_processing/operations/fourier.py#L87) · [test_convolution_support](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_planes.py#L64) · [test_shifted_impulse](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_planes.py#L75) · [test_convolution_and_return](https://github.com/marting07/image-processing/blob/170c3d157f8eefa2af2e0b4981056a5a0c0fcced/tests/test_fourier_study.py#L117) · [Derivación y experimento](laboratorio-8b.md#s58)
+
+**Pendientes y límites.** No queda un control abierto de 8B. Los perfiles
+usan 16 muestras y los recortes llegan a 16 × 16. Solo se inspeccionan.
+Las comparaciones reutilizan la convolución de 7C y el motor de Fourier
+de la etapa 8. Las pruebas de regresión de filtrado siguen pasando. No cambia
+el estado de los apartados de muestreo ni de filtrado. Sigue 8C, desde 5.9,
+con el contraste de espectros al diezmar con y sin prefiltro.

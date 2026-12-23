@@ -252,6 +252,20 @@ reutiliza los coeficientes. Al volver se conserva la entrada activa y el
 último resultado completo. Los datos espectrales no se promueven como
 imágenes de 8 bits.
 
+## Etapa 8B · Experimentos de Fourier
+
+La [práctica](laboratorio-8b.md) reutiliza la DFT de una fila y el mismo
+motor radix 2. La traza opcional conserva la permutación y la salida de
+cada etapa solo al solicitar las mariposas. El [laboratorio](../image_processing/lab/fourier_study.py)
+prepara muestras, predicciones y errores complejos sin depender de Qt.
+
+El [visor](../image_processing/app/fourier_study.py) usa el canal, la región
+y el píxel del análisis vigente. Las series locales tienen hasta 128
+muestras. Los cálculos 2D usan el proceso de trabajo compartido y reciben
+un recorte de hasta 16 × 16 o generan un ejemplo sintético de hasta 128 × 128.
+Al cambiar de caso o cerrar se descarta la respuesta anterior. Los errores
+se muestran en la práctica. Ninguna vista 8B se promueve al experimento.
+
 ## Etapa 9 · Filtrado
 
 El [diálogo de filtrado](../image_processing/app/filtering.py) toma del

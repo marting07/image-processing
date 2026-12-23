@@ -59,8 +59,9 @@ class SignalPlot(QWidget):
         self._xs = ()
         self._marks = ()
         self._selected = None
+        self._omitted = frozenset()
 
-    def set_series(self, xs, traces, xlabel, *, stems=False, selected=None, extent=0):
+    def set_series(self, xs, traces, xlabel, *, stems=False, selected=None, extent=0, omitted=()):
         """Recibe abscisas crecientes y de una a cuatro trazas de igual longitud."""
         if not xs or not 1 <= len(traces) <= len(COLORS) or any(
             len(trace) != len(xs) for trace in traces
@@ -71,6 +72,7 @@ class SignalPlot(QWidget):
         self._traces = traces
         self._xlabel = xlabel
         self._stems = stems
+        self._omitted = frozenset(omitted)
         self._low = min(-extent, *(min(trace) for trace in traces))
         self._high = max(extent, *(max(trace) for trace in traces))
         if self._low == self._high:
@@ -83,7 +85,9 @@ class SignalPlot(QWidget):
             raise IndexError("Muestra fuera de la gráfica.")
         self._selected = index
         description = f"{self._xlabel} · {len(self._xs)} muestras" if self._xs else ""
-        if index is not None:
+        if index is not None and index in self._omitted:
+            description += f" · {self._xs[index]:g} → indefinida"
+        elif index is not None:
             values = ", ".join(f"{trace[index]:g}" for trace in self._traces)
             description += f" · {self._xs[index]:g} → {values}"
         self.setAccessibleDescription(description)
@@ -177,13 +181,17 @@ class SignalPlot(QWidget):
                 stem = QColor(color)
                 stem.setAlpha(60 if dense else 150)
                 painter.setPen(QPen(stem, 1.2))
-                for point in points:
+                for i, point in enumerate(points):
+                    if i in self._omitted:
+                        continue
                     painter.drawLine(QPointF(point.x(), py(0)), point)
             if self._stems or len(columns) == 1:
                 painter.setPen(Qt.PenStyle.NoPen)
                 painter.setBrush(QColor(color))
                 radius = 1.2 if dense else 2.8
-                for point in points:
+                for i, point in enumerate(points):
+                    if i in self._omitted:
+                        continue
                     painter.drawEllipse(point, radius, radius)
             else:
                 painter.setPen(QPen(QColor(color), 1.8))
@@ -199,6 +207,8 @@ class SignalPlot(QWidget):
             x = columns[self._selected]
             painter.setPen(QPen(QColor("#e4ebf5"), 1.2, Qt.PenStyle.DashLine))
             painter.drawLine(QPointF(x, plot.top()), QPointF(x, plot.bottom()))
+            if self._selected in self._omitted:
+                return
             painter.setPen(QPen(QColor(_BACKGROUND), 1.5))
             for trace, color in zip(self._traces, COLORS):
                 painter.setBrush(QColor(color))
