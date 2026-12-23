@@ -5,6 +5,7 @@ QWidget { color:#e4ebf5; font-size:13px; }
 QMainWindow, QDialog, #base { background:#18202b; }
 QLabel { background:transparent; }
 #top { background:#1e2835; border-bottom:1px solid #303b49; }
+#top QPushButton { padding:6px 7px; }
 #brand { font-size:18px; font-weight:700; }
 #heading { font-size:15px; font-weight:600; }
 #value { font-size:14px; font-weight:500; }

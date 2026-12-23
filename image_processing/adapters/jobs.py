@@ -181,3 +181,9 @@ def spatial_study(image, scene, kind, radius, sigma, method, border):
 
     return study(image, scene, kind, radius, sigma, method, border,
                  cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def integral_study(image, scene, rx, ry):
+    from image_processing.lab.integral_study import study
+
+    return study(image, scene, rx, ry, cancelled=_cancel.is_set if _cancel is not None else None)
