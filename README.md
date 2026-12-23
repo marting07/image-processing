@@ -139,6 +139,12 @@ proyecta puntos de una escena a un sensor CCD desde Python, relaciona la
 disparidad con la profundidad, estima P desde puntos 3D–2D y separa de ella
 el centro, K y la rotación. Pulsa **Cámara** para verlo en la interfaz.
 
+**Etapa 12 · Flujo óptico.** Abre **Flujo** para estimar desplazamientos
+locales con Lucas–Kanade. La [práctica con Lena](docs/flujo-optico.md)
+compara uno y tres niveles de pirámide, permite inspeccionar las ecuaciones
+de cada flecha y mide el error frente al movimiento simulado. También puedes
+abrir una secuencia de imágenes y reproducir el campo de cada par.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

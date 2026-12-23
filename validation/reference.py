@@ -787,6 +787,44 @@ def camera(window):
     require(window.experiment.state.result is previous, "La cámara cambió el resultado previo.")
 
 
+def flow(window):
+    previous = window.experiment.state.result
+    window.flow_button.click()
+    dialog = window.flow
+    try:
+        wait(window.worker, "el flujo óptico")
+        data = dialog.data
+        require(data is not None and len(data.vectors) == 961
+                and data.evaluated > 0.75 * len(data.vectors) and data.mean_error < 1,
+                "Revisa la cobertura y el error del campo con giro.")
+        dialog.truth.click()
+        dialog.rejected.click()
+        dialog.scale.setValue(3)
+        require(dialog.data is data, "La visualización cambió los vectores.")
+        dialog.tx.setValue(4)
+        dialog.ty.setValue(-3)
+        dialog.angle.setValue(0)
+        dialog.run.click()
+        wait(window.worker, "la traslación con Lucas–Kanade")
+        data = dialog.data
+        require(data is not None and data.evaluated > 0.85 * len(data.vectors)
+                and data.mean_error < 0.1, "Falló la traslación local.")
+        dialog.canvas.pixelSelected.emit(256, 256)
+        p = dialog.selected
+        require(p.status == "ok" and abs(p.u - 4) < 0.01 and abs(p.v + 3) < 0.01
+                and p.history[-1].level == 0, "Revisa el vector central y sus iteraciones.")
+        dialog.count.setValue(3)
+        dialog.run.click()
+        wait(window.worker, "la secuencia simulada")
+        dialog.next.click()
+        require(len(dialog.results) == 2 and dialog.data is dialog.results[1]
+                and all(field.mean_error < 0.1 for field in dialog.results),
+                "Revisa el campo de cada par de la secuencia.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "Flujo modificó el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -835,6 +873,8 @@ def main():
             stereo(window)
         with practice("11B · Cámara y calibración"):
             camera(window)
+        with practice("12 · Flujo óptico y Lucas–Kanade"):
+            flow(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

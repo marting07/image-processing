@@ -15,6 +15,7 @@ from image_processing.app.camera import CameraDialog
 from image_processing.app.canvas import ImageCanvas
 from image_processing.app.comparison import Comparison
 from image_processing.app.experiment import ExperimentPanel
+from image_processing.app.flow import FlowDialog
 from image_processing.app.fourier import FourierDialog
 from image_processing.app.inspector import Inspector
 from image_processing.app.integral import IntegralDialog
@@ -92,15 +93,18 @@ class MainWindow(QMainWindow):
         bar.addWidget(self.registration_button)
         self.stereo_button = button("Estéreo", self._open_stereo, "Ctrl+T")
         bar.addWidget(self.stereo_button)
+        self.flow_button = button("Flujo", partial(self._open_study, FlowDialog), "Ctrl+K")
+        bar.addWidget(self.flow_button)
         self.camera_button = button("Cámara", partial(self._open_study, CameraDialog), "Ctrl+M")
         bar.addWidget(self.camera_button)
         if DEMO_PATH.is_file():
             bar.addWidget(button("Lena", self.start_demo))
         self.pattern_button = button("Generar patrón", self.choose_pattern, "Ctrl+N")
         bar.addWidget(self.pattern_button)
-        open_button = button("Abrir imagen", self.choose_image, "Ctrl+O")
-        open_button.setObjectName("primary")
-        bar.addWidget(open_button)
+        self.open_button = button("Abrir imagen", self.choose_image, "Ctrl+O")
+        self.open_button.setObjectName("primary")
+        bar.addWidget(self.open_button)
+        self.bar = bar
         layout.addWidget(top)
 
         self.pages = QStackedWidget()
@@ -169,13 +173,25 @@ class MainWindow(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        label = "Patrón" if event.size().width() < 1040 else "Generar patrón"
-        if self.pattern_button.text() != label:
-            shortcut = self.pattern_button.shortcut()
-            self.pattern_button.setText(label)
-            self.pattern_button.setShortcut(shortcut)
-        self.brand.setVisible(event.size().width() >= 1160)
-        self.section.setVisible(event.size().width() >= 1380)
+        # Medir el contenido evita depender del ancho de cada tipografía.
+        for section, brand, compact in ((True, True, False), (False, True, False),
+                                        (False, False, False), (False, False, True)):
+            self.section.setVisible(section)
+            self.brand.setVisible(brand)
+            self._shorten(compact)
+            needed = self.bar.minimumSize().width()
+            if needed <= event.size().width():
+                return
+        self.setMinimumWidth(needed)
+
+    def _shorten(self, compact):
+        self.bar.setSpacing(3 if compact else 6)
+        for control, label in ((self.pattern_button, "Patrón" if compact else "Generar patrón"),
+                               (self.open_button, "Abrir" if compact else "Abrir imagen")):
+            if control.text() != label:
+                shortcut = control.shortcut()
+                control.setText(label)
+                control.setShortcut(shortcut)
 
     def _analysis_input(self):
         experimenting = self.pages.currentWidget() is self.experiment
@@ -211,6 +227,10 @@ class MainWindow(QMainWindow):
     @property
     def camera(self):
         return self._study if isinstance(self._study, CameraDialog) else None
+
+    @property
+    def flow(self):
+        return self._study if isinstance(self._study, FlowDialog) else None
 
     def _open_registration(self):
         self._open_study(RegistrationDialog)
@@ -335,6 +355,7 @@ class MainWindow(QMainWindow):
         self.filters_button.setEnabled(session is not None)
         self.registration_button.setEnabled(session is not None)
         self.stereo_button.setEnabled(session is not None)
+        self.flow_button.setEnabled(session is not None)
         self.camera_button.setEnabled(session is not None)
         self.pages.setEnabled(True)
         self.inspector.setEnabled(session is not None)
@@ -421,6 +442,7 @@ class MainWindow(QMainWindow):
         self.filters_button.setEnabled(False)
         self.registration_button.setEnabled(False)
         self.stereo_button.setEnabled(False)
+        self.flow_button.setEnabled(False)
         self.camera_button.setEnabled(False)
         self.status.setText(message)
 

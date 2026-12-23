@@ -237,7 +237,7 @@ class RegistrationDialog(QDialog):
             sy=self.sy.value() / 100, angle=self.angle.value(), shear_x=self.shear.value(),
         )
         args = self.image, self.original_size, truth, self.path
-        self.worker.submit(jobs.registration_pair, args, self._estimate)
+        self.worker.submit(jobs.motion_pair, args, self._estimate)
 
     def _estimate(self, pair):
         try:

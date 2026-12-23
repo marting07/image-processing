@@ -3,7 +3,8 @@
 La revisión de v0.1.0 cubre el visor, el encadenamiento explícito, la
 intensidad, las vecindades y la geometría. A partir de la etapa 7 el
 recorrido añade convolución y correlación. Las etapas 8 y 9 incorporan
-Fourier y filtrado. Las etapas 10 y 11 añaden registro afín y estereoscopía. Registra el commit probado,
+Fourier y filtrado. Las etapas 10 a 12 añaden registro afín, estereoscopía
+y flujo óptico. Registra el commit probado,
 el sistema, las versiones y cualquier fallo antes de decidir la publicación.
 
 ## Empezar en un entorno limpio
@@ -68,6 +69,7 @@ python -B -m image_processing
 | [Cámara 11B](camara-11b.md) | Comprobar d = fB/Z, predecir puntos reservados, reproducir el centro de 9.4.5 y rechazar la escena plana. | Cambiar giro y distancia, inspeccionar un punto y ampliar los residuos. |
 | [Registro](registro.md) | Recuperar el movimiento combinado con error de esquina inferior a 0,3 px, cobertura mayor al 90 % y RMSE final menor a un cuarto del inicial. Comprobar la traslación con Gauss–Newton. | Alternar diferencias, ampliar ×8, revisar las matrices y seguir el error por nivel. |
 | [Estereoscopía](estereoscopia.md) | Exigir cobertura evaluada superior al 90 % y MAE inferior a 0,05 px en dos planos. Duplicar la base y comprobar Z. Verificar el plano único con SSD. | Revisar la columna derecha, los costes y las zonas sin correspondencia. |
+| [Flujo óptico](flujo-optico.md) | Con giro y traslación, evaluar más del 75 % de la rejilla con EPE menor a 1 px. Para (4, −3) sin giro, superar el 85 % con EPE menor a 0,1 px y comprobar el vector central. Repetir con tres fotogramas y el mismo límite de EPE en cada par. | Comparar uno y tres niveles, reproducir una secuencia, activar descartes y revisar las ecuaciones de una flecha. |
 
 La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
 de 641 columnas. Un impulso que queda entre centros de la vista previa

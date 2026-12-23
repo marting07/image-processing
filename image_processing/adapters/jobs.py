@@ -136,7 +136,7 @@ def _second_image(path, original_size):
     return region(image)
 
 
-def registration_pair(reference, original_size, truth, path):
+def motion_pair(reference, original_size, truth, path):
     from image_processing.lab.registration import prepare
 
     moving = _second_image(path, original_size) if path else None
@@ -263,3 +263,22 @@ def membrane(plane, spectrum, weight, method):
 
     return study(plane, spectrum, weight, method,
                  cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def flow_frames(reference, original_size, motion, count, paths):
+    """Simula desde la referencia, añade un segundo archivo o lee la secuencia completa."""
+    from image_processing.adapters.sequence import read_frames
+    from image_processing.lab.flow import consecutive, simulate
+
+    cancelled = _cancel.is_set if _cancel is not None else None
+    if not paths:
+        return consecutive(simulate(reference, motion, count, cancelled=cancelled), motion)
+    if len(paths) == 1:
+        return (motion_pair(reference, original_size, None, paths[0]),)
+    return consecutive(read_frames(paths, cancelled=cancelled))
+
+
+def optical_flow(pair, options):
+    from image_processing.lab.flow import analyze
+
+    return analyze(pair, options, cancelled=_cancel.is_set if _cancel is not None else None)
