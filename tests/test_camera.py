@@ -4,12 +4,12 @@ import math
 import unittest
 
 from image_processing.operations.camera import (
-    Sensor, camera_matrix, compose, intrinsics, pinhole, pixel_index, principal_axis,
-    principal_point, project,
+    Sensor, camera_center, camera_matrix, compose, decompose, intrinsics, pinhole,
+    pixel_index, principal_axis, principal_point, project, rq,
 )
 from image_processing.operations.depth import distance
 from image_processing.operations.homography import reprojection_rmse
-from image_processing.operations.matrix import IDENTITY
+from image_processing.operations.matrix import IDENTITY, affine, multiply
 
 SENSOR = Sensor(640, 480, 6.4, 4.8)
 K = intrinsics(7, SENSOR, (320, 240))
@@ -217,3 +217,83 @@ class ProjectiveCameraTests(unittest.TestCase):
         for rotation in (mirror, ((2, 0, 0), (0, 1, 0), (0, 0, 1))):
             with self.subTest(rotation=rotation), self.assertRaises(ValueError):
                 compose(K, rotation, (0, 0, 0))
+
+
+class CalibrationTests(unittest.TestCase):
+    def assert_close(self, actual, expected, delta=1e-9):
+        for a, b in zip(actual, expected, strict=True):
+            if isinstance(b, (tuple, list)):
+                self.assert_close(a, b, delta)
+            else:
+                self.assertAlmostEqual(a, b, delta=delta)
+
+    def assert_factors(self, m, k, r, delta):
+        self.assertEqual((k[1][0], k[2][0], k[2][1]), (0, 0, 0))
+        self.assertTrue(all(k[i][i] > 0 for i in range(3)))
+        self.assert_close(multiply(r, tuple(zip(*r))), IDENTITY, 1e-12)
+        self.assert_close(multiply(k, r), m, delta)
+        determinant = sum(
+            r[0][i] * (r[1][(i + 1) % 3] * r[2][(i + 2) % 3]
+                       - r[1][(i + 2) % 3] * r[2][(i + 1) % 3])
+            for i in range(3))
+        self.assertAlmostEqual(determinant, 1, delta=1e-12)
+
+    def test_center_projects_to_null_vector(self):
+        for camera, expected in ((FRONT, (0, 0, 0, 1)), (SIDE, (1000, 0, 0, 1))):
+            center = camera_center(camera)
+            self.assert_close(center, expected)
+            self.assert_close(project(camera, center).homogeneous, (0, 0, 0))
+
+    def test_center_at_infinity_and_rank(self):
+        affine_camera = ((2, 0, 0, 5), (0, 2, 0, 7), (0, 0, 0, 1))
+        x, y, z, t = camera_center(affine_camera)
+        self.assert_close((x, y, abs(z), t), (0, 0, 1, 0))
+        repeated = ((1, 0, 0, 0), (1, 0, 0, 0), (0, 0, 1, 0))
+        with self.assertRaises(ValueError):
+            camera_center(repeated)
+        with self.assertRaises(ValueError):
+            decompose(affine_camera)
+
+    def test_rq_properties(self):
+        for m in (IDENTITY, ((2, 1, 3), (0, 4, 5), (0, 0, 6)),
+                  ((0, 0, 1), (0, 1, 0), (-1, 0, 0)),
+                  ((1, 2, 3), (0, 1, 4), (5, 6, 0))):
+            with self.subTest(m=m):
+                k, r = rq(m)
+                self.assert_factors(m, k, r, 1e-12)
+        # Una triangular con diagonal positiva ya está factorizada.
+        self.assert_close(rq(((2, 1, 3), (0, 4, 5), (0, 0, 6)))[1], IDENTITY, 1e-15)
+
+    def test_rq_rejects_singular_and_reflection(self):
+        singular = ((1, 2, 3), (2, 4, 6), (0, 0, 1))
+        mirror = ((-1, 0, 0), (0, 1, 0), (0, 0, 1))
+        for m in (singular, mirror, ((0,) * 3,) * 3):
+            with self.subTest(m=m), self.assertRaises(ValueError):
+                rq(m)
+
+    def test_recovers_known_camera(self):
+        k = intrinsics(7, SENSOR, (300, 200), skew=2)
+        rotation = affine(1, 1, angle=30, centered=False)
+        camera = compose(k, multiply(rotation, TURN), (10, -20, 30))
+        for scale in (1, -5, 1e-200, -1e200):
+            with self.subTest(scale=scale):
+                result = decompose(tuple(tuple(scale * a for a in row) for row in camera))
+                self.assert_close(result.k, k)
+                self.assert_close(result.rotation, multiply(rotation, TURN))
+                self.assert_close(result.center, (10, -20, 30))
+
+    def test_calderon_example(self):
+        # Valores impresos en las páginas 186 y 188, con cuatro a seis cifras.
+        self.assert_close(camera_center(NOTES), (1000, 2000, 1500, 1), 0.02)
+        result = decompose(NOTES)
+        self.assert_close(result.center, (1000, 2000, 1500), 0.02)
+        self.assert_close(
+            result.k,
+            ((468.1648, 91.2251, 300.0001), (0, 427.201, 199.9999), (0, 0, 1)), 2e-3)
+        self.assert_close(
+            result.rotation,
+            ((0.4138, 0.9091, 0.0471), (-0.5733, 0.2201, 0.7892),
+             (0.7071, -0.3535, 0.6124)), 1e-4)
+        m = tuple(row[:3] for row in NOTES)
+        k, r = rq(m)
+        self.assert_factors(m, k, r, 1e-10)

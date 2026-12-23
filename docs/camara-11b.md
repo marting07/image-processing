@@ -1,8 +1,8 @@
 # Cámara 11B · Del punto en la escena al píxel
 
-¿Qué píxel recibe la luz de un punto situado a 3,5 m? Esta primera entrega
-de 11B desarrolla los apartados 9.1 a 9.3 de los apuntes de Félix Calderón
-(pp. 181–184) con el [motor de cámara](../image_processing/operations/camera.py).
+¿Qué píxel recibe la luz de un punto situado a 3,5 m? Las dos primeras
+entregas de 11B desarrollan los apartados 9.1 a 9.4.3 de los apuntes de Félix Calderón
+(pp. 181–186) con el [motor de cámara](../image_processing/operations/camera.py).
 Se trabaja con números pequeños desde Python. El visor interactivo llega en
 una [entrega posterior](#entregas-de-11b).
 
@@ -135,6 +135,82 @@ La diferencia es 700 000/(1000 + t), que vale 700, 350 y 1 px para t = 0,
   (0, 0, 0, 0).
 - El píxel continuo se conserva hasta pedir el índice del sensor.
 
+## Centro de la cámara
+
+**9.4.1.** El centro C es el punto que no tiene imagen: P C = (0, 0, 0). Con
+P de rango tres, la solución es única salvo escala y es el vector singular
+derecho del menor valor singular. `camera_center` reutiliza las
+[rotaciones de Jacobi](../image_processing/operations/nullspace.py) de 5B.
+
+La cuarta columna de P suele ser miles de veces mayor que las otras. Antes
+de resolver se divide cada columna entre su norma (P D, con D diagonal) y se
+recupera C = D v. Si M es regular, se divide entre T y queda (X, Y, Z, 1). Si
+es singular, el centro está en el infinito y queda (X, Y, Z, 0), con signo
+arbitrario. Si el tercer valor singular es menor que 10⁻¹⁰ veces el mayor,
+P no tiene rango tres y se rechaza.
+
+## Descomposición RQ
+
+**9.4.2.** Como M = K R, con K triangular superior y R ortogonal, basta
+encontrar tres giros que anulen los elementos bajo la diagonal:
+M Rx Ry Rz = K y, por tanto, R = Rzᵀ Ryᵀ Rxᵀ. Cada paso parte de la matriz
+que dejó el anterior, aquí llamada A, y usa n = √(a² + b²).
+
+| Giro | Anula | c | s |
+| --- | --- | --- | --- |
+| Rx | A₃₂ | A₃₃/n | −A₃₂/n |
+| Ry | A₃₁ | A₃₃/n | A₃₁/n |
+| Rz | A₂₁ | A₂₂/n | −A₂₁/n |
+
+$$
+R_x=\begin{pmatrix}1&0&0\\0&c&-s\\0&s&c\end{pmatrix},\quad
+R_y=\begin{pmatrix}c&0&s\\0&1&0\\-s&0&c\end{pmatrix},\quad
+R_z=\begin{pmatrix}c&-s&0\\s&c&0\\0&0&1\end{pmatrix}
+$$
+
+Si a y b son cero, ese giro es la identidad. Las tres diagonales de K quedan
+positivas cuando det M > 0. P y −P son la misma cámara, así que `decompose`
+cambia el signo de P si hace falta. Así R es una rotación, con det R = 1, y
+K se normaliza con K₃₃ = 1. `rq` rechaza matrices singulares o con
+determinante negativo.
+
+**Diferencias con la página 185.**
+
+- La tercera matriz aparece como Rx y con entradas cy y 1. Corresponde a Rz,
+  con cz en las dos primeras posiciones de la diagonal y 1 en la tercera.
+- La tabla de arriba toma sy = +A₃₁/n. Con el signo negativo impreso, el
+  elemento (3, 1) no se anula para la Ry de la misma página.
+- Las expresiones impresas de cz y sz dan K₂₂ = −n. Se cambian ambos signos
+  para que la diagonal sea positiva.
+- La matriz M impresa en el ejemplo es la transpuesta de las tres primeras
+  columnas de P. El cálculo usa las columnas de P.
+
+## Ejemplo de la página 185
+
+**9.4.3.** Con las seis cifras impresas de P se obtiene
+
+| Magnitud | Calculado | Impreso |
+| --- | --- | --- |
+| C | (1000,0007, 2000,0020, 1500,0003) | (1000, 2000, 1500) en la p. 186 |
+| K, primera fila | 468,1648, 91,2251, 300,0001 | 468,1648, 91,2251, 300,0001 |
+| K, segunda fila | 0, 427,2010, 199,9999 | 0, 427,201, 199,9999 |
+| R, primera fila | 0,4138, 0,9091, 0,0471 | 0,4138, 0,9091, 0,0471 |
+
+El mayor residuo |K R − M| es menor que 10⁻¹⁰. Las desviaciones de C respecto
+de los enteros vienen del redondeo de P.
+
+```python
+from image_processing.operations.camera import camera_center, decompose
+
+p = ((353.553, 339.645, 277.744, -1.44946e6),
+     (-103.528, 23.3212, 459.607, -632525),
+     (0.707107, -0.353553, 0.612372, -918.559))
+print(camera_center(p))   # (1000.0007, 2000.0020, 1500.0003, 1.0)
+result = decompose(p)
+print(result.k)           # K con K33 = 1
+print(result.rotation)    # R
+```
+
 ## Repetir el experimento
 
 Desde la raíz del repositorio y con el entorno activado:
@@ -164,13 +240,15 @@ python -B -m unittest tests.test_camera -v
 ```
 
 Las [pruebas](../tests/test_camera.py) exigen 10⁻⁹ px en los casos calculados
-a mano, salvo la profundidad reescalada, con 10⁻⁸ mm.
+a mano, salvo la profundidad reescalada, con 10⁻⁸ mm. El ejemplo de la
+página 185 usa las tolerancias propias de sus cifras: 0,02 en C, 0,002 en K
+y 0,0001 en R.
 
 ## Entregas de 11B
 
 | Entrega | Apartados | Contenido |
 | --- | --- | --- |
-| 1 · Modelo | 9.1–9.3 | Pinhole, sensor CCD y propiedades de P. Es esta guía. |
-| 2 · Centro y RQ | 9.4.1–9.4.3 | Centro como espacio nulo de P, RQ por rotaciones y matriz de la página 185. |
+| 1 · Modelo | 9.1–9.3 | Pinhole, sensor CCD y propiedades de P. En esta guía. |
+| 2 · Centro y RQ | 9.4.1–9.4.3 | Centro como espacio nulo de P, RQ por rotaciones y matriz de la página 185. En esta guía. |
 | 3 · Estimación | 9.4, 9.4.4 y 9.4.5 | Sistema 3D–2D normalizado, degeneraciones, puntos reservados y ejemplo de la página 187. |
 | 4 · Visor | 9.1–9.4.5 | Diálogo PyQt6 con escena sintética, correspondencias y recorrido de validación. |

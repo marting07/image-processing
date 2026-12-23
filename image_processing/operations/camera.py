@@ -9,12 +9,14 @@ from dataclasses import dataclass
 import math
 
 from image_processing.operations.matrix import Matrix, finite_real, matrix, multiply
+from image_processing.operations.nullspace import smallest_right_vector
 
 Point = tuple[float, float]
 Vector = tuple[float, float, float]
 Row = tuple[float, float, float, float]
 Camera = tuple[Row, Row, Row]
 _TOL = 1e-12
+_RANK_TOL = 1e-10
 
 
 @dataclass(frozen=True)
@@ -58,6 +60,15 @@ class Projection:
     homogeneous: Vector
     pixel: Point | None
     depth: float | None
+
+
+@dataclass(frozen=True)
+class Calibration:
+    """Factores de P ∝ K R [I | −C], con K₃₃ = 1 y R una rotación."""
+
+    k: Matrix
+    rotation: Matrix
+    center: Vector
 
 
 def _reals(values: Iterable[float], size: int, name: str) -> tuple[float, ...]:
@@ -210,3 +221,72 @@ def project(camera: Camera, point: Iterable[float]) -> Projection:
             world[3] * math.hypot(*p[2][:3])
         )
     return Projection((x, y, w), pixel, depth)
+
+
+def camera_center(camera: Camera) -> Row:
+    """Resuelve P C = 0 con el vector singular derecho mínimo.
+
+    Devuelve (X, Y, Z, 1) si M es regular. Si es singular, el centro está en el
+    infinito y se devuelve (X, Y, Z, 0) unitario, con signo arbitrario.
+    """
+    p = _scaled(camera)
+    # Igualar la norma de las columnas evita que la traslación domine el
+    # sistema. Con D diagonal, P D v = 0 equivale a C = D v.
+    scales = [1 / (math.hypot(*column) or 1.0) for column in zip(*p)]
+    vector, values = smallest_right_vector(
+        [a * s for a, s in zip(row, scales)] for row in p)
+    if values[2] <= _RANK_TOL * values[0]:
+        raise ValueError("P no tiene rango tres y el centro no es único.")
+    x, y, z, t = (v * s for v, s in zip(vector, scales))
+    if _determinant(row[:3] for row in p):
+        return x / t, y / t, z / t, 1.0
+    size = math.hypot(x, y, z)
+    return x / size, y / size, z / size, 0.0
+
+
+def _givens(a: float, b: float) -> tuple[float, float]:
+    """Coseno y seno de (a, b) normalizado. Sin giro si ambos son cero."""
+    size = math.hypot(a, b)
+    return (a / size, b / size) if size else (1.0, 0.0)
+
+
+def rq(m: Matrix) -> tuple[Matrix, Matrix]:
+    """Factoriza M = K R con tres giros, según M Rx Ry Rz = K.
+
+    K es triangular superior con diagonal positiva y R es una rotación, así
+    que se requiere det M > 0.
+    """
+    m = matrix(m)
+    if _determinant(m) <= 0:
+        raise ValueError("RQ requiere una matriz regular de determinante positivo.")
+
+    c, s = _givens(m[2][2], -m[2][1])
+    rx = ((1, 0, 0), (0, c, -s), (0, s, c))
+    a = multiply(m, rx)
+    c, s = _givens(a[2][2], a[2][0])
+    ry = ((c, 0, s), (0, 1, 0), (-s, 0, c))
+    b = multiply(a, ry)
+    c, s = _givens(b[1][1], -b[1][0])
+    rz = ((c, -s, 0), (s, c, 0), (0, 0, 1))
+    k = multiply(b, rz)
+
+    rotations = multiply(multiply(rx, ry), rz)
+    # Los tres elementos anulados solo conservan restos de redondeo.
+    upper = matrix((
+        k[0], (0.0, k[1][1], k[1][2]), (0.0, 0.0, k[2][2]),
+    ))
+    return upper, matrix(zip(*rotations))
+
+
+def decompose(camera: Camera) -> Calibration:
+    """Separa una cámara finita en intrínsecos, rotación y centro."""
+    p = _scaled(camera)
+    sign = _determinant(row[:3] for row in p)
+    if not sign:
+        raise ValueError("Una cámara con M singular no tiene centro finito ni K R.")
+    # P y −P describen la misma cámara. Con det M > 0, R no incluye reflexión.
+    k, rotation = rq(matrix(
+        [math.copysign(1.0, sign) * a for a in row[:3]] for row in p))
+    x, y, z, _ = camera_center(p)
+    return Calibration(
+        matrix([a / k[2][2] for a in row] for row in k), rotation, (x, y, z))
