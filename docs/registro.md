@@ -123,3 +123,5 @@ La [prueba de alineación](../tests/test_alignment.py) reproduce la fila.
 Otras pruebas verifican el [sistema normal](../tests/test_normal_equations.py),
 la [estimación de seis parámetros](../tests/test_registration.py) y el
 [recorrido interactivo](../tests/test_registration_window.py).
+La [práctica 10B](laboratorio-10b.md) contrasta el jacobiano con diferencias
+finitas y muestra cuándo el ajuste termina lejos de la solución.
