@@ -193,21 +193,22 @@ class MainWindow(QMainWindow):
 
     def _fit_bar(self, width):
         # Medir el contenido evita depender del ancho de cada tipografía.
-        for section, brand, compact in ((True, True, False), (False, True, False),
-                                        (False, False, False), (False, False, True)):
+        for section, brand, level in ((True, True, 0), (False, True, 0), (False, False, 0),
+                                      (False, False, 1), (False, False, 2)):
             self.section.setVisible(section)
             self.brand.setVisible(brand)
-            self._shorten(compact)
+            self._shorten(level)
             needed = self.bar.minimumSize().width()
             if needed <= width:
                 return
         self.setMinimumWidth(needed)
 
-    def _shorten(self, compact):
-        self.bar.setSpacing(3 if compact else 6)
-        for control, label in ((self.filters_button, "Filtros" if compact else "Filtros 9D"),
-                               (self.pattern_button, "Patrón" if compact else "Generar patrón"),
-                               (self.open_button, "Abrir" if compact else "Abrir imagen")):
+    def _shorten(self, level):
+        """Junta los botones en el nivel 1 y abrevia también las acciones en el 2."""
+        self.bar.setSpacing(3 if level else 6)
+        for control, label in ((self.filters_button, "Filtros" if level else "Filtros 9D"),
+                               (self.pattern_button, "Patrón" if level > 1 else "Generar patrón"),
+                               (self.open_button, "Abrir" if level > 1 else "Abrir imagen")):
             if control.text() != label:
                 shortcut = control.shortcut()
                 control.setText(label)
