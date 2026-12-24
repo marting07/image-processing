@@ -4,9 +4,9 @@ La primera versión publicada, [v0.1.0](https://github.com/marting07/image-proce
 Computacional I y añade histogramas. Cada etapa tiene su propia solicitud
 de cambios y se verifica sobre el último commit.
 
-## Prioridad actual · Inicio de Visión II
+## Prioridad actual · Unidad 1 de Visión II
 
-**La etapa 13 completa la unidad 6 de Visión I.** Sus [dos entregas](docs/segmentacion.md#entregas-de-la-etapa) cubren el umbral de Otsu con regiones conectadas (13A) y el crecimiento desde semillas (13B). Sigue la [primera unidad de Visión II](#inicio-de-visión-computacional-ii), con puntos y bordes antes de Hough.
+**La etapa 14 desarrolla puntos y líneas.** Sus [cuatro entregas](docs/puntos.md#entregas-de-la-etapa) son puntos con el tensor de estructura (14A), bordes (14B), rectas (14C) y círculos (14D) con la transformada de Hough. Tras 14A sigue 14B, porque Hough vota desde un mapa de bordes. La [etapa 13](docs/segmentacion.md#entregas-de-la-etapa) completó la unidad 6 y con ella Visión I.
 
 La [revisión completa de la matriz](docs/trazabilidad-calderon.md#revisión-completa-antes-de-la-etapa-12) verifica los capítulos 1–9 de los apuntes de Félix Calderón. La etapa 12, flujo óptico de Lucas–Kanade, se cerró en la [PR #16](https://github.com/marting07/image-processing/pull/16). Se mantienen las entregas 0–13. Los sufijos identifican prácticas complementarias, sin renumerar lo publicado.
 
@@ -110,7 +110,11 @@ detalla los cursos y la ruta de reconocimiento posterior.
 
 ## Inicio de Visión Computacional II
 
-La primera unidad incluirá la [transformada de Hough para rectas y círculos](docs/temario.md#hough-en-la-primera-unidad).
-Después de estudiar puntos y bordes, se implementará primero la detección
+La [etapa 14A](docs/puntos.md) detecta puntos con el tensor de estructura. Se
+comprueban los valores propios, las catorce esquinas de una escena conocida y
+el efecto del ruido y de la escala sobre su posición.
+
+La primera unidad incluirá también la [transformada de Hough para rectas y círculos](docs/temario.md#hough-en-la-primera-unidad).
+Después de los bordes de 14B, se implementará primero la detección
 de rectas y después la de circunferencias con radio fijo y variable. Ambas
 prácticas precederán a regularización.

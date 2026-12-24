@@ -513,6 +513,21 @@ pendiente. Los errores del proceso llegan al diálogo activo. La máscara vuelve
 al experimento a través de Segmentar. La [práctica](crecimiento-regiones.md)
 define el orden de admisión y los límites.
 
+## Etapa 14A · Puntos
+
+El [motor](../image_processing/operations/structure_tensor.py) reutiliza los
+núcleos y la convolución por eje de 7D. Separa el tensor, la respuesta y la
+búsqueda de máximos, que solo recibe una matriz y un margen. El
+[laboratorio](../image_processing/lab/corners.py) genera la escena de esquinas
+con el ruido de 13A, clasifica cada ventana y empareja los puntos.
+
+El [diálogo](../image_processing/app/corners.py) encadena dos trabajos en el
+proceso hijo. El primero calcula el tensor y el segundo detecta los puntos.
+Cambiar la respuesta, el umbral, la separación o el contraste repite solo el
+segundo. Seleccionar un píxel lee el tensor vigente y dibuja los gradientes de
+su ventana. La salida es una lista de puntos y no se promueve al experimento. La
+[práctica](puntos.md) define los criterios y los límites.
+
 ## Componentes del laboratorio
 
 El motor puede probarse sin abrir ventanas. La aplicación de escritorio usa Python 3.13 y PyQt6.

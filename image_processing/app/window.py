@@ -14,6 +14,7 @@ from image_processing.adapters.images import IMAGE_FILTER, channel_image, to_qim
 from image_processing.app.camera import CameraDialog
 from image_processing.app.canvas import ImageCanvas
 from image_processing.app.comparison import Comparison
+from image_processing.app.corners import CornersDialog
 from image_processing.app.experiment import ExperimentPanel
 from image_processing.app.flow import FlowDialog
 from image_processing.app.fourier import FourierDialog
@@ -100,6 +101,9 @@ class MainWindow(QMainWindow):
                                           "Ctrl+G")
         self.segmentation_button.setToolTip("Segmentación por umbral y regiones · Ctrl+G")
         bar.addWidget(self.segmentation_button)
+        self.corners_button = button("Puntos", partial(self._open_study, CornersDialog), "Ctrl+P")
+        self.corners_button.setToolTip("Visión II · Puntos y tensor de estructura · Ctrl+P")
+        bar.addWidget(self.corners_button)
         self.camera_button = button("Cámara", partial(self._open_study, CameraDialog), "Ctrl+M")
         bar.addWidget(self.camera_button)
         if DEMO_PATH.is_file():
@@ -249,6 +253,10 @@ class MainWindow(QMainWindow):
         return self._study if isinstance(self._study, SegmentationDialog) else None
 
     @property
+    def corners(self):
+        return self._study if isinstance(self._study, CornersDialog) else None
+
+    @property
     def flow(self):
         return self._study if isinstance(self._study, FlowDialog) else None
 
@@ -377,6 +385,7 @@ class MainWindow(QMainWindow):
         self.stereo_button.setEnabled(session is not None)
         self.flow_button.setEnabled(session is not None)
         self.segmentation_button.setEnabled(session is not None)
+        self.corners_button.setEnabled(session is not None)
         self.camera_button.setEnabled(session is not None)
         self.pages.setEnabled(True)
         self.inspector.setEnabled(session is not None)
@@ -466,6 +475,7 @@ class MainWindow(QMainWindow):
         self.stereo_button.setEnabled(False)
         self.flow_button.setEnabled(False)
         self.segmentation_button.setEnabled(False)
+        self.corners_button.setEnabled(False)
         self.camera_button.setEnabled(False)
         self.status.setText(message)
 

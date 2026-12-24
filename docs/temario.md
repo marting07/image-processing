@@ -6,7 +6,7 @@ Las referencias por sección remiten a los [apuntes de Visión de Félix Calder�
 
 ## Orden de trabajo
 
-La [hoja de ruta](../ROADMAP.md) recoge la recuperación 1B–11B, ya cerrada, y las etapas 12 y 13 de aplicaciones. La [matriz por apartado](trazabilidad-calderon.md) incluye los nueve capítulos de los apuntes. Las tablas de los cursos resumen las prácticas y conservan el orden académico.
+La [hoja de ruta](../ROADMAP.md) recoge la recuperación 1B–11B, ya cerrada, las etapas 12 y 13 de aplicaciones y la etapa 14, con la que empieza Visión II. La [matriz por apartado](trazabilidad-calderon.md) incluye los nueve capítulos de los apuntes. Las tablas de los cursos resumen las prácticas y conservan el orden académico.
 
 ## Visión Computacional I
 
@@ -27,7 +27,7 @@ El [programa IA7721-T](https://escolar.fie.umich.mx/20242024/coordacademia/progr
 
 | Unidad | Práctica propuesta | Cómo comprobarla |
 | --- | --- | --- |
-| 1. Puntos y líneas · 9 h | Calcular derivadas, tensor de estructura y valores propios. Detectar puntos y aplicar la [transformada de Hough para rectas y círculos](#hough-en-la-primera-unidad). | Distinguir una zona uniforme, un borde y una esquina. Recuperar la posición y orientación de una recta, y el centro y radio de una circunferencia. |
+| 1. Puntos y líneas · 9 h | Calcular derivadas, tensor de estructura y valores propios. [Detectar puntos](puntos.md) y aplicar la [transformada de Hough para rectas y círculos](#hough-en-la-primera-unidad). | Distinguir una zona uniforme, un borde y una esquina. Recuperar la posición y orientación de una recta, y el centro y radio de una circunferencia. |
 | 2. Regularización · 9 h | Resolver un mismo problema por Gauss-Seidel, gradiente conjugado y Fourier cuando el modelo y los bordes lo permitan. | Comparar residuos, convergencia y error de reconstrucción. |
 | 3. Flujo óptico · 10 h | Estudiar el método de Horn y su extensión multiescala. | Medir el error del desplazamiento en regiones con textura y sin oclusiones. |
 | 4. Registro · 10 h | Alinear pares deformados mediante modelos afines, proyectivos y no paramétricos. | Reservar puntos de control para medir el error después de la alineación. |

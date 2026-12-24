@@ -872,6 +872,36 @@ def segmentation(window):
     require(window.experiment.state.result is previous, "Segmentar modificó el resultado previo.")
 
 
+def corners(window):
+    previous = window.experiment.state.result
+    window.corners_button.click()
+    dialog = window.corners
+    try:
+        wait(window.worker, "el tensor de la entrada")
+        require(dialog.data is not None and sum(dialog.data.counts) == 512 * 512,
+                "Cada píxel debe ser plano, borde o esquina.")
+        select(dialog.scene, "figures")
+        wait(window.worker, "las esquinas conocidas")
+        for method in ("harris", "minimum"):
+            select(dialog.method, method)
+            wait(window.worker, f"la respuesta {method}")
+            match = dialog.data.match if dialog.data is not None else None
+            require(match is not None and len(match.found) == 14 and not match.extra,
+                    "Se esperan las catorce esquinas y ningún punto en el disco.")
+        dialog.noise.setValue(20)
+        wait(window.worker, "el ruido alto")
+        require(dialog.data is not None and len(dialog.data.match.extra) > 0,
+                "Con ruido alto deben aparecer puntos sobrantes.")
+        dialog.derivative.setValue(1.5)
+        wait(window.worker, "la derivada más ancha")
+        match = dialog.data.match if dialog.data is not None else None
+        require(match is not None and len(match.found) == 14 and not match.extra,
+                "Una derivada más ancha debe retirar los puntos del ruido.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "Puntos modificó el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -924,6 +954,8 @@ def main():
             flow(window)
         with practice("13 · Umbral, regiones y semillas"):
             segmentation(window)
+        with practice("14A · Puntos y tensor de estructura"):
+            corners(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:
