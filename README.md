@@ -145,6 +145,12 @@ compara uno y tres niveles de pirámide, permite inspeccionar las ecuaciones
 de cada flecha y mide el error frente al movimiento simulado. También puedes
 abrir una secuencia de imágenes y reproducir el campo de cada par.
 
+**Etapa 13A · Segmentación.** Pulsa **Segmentar** para elegir un umbral con
+Otsu, agrupar los píxeles conectados y medir cada región. La
+[práctica de segmentación](docs/segmentacion.md) usa figuras de máscara
+conocida para ver qué corrige el área mínima y por qué falla un umbral único
+con luz desigual.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

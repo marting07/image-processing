@@ -484,6 +484,21 @@ sin recalcular. El campo conserva valores fraccionarios. Solo se puede
 encadenar el segundo plano gris completo de un único par tras una estimación
 con vectores válidos. La [práctica](flujo-optico.md) explica los criterios de descarte.
 
+## Etapa 13A · Umbral y regiones
+
+El [umbral de Otsu](../image_processing/operations/otsu.py) solo recibe los 256
+conteos. Las [regiones](../image_processing/operations/components.py) y la
+[coincidencia de máscaras](../image_processing/operations/overlap.py) reciben
+planos de 0 y 255. Los tres motores ignoran la escena y la interfaz. El
+[laboratorio](../image_processing/lab/segmentation.py) genera las figuras con
+el ruido de 9C, reutiliza el umbral de la etapa 3 y prepara las vistas.
+
+El [diálogo](../image_processing/app/segmentation.py) recalcula en el proceso
+hijo al cambiar un parámetro y descarta la respuesta anterior. Seleccionar un
+píxel solo consulta etiquetas y medidas ya calculadas. La máscara filtrada se
+puede encadenar cuando procede de la imagen completa del experimento. La
+[práctica](segmentacion.md) define los empates, la conectividad y los límites.
+
 ## Componentes del laboratorio
 
 El motor puede probarse sin abrir ventanas. La aplicación de escritorio usa Python 3.13 y PyQt6.

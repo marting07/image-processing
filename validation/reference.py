@@ -825,6 +825,36 @@ def flow(window):
     require(window.experiment.state.result is previous, "Flujo modificó el resultado previo.")
 
 
+def segmentation(window):
+    previous = window.experiment.state.result
+    window.segmentation_button.click()
+    dialog = window.segmentation
+    try:
+        wait(window.worker, "la segmentación de la entrada")
+        data = dialog.data
+        require(data is not None and data.level == data.otsu.level
+                and sum(r.area for r in data.components.regions) == np.count_nonzero(data.mask),
+                "Las áreas deben sumar los píxeles blancos.")
+        select(dialog.scene, "shapes")
+        wait(window.worker, "las figuras con ruido")
+        data = dialog.data
+        require(data is not None and data.level == 118 and len(data.components.regions) == 4
+                and data.score.iou > 0.97, "Revisa el umbral y el área mínima.")
+        dialog.noise.setValue(0)
+        select(dialog.connectivity, 4)
+        wait(window.worker, "las figuras sin ruido")
+        data = dialog.data
+        require(data is not None and data.score.iou == 1 and len(data.components.regions) == 5,
+                "Con cuatro vecinos los cuadrados deben separarse.")
+        dialog.slope.setValue(100)
+        wait(window.worker, "la iluminación desigual")
+        require(dialog.data is not None and dialog.data.score.iou < 0.5,
+                "Un umbral único no debe resolver la iluminación desigual.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "Segmentar modificó el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -875,6 +905,8 @@ def main():
             camera(window)
         with practice("12 · Flujo óptico y Lucas–Kanade"):
             flow(window)
+        with practice("13A · Umbral de Otsu y regiones"):
+            segmentation(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

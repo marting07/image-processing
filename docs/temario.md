@@ -6,7 +6,7 @@ Las referencias por sección remiten a los [apuntes de Visión de Félix Calder�
 
 ## Orden de trabajo
 
-La [hoja de ruta](../ROADMAP.md) establece la recuperación 1B–11B antes de continuar con la etapa 12. La [matriz por apartado](trazabilidad-calderon.md) incluye los nueve capítulos de los apuntes. Las tablas de los cursos resumen las prácticas y conservan el orden académico.
+La [hoja de ruta](../ROADMAP.md) recoge la recuperación 1B–11B, ya cerrada, y las etapas 12 y 13 de aplicaciones. La [matriz por apartado](trazabilidad-calderon.md) incluye los nueve capítulos de los apuntes. Las tablas de los cursos resumen las prácticas y conservan el orden académico.
 
 ## Visión Computacional I
 
@@ -19,7 +19,7 @@ El [programa IA7720-T](https://escolar.fie.umich.mx/20242024/coordacademia/progr
 | 3. Convolución y correlación · 10 h | [Desarrollar las sumas discretas](convolucion.md) y ensayar un núcleo asimétrico sobre un impulso. | Comprobar la orientación del núcleo y comparar el cálculo directo con el separable cuando proceda. | Caps. 2–4 |
 | 4. Fourier · 10 h | [Calcular la DFT y su inversa](fourier.md), visualizar magnitud y fase y construir una FFT. | Una constante solo tiene componente continua. Medir el error de reconstrucción y comparar ambas transformadas en tamaños compatibles. | Cap. 5 |
 | 5. Filtrado · 8 h | [Aplicar filtros pasa bajas y pasa altas](filtrado.md) en los dominios espacial y frecuencial. | Un pasa altas ideal anula una constante con borde periódico. Comparar métodos con la misma extensión de borde. | Caps. 5 y 7 |
-| 6. Aplicaciones · 8 h | [Estimar un registro afín](registro.md), [calcular disparidad y profundidad](estereoscopia.md), [estimar flujo óptico local](flujo-optico.md) e introducir segmentación. | Crear pares desplazados y máscaras sintéticas para contrastar alineación, disparidad, movimiento y regiones. | § 8.1 para registro |
+| 6. Aplicaciones · 8 h | [Estimar un registro afín](registro.md), [calcular disparidad y profundidad](estereoscopia.md), [estimar flujo óptico local](flujo-optico.md) y [segmentar por umbral y regiones](segmentacion.md). | Crear pares desplazados y máscaras sintéticas para contrastar alineación, disparidad, movimiento y regiones. | § 8.1 para registro |
 
 ## Visión Computacional II
 
