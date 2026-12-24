@@ -424,7 +424,8 @@ class MainWindow(QMainWindow):
             self.experiment.mapping_dialog.clear(f"Error · {message}")
             return
         if self._study is not None:
-            self._study.clear(f"Error · {message}")
+            dialog = getattr(self._study, "study", None) or self._study
+            dialog.clear(f"Error · {message}")
             return
         if self.fourier is not None:
             dialog = self.fourier.study or self.fourier.filter_dialog or self.fourier

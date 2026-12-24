@@ -499,6 +499,20 @@ píxel solo consulta etiquetas y medidas ya calculadas. La máscara filtrada se
 puede encadenar cuando procede de la imagen completa del experimento. La
 [práctica](segmentacion.md) define los empates, la conectividad y los límites.
 
+## Etapa 13B · Crecimiento de regiones
+
+El [motor](../image_processing/operations/region_growing.py) recibe un plano,
+las semillas y el criterio, y devuelve etiquetas, pasos y medidas. El
+[laboratorio](../image_processing/lab/region_growing.py) aplica antes la
+mediana de 9D y comparte con 13A los colores y la comparación de máscaras.
+
+El [diálogo](../image_processing/app/region_growing.py) se abre desde Segmentar
+con el plano ya calculado y conserva las medianas obtenidas mientras está
+abierto. Cada semilla nueva invalida el resultado y descarta la respuesta
+pendiente. Los errores del proceso llegan al diálogo activo. La máscara vuelve
+al experimento a través de Segmentar. La [práctica](crecimiento-regiones.md)
+define el orden de admisión y los límites.
+
 ## Componentes del laboratorio
 
 El motor puede probarse sin abrir ventanas. La aplicación de escritorio usa Python 3.13 y PyQt6.

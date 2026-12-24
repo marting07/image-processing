@@ -1,6 +1,6 @@
 """Segmentación por umbral con histograma, regiones y medidas de la selección."""
 
-from PyQt6.QtCore import QPointF, QRectF, QSignalBlocker, Qt
+from PyQt6.QtCore import QPointF, QSignalBlocker, Qt
 from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import (
     QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
@@ -8,8 +8,9 @@ from PyQt6.QtWidgets import (
 
 from image_processing.adapters import jobs
 from image_processing.adapters.images import to_qimage
-from image_processing.app.canvas import ImageCanvas
 from image_processing.app.histogram import HistogramView
+from image_processing.app.region_canvas import RegionCanvas, linked_grid
+from image_processing.app.region_growing import RegionGrowingDialog
 from image_processing.app.signal_controls import choice, number
 from image_processing.lab.fourier import center_region
 
@@ -49,25 +50,6 @@ class ThresholdHistogram(HistogramView):
         painter.drawLine(QPointF(x, plot.top()), QPointF(x, plot.bottom()))
 
 
-class RegionCanvas(ImageCanvas):
-    region = None
-
-    def paintEvent(self, event):
-        super().paintEvent(event)
-        if self.region is None:
-            return
-        r, zoom = self.region, self.zoom_factor
-        box = QRectF(self._origin() + QPointF(r.left, r.top) * zoom,
-                     self._origin() + QPointF(r.right + 1, r.bottom + 1) * zoom)
-        center = self._origin() + QPointF(r.x + .5, r.y + .5) * zoom
-        painter = QPainter(self)
-        for color, width in (("#111922", 3), ("#ffffff", 1.5)):
-            painter.setPen(QPen(QColor(color), width))
-            painter.drawRect(box)
-            painter.drawLine(center - QPointF(6, 0), center + QPointF(6, 0))
-            painter.drawLine(center - QPointF(0, 6), center + QPointF(0, 6))
-
-
 class SegmentationDialog(QDialog):
     def __init__(self, image, worker, source, parent, *, experimenting):
         super().__init__(parent)
@@ -79,7 +61,7 @@ class SegmentationDialog(QDialog):
         self.can_chain = experimenting and full
         self.chosen = self.data = None
         self.worker = worker
-        self.pixel = self.shown = None
+        self.pixel = self.shown = self.study = None
         h, w = self.image.shape[:2]
         area = "Completa" if full else "Recorte central"
         self.origin = f"{source}   ·   {area}   ·   {w} × {h}"
@@ -107,6 +89,10 @@ class SegmentationDialog(QDialog):
         self.info = QLabel(objectName="muted")
         head.addWidget(self.info)
         head.addStretch()
+        self.seeds = QPushButton("Semillas 13B…")
+        self.seeds.setAutoDefault(False)
+        self.seeds.clicked.connect(self._open_seeds)
+        head.addWidget(self.seeds)
         for text, action in (("−", "zoom_out"), ("+", "zoom_in"), ("Ajustar", "fit_image")):
             button = QPushButton(text)
             button.setAutoDefault(False)
@@ -152,17 +138,9 @@ class SegmentationDialog(QDialog):
         grid = QGridLayout()
         self.labels = [QLabel(objectName="heading") for _ in range(4)]
         self.frames = tuple(RegionCanvas() for _ in range(4))
-        for i, (label, frame) in enumerate(zip(self.labels, self.frames, strict=True)):
-            frame.setMinimumSize(160, 135)
+        linked_grid(grid, self.labels, self.frames)
+        for frame in self.frames:
             frame.pixelSelected.connect(self._select)
-            grid.addWidget(label, 2 * (i // 2), i % 2)
-            grid.addWidget(frame, 2 * (i // 2) + 1, i % 2)
-            for other in self.frames:
-                if other is not frame:
-                    frame.viewportChanged.connect(other.sync_viewport)
-        for i in (0, 1):
-            grid.setColumnStretch(i, 1)
-            grid.setRowStretch(2 * i + 1, 1)
         body.addLayout(grid, 1)
         side = QWidget()
         side.setFixedWidth(320)
@@ -209,6 +187,7 @@ class SegmentationDialog(QDialog):
         self.stack.setCurrentIndex(1)
         self.summary.setText(message)
         self.promote.setEnabled(False)
+        self.seeds.setEnabled(False)
         self.status.clear()
         self.retry.show()
         self.cancel.hide()
@@ -256,6 +235,7 @@ class SegmentationDialog(QDialog):
         self.stack.setCurrentIndex(0)
         self.cancel.hide()
         self.promote.setEnabled(self.can_chain and not self.known)
+        self.seeds.setEnabled(True)
         if resized:
             self.pixel = size[0] // 2, size[1] // 2
         self._select(*self.pixel)
@@ -330,3 +310,27 @@ class SegmentationDialog(QDialog):
             return
         self.chosen = self.data.mask
         self.accept()
+
+    def _open_seeds(self):
+        if self.known:
+            source = f"Figuras conocidas   ·   Ruido σ {self.noise.value()}   ·   Luz {self.slope.value()}"
+        else:
+            source = f"{self.channel.currentText()}   ·   {self.origin.rpartition('   ·   ')[0]}"
+        self.study = RegionGrowingDialog(self.data.plane, self.data.expected, source, self.worker,
+                                         self.can_chain and not self.known, self)
+        self.study.finished.connect(self._finish_seeds)
+        self.study.open()
+        self.study.calculate()
+
+    def _finish_seeds(self):
+        self.worker.discard()
+        self.chosen = self.study.chosen
+        self.study.deleteLater()
+        self.study = None
+        if self.chosen is not None:
+            self.accept()
+
+    def done(self, result):
+        if self.study is not None:
+            self.study.reject()
+        super().done(result)

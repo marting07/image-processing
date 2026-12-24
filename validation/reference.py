@@ -850,6 +850,23 @@ def segmentation(window):
         wait(window.worker, "la iluminación desigual")
         require(dialog.data is not None and dialog.data.score.iou < 0.5,
                 "Un umbral único no debe resolver la iluminación desigual.")
+        dialog.seeds.click()
+        growing = dialog.study
+        wait(window.worker, "el crecimiento con luz desigual")
+        require(growing.data is not None and growing.data.score.iou == 1,
+                "La media de cada región debe seguir la iluminación.")
+        growing.reject()
+        dialog.noise.setValue(10)
+        wait(window.worker, "la luz desigual con ruido")
+        dialog.seeds.click()
+        growing = dialog.study
+        select(growing.criterion, "neighbor")
+        for tolerance, holds in ((25, True), (30, False)):
+            growing.tolerance.setValue(tolerance)
+            wait(window.worker, f"la tolerancia {tolerance}")
+            iou = growing.data.score.iou if growing.data is not None else None
+            require(iou is not None and (iou > 0.99 if holds else iou < 0.3),
+                    "Revisa el derrame al comparar con el píxel vecino.")
     finally:
         dialog.reject()
     require(window.experiment.state.result is previous, "Segmentar modificó el resultado previo.")
@@ -905,7 +922,7 @@ def main():
             camera(window)
         with practice("12 · Flujo óptico y Lucas–Kanade"):
             flow(window)
-        with practice("13A · Umbral de Otsu y regiones"):
+        with practice("13 · Umbral, regiones y semillas"):
             segmentation(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")

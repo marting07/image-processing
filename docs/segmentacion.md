@@ -13,7 +13,7 @@ sabe qué es un objeto. Esta práctica mide cuándo basta y cuándo falla.
 | Entrega | Contenido | Estado |
 | --- | --- | --- |
 | 13A · Umbral y regiones | Otsu, regiones conectadas, área mínima e intersección sobre unión | Esta práctica |
-| 13B · Crecimiento de regiones | Partir de semillas elegidas en la imagen y crecer por semejanza local | Pendiente |
+| 13B · Crecimiento de regiones | Partir de semillas elegidas en la imagen y crecer por semejanza local | [Práctica con semillas](crecimiento-regiones.md) |
 
 Los apuntes de Calderón no incluyen un apartado de segmentación. La etapa
 responde a la unidad 6 de Visión I del [temario](temario.md). Los métodos por
@@ -37,6 +37,8 @@ fondo vale 80 y los objetos 160. Su máscara se conoce y permite medir el aciert
    a 0,4290. Pasa a **Manual** y busca un valor mejor. Con T = 130 se llega a
    0,8249, el máximo entre los valores pares de 90 a 180. Ningún umbral único
    recupera la máscara, aunque cada figura se distinga a simple vista.
+   Pulsa **Semillas 13B…** para resolver la misma escena con
+   [crecimiento de regiones](crecimiento-regiones.md).
 
 En **Comparación con la máscara conocida**, el blanco es acierto, el naranja
 sobra y el azul falta.

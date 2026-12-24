@@ -4,11 +4,11 @@ La primera versión publicada, [v0.1.0](https://github.com/marting07/image-proce
 Computacional I y añade histogramas. Cada etapa tiene su propia solicitud
 de cambios y se verifica sobre el último commit.
 
-## Prioridad actual · Segmentación
+## Prioridad actual · Inicio de Visión II
 
-**La etapa 13 cierra la unidad 6 de Visión I.** Se divide en [dos entregas](docs/segmentacion.md#entregas-de-la-etapa). 13A cubre umbral de Otsu, regiones conectadas y medida de acierto. 13B añadirá el crecimiento de regiones desde semillas.
+**La etapa 13 completa la unidad 6 de Visión I.** Sus [dos entregas](docs/segmentacion.md#entregas-de-la-etapa) cubren el umbral de Otsu con regiones conectadas (13A) y el crecimiento desde semillas (13B). Sigue la [primera unidad de Visión II](#inicio-de-visión-computacional-ii), con puntos y bordes antes de Hough.
 
-La [revisión completa de la matriz](docs/trazabilidad-calderon.md#revisión-completa-antes-de-la-etapa-12) verifica los capítulos 1–9 de los apuntes de Félix Calderón. La etapa 12, flujo óptico de Lucas–Kanade, se cerró en la [PR #16](https://github.com/marting07/image-processing/pull/16). Se mantienen las entregas 0–12. Los sufijos identifican prácticas complementarias, sin renumerar lo publicado.
+La [revisión completa de la matriz](docs/trazabilidad-calderon.md#revisión-completa-antes-de-la-etapa-12) verifica los capítulos 1–9 de los apuntes de Félix Calderón. La etapa 12, flujo óptico de Lucas–Kanade, se cerró en la [PR #16](https://github.com/marting07/image-processing/pull/16). Se mantienen las entregas 0–13. Los sufijos identifican prácticas complementarias, sin renumerar lo publicado.
 
 La [matriz de trazabilidad](docs/trazabilidad-calderon.md) vincula cada apartado con evidencia en el repositorio, una etapa y una comprobación. La [práctica 1B](docs/representacion.md) verifica las ocho filas de representación. La [práctica 5B](docs/geometria-5b.md) verifica las seis filas de geometría. El [laboratorio 7B](docs/laboratorio-7b.md) verifica los 22 apartados de señales y sistemas. La [práctica 7C](docs/laboratorio-7c.md) verifica los doce apartados de correlación, convolución y respuesta a exponenciales. La [práctica 7D](docs/laboratorio-7d.md) verifica los tres apartados de suavizado y derivadas. La [práctica 7E](docs/laboratorio-7e.md) verifica las dos filas de imágenes integrales, incluido el ejemplo 4.7.1. La [práctica 8B](docs/laboratorio-8b.md) verifica los 39 apartados de Fourier de 5.1 a 5.8. La [práctica 8C](docs/laboratorio-8c.md) verifica los nueve apartados de muestreo de 5.9 a 5.10.5. La [práctica 8D](docs/laboratorio-8d.md) verifica los nueve apartados de coseno de 6.1 a 6.2.5. La [práctica 8E](docs/laboratorio-8e.md) verifica los seis apartados de wavelets de 6.3 a 6.3.5. La [práctica 9B](docs/laboratorio-9b.md) verifica los diez apartados de bandas y orientación de 7.1–7.5.1 y 7.7–7.8. La [práctica 9C](docs/laboratorio-9c.md) verifica el filtro de Wiener de 7.6. La [práctica 9D](docs/laboratorio-9d.md) verifica mediana y morfología de 7.9 y 7.10. La [práctica 9E](docs/laboratorio-9e.md) verifica los siete apartados de membrana y probabilidad de 7.11 a 7.11.6. La [práctica 10B](docs/laboratorio-10b.md) revalida el registro afín de 8.1. La [práctica 11B](docs/camara-11b.md) verifica los nueve apartados de cámara de 9.1 a 9.4.5. Cada bloque admite varias entregas pequeñas. Cuando un apartado ya tenga evidencia, reutilizarla y comprobarla antes de escribir más código.
 
@@ -40,7 +40,7 @@ Estos criterios se cumplieron en la revisión citada. Se conservan como referenc
 3. Usar casos sintéticos deterministas en las pruebas y Lena local como referencia visual donde tenga sentido. Mantener la entrada original, el modo independiente y el encadenamiento explícito. Evitar incorporar imágenes privadas al repositorio.
 4. Verificar en la revisión candidata que cada fila tenga evidencia enlazada y resultado registrado, incluidas las adaptaciones. Resolver los pendientes y parciales. Ejecutar la suite y revisar el estado de CI. Documentar la revisión usada antes de reanudar flujo.
 
-Con Lucas–Kanade integrado, queda completar la segmentación de Visión I. En Visión II se conservan tensor de estructura, puntos y Hough para rectas y círculos antes de regularización, seguidos de flujo de Horn y multiescala, registro y segmentación avanzada. El reconocimiento general y facial sigue en el tercer plan. El laplaciano de gaussiana (LoG) se estudia en 4.6.2. Sobel, Prewitt, Roberts y Canny son extensiones didácticas posibles de 7D y Visión II, sin atribuirles apartados propios en este índice.
+Con Lucas–Kanade y la segmentación termina Visión I. En Visión II se conservan tensor de estructura, puntos y Hough para rectas y círculos antes de regularización, seguidos de flujo de Horn y multiescala, registro y segmentación avanzada. El reconocimiento general y facial sigue en el tercer plan. El laplaciano de gaussiana (LoG) se estudia en 4.6.2. Sobel, Prewitt, Roberts y Canny son extensiones didácticas posibles de 7D y Visión II, sin atribuirles apartados propios en este índice.
 
 ## Historial de entregas
 
@@ -103,8 +103,9 @@ movimientos opuestos, la cobertura y el error de los destinos estimados.
 
 La [etapa 13](docs/segmentacion.md) separa objetos por intensidad. En 13A se
 comprueban el umbral de Otsu, la conectividad, el área mínima y la
-intersección sobre unión con una máscara conocida. Falta 13B, crecimiento de
-regiones, para cerrar la unidad. El [temario](docs/temario.md)
+intersección sobre unión con una máscara conocida. En
+[13B](docs/crecimiento-regiones.md) las regiones crecen desde semillas y se
+contrastan tres criterios de semejanza con luz desigual. El [temario](docs/temario.md)
 detalla los cursos y la ruta de reconocimiento posterior.
 
 ## Inicio de Visión Computacional II
