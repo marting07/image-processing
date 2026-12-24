@@ -39,6 +39,7 @@ class Study(NamedTuple):
     found: int
     region_view: np.ndarray
     detail_view: np.ndarray
+    expected: np.ndarray | None
     score: Overlap | None
 
 
@@ -89,6 +90,25 @@ def _source(image, channel, cancelled):
     return extract_channel(image, ("r", "g", "b").index(channel))
 
 
+def label_views(plane, labels, expected, *, cancelled=None):
+    """Máscara, color por región y detalle. expected None aísla el objeto en gris."""
+    mask = np.empty(plane.shape, dtype=np.uint8)
+    region_view = np.empty((*plane.shape, 3), dtype=np.uint8)
+    detail_view = np.empty((*plane.shape, 3), dtype=np.uint8)
+    for y in _rows(plane.shape[0], cancelled):
+        for x in range(plane.shape[1]):
+            label = int(labels[y, x])
+            mask[y, x] = 255 if label else 0
+            region_view[y, x] = PALETTE[(label - 1) % len(PALETTE)] if label else EMPTY
+            if expected is None:
+                detail_view[y, x] = int(plane[y, x]) if label else EMPTY
+            elif expected[y, x]:
+                detail_view[y, x] = COMMON if label else MISSING
+            else:
+                detail_view[y, x] = EXTRA if label else EMPTY
+    return mask, region_view, detail_view
+
+
 def study(image, channel, scene, noise, slope, level, dark, connectivity, minimum,
           *, cancelled=None) -> Study:
     """Segmenta la entrada o la escena de figuras. level None solicita Otsu."""
@@ -112,20 +132,7 @@ def study(image, channel, scene, noise, slope, level, dark, connectivity, minimu
     found = connected_components(binary, connectivity, cancelled=cancelled)
     kept = keep_large(found, minimum, cancelled=cancelled)
 
-    mask = np.empty(plane.shape, dtype=np.uint8)
-    region_view = np.empty((*plane.shape, 3), dtype=np.uint8)
-    detail_view = np.empty((*plane.shape, 3), dtype=np.uint8)
-    for y in _rows(plane.shape[0], cancelled):
-        for x in range(plane.shape[1]):
-            label = int(kept.labels[y, x])
-            mask[y, x] = 255 if label else 0
-            region_view[y, x] = PALETTE[(label - 1) % len(PALETTE)] if label else EMPTY
-            if expected is None:
-                detail_view[y, x] = int(plane[y, x]) if label else EMPTY
-            elif expected[y, x]:
-                detail_view[y, x] = COMMON if label else MISSING
-            else:
-                detail_view[y, x] = EXTRA if label else EMPTY
+    mask, region_view, detail_view = label_views(plane, kept.labels, expected, cancelled=cancelled)
     score = None if expected is None else overlap(mask, expected, cancelled=cancelled)
     return Study(plane, counts, automatic, level, binary, mask, kept, len(found.regions),
-                 region_view, detail_view, score)
+                 region_view, detail_view, expected, score)

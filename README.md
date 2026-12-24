@@ -151,6 +151,11 @@ Otsu, agrupar los píxeles conectados y medir cada región. La
 conocida para ver qué corrige el área mínima y por qué falla un umbral único
 con luz desigual.
 
+**Etapa 13B · Semillas.** En **Segmentar → Semillas 13B…** pulsa la imagen
+para colocar semillas y observa cómo crece cada región. La
+[práctica de crecimiento](docs/crecimiento-regiones.md) compara tres criterios
+de semejanza y muestra cuándo una región se derrama sobre el fondo.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

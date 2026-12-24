@@ -289,3 +289,10 @@ def segmentation(image, channel, scene, noise, slope, level, dark, connectivity,
 
     return study(image, channel, scene, noise, slope, level, dark, connectivity, minimum,
                  cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def region_growing(plane, expected, working, size, seeds, criterion, tolerance, connectivity):
+    from image_processing.lab.region_growing import study
+
+    return study(plane, expected, working, size, seeds, criterion, tolerance, connectivity,
+                 cancelled=_cancel.is_set if _cancel is not None else None)
