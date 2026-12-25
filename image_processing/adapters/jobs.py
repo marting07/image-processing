@@ -434,3 +434,18 @@ def multiscale_flow(field, alpha, levels, warps, passes, tolerance, limit):
 
     return detect(field, alpha, levels, warps, passes, tolerance, limit,
                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def parametric_field(image, scene, paths, noise, motion):
+    from image_processing.lab.parametric_registration import prepare
+
+    cancelled = _cancel.is_set if _cancel is not None else None
+    frames = _central_frames(paths, cancelled) if scene == "frames" else ()
+    return prepare(image, scene, frames, noise, motion, cancelled=cancelled)
+
+
+def parametric_registration(field, levels, limit):
+    from image_processing.lab.parametric_registration import detect
+
+    return detect(field, levels, limit,
+                  cancelled=_cancel.is_set if _cancel is not None else None)

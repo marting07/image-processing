@@ -81,6 +81,7 @@ python -B -m image_processing
 | [Bordes conservados 15C](bordes-conservados.md) | Con σ = 20, λ = 5 y δ = 5, el modelo convexo debe converger sin aumentar la energía y dejar el RMSE junto a los contornos por debajo del 60 % del de la membrana. | Comparar las conexiones de un píxel de borde con las de uno interior y cambiar de modelo. |
 | [Flujo de Horn 16A](flujo-horn.md) | Con un desplazamiento (1, −0,5), α = 10 y suavizado previo 2, el gradiente conjugado debe converger con un error medio menor que el 15 % del campo nulo. | Pulsar una zona lisa y un contorno, comparar los dos métodos y abrir dos fotogramas propios. |
 | [Horn multiescala 16B](flujo-multiescala.md) | Con (8, −5) px y giro de 2°, tres niveles deben dejar un error medio menor que el 6 % del campo nulo. | Comparar uno y tres niveles y abrir dos fotogramas propios. |
+| [Registro proyectivo 17A](registro-proyectivo.md) | Con perspectiva de 10 % y 5 %, el modelo proyectivo debe dejar menos de 0,05 px en los puntos de control y el afín, más de 2 px. | Cambiar el modelo mostrado, quitar la perspectiva y abrir dos imágenes propias. |
 
 La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
 de 641 columnas. Un impulso que queda entre centros de la vista previa
