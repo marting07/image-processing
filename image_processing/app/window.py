@@ -76,7 +76,7 @@ class MainWindow(QMainWindow):
         self.brand = QLabel("Image Processing", objectName="brand")
         bar.addWidget(self.brand)
         bar.addSpacing(12)
-        self.section = QLabel("Visión I   /   Del archivo al píxel", objectName="muted")
+        self.section = QLabel("Del archivo al píxel", objectName="muted")
         bar.addWidget(self.section)
         bar.addStretch()
         self.experiment_button = button("Experimentos", self._toggle_experiment, "Ctrl+E")
@@ -374,7 +374,7 @@ class MainWindow(QMainWindow):
             self.experiment.stop()
             self.pages.setCurrentWidget(self.inspection)
             self.experiment_button.setText("Experimentos")
-            self.section.setText("Visión I   /   Del archivo al píxel")
+            self.section.setText("Del archivo al píxel")
         self.experiment_button.setShortcut(QKeySequence("Ctrl+E"))
         self._sync()
 
