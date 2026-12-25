@@ -74,6 +74,7 @@ python -B -m image_processing
 | [Semillas 13B](crecimiento-regiones.md) | Con luz desigual y sin ruido, IoU = 1 con la media y τ = 30. Con σ = 10 y el píxel vecino, IoU mayor que 0,99 con τ = 25 y menor que 0,3 con τ = 30. | Añadir y quitar semillas, seguir el orden de crecimiento y encadenar la máscara. |
 | [Puntos 14A](puntos.md) | Clasificar los 512 × 512 píxeles de la entrada. Con σ = 10, hallar las 14 esquinas sin sobrantes con Harris y Shi–Tomasi. Con σ = 20 deben aparecer sobrantes y desaparecer con derivada σ = 1,5. | Seleccionar una zona plana, un borde y una esquina, y comparar la nube de gradientes con λ₁ y λ₂. |
 | [Bordes 14B](bordes.md) | Con σ = 10, cubrir todo el contorno con cuatro trazos y sin sobrantes. Con σ = 20 y umbral alto 20, la histéresis debe subir la cobertura de menos del 80 % a más del 99 %. | Seleccionar un borde, comparar sus vecinos con el perfil y encadenar la máscara. |
+| [Rectas 14C](rectas.md) | Sin ruido, hallar los 14 lados sin sobrantes, con error medio inferior a 0,1° y 0,4 px. Al votar en todos los ángulos y separar por ventana deben sobrar más de 20 segmentos. | Seleccionar un segmento, una fila y una celda del acumulador y comprobar que se enlazan. |
 
 La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
 de 641 columnas. Un impulso que queda entre centros de la vista previa

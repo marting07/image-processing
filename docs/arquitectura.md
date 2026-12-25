@@ -542,6 +542,21 @@ con la misma escena, canal y ruido. Los umbrales reutilizan el gradiente. La
 máscara de una imagen completa se puede encadenar en el experimento. La
 [práctica](bordes.md) define los empates y los límites.
 
+## Etapa 14C · Rectas
+
+El [motor](../image_processing/operations/hough_lines.py) separa la votación, la
+búsqueda de máximos y los segmentos. Recibe los bordes como una lista de puntos
+con la dirección de su gradiente. El ajuste de cada segmento reutiliza el vector
+propio de 14A. El [laboratorio](../image_processing/lab/lines.py) obtiene los
+bordes con el recorrido de 14B y empareja los segmentos con los lados conocidos.
+
+[Rectas](../image_processing/app/lines.py) se abre desde Bordes con la misma
+entrada, σ y umbrales. Usa la base común con tres vistas enlazadas y el
+[acumulador](../image_processing/app/line_canvas.py) en la cuarta celda. Cambiar
+los votos mínimos, los duplicados o la longitud reutiliza el acumulador. La salida
+es una lista de segmentos y no se encadena. La [práctica](rectas.md) define el
+modelo y los límites.
+
 ## Componentes del laboratorio
 
 El motor puede probarse sin abrir ventanas. La aplicación de escritorio usa Python 3.13 y PyQt6.

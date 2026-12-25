@@ -144,11 +144,16 @@ def prepare(image, channel, scene, noise, operator, sigma, *, cancelled=None) ->
     return Field(plane, gradient, view, scene == "figures")
 
 
-def detect(field, high, ratio, *, cancelled=None) -> Detection:
-    """Reutiliza el gradiente al cambiar los umbrales. ratio es bajo/alto."""
+def trace(field, high, ratio, *, cancelled=None) -> Edges:
+    """Aplica la histéresis. ratio es bajo/alto."""
     if type(ratio) not in (int, float) or not 0 < ratio <= 1:
         raise ValueError("La razón entre umbrales debe estar entre 0 y 1.")
-    edges = hysteresis(field.gradient.thin, high * ratio, high, cancelled=cancelled)
+    return hysteresis(field.gradient.thin, high * ratio, high, cancelled=cancelled)
+
+
+def detect(field, high, ratio, *, cancelled=None) -> Detection:
+    """Reutiliza el gradiente al cambiar los umbrales."""
+    edges = trace(field, high, ratio, cancelled=cancelled)
     height, width = edges.states.shape
     states = np.empty((height, width, 3), dtype=np.uint8)
     above = 0

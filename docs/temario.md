@@ -27,7 +27,7 @@ El [programa IA7721-T](https://escolar.fie.umich.mx/20242024/coordacademia/progr
 
 | Unidad | Práctica propuesta | Cómo comprobarla |
 | --- | --- | --- |
-| 1. Puntos y líneas · 9 h | Calcular derivadas, tensor de estructura y valores propios. [Detectar puntos](puntos.md) y [bordes](bordes.md) y aplicar la [transformada de Hough para rectas y círculos](#hough-en-la-primera-unidad). | Distinguir una zona uniforme, un borde y una esquina. Recuperar la posición y orientación de una recta, y el centro y radio de una circunferencia. |
+| 1. Puntos y líneas · 9 h | Calcular derivadas, tensor de estructura y valores propios. [Detectar puntos](puntos.md), [bordes](bordes.md) y [rectas](rectas.md) y aplicar la [transformada de Hough para rectas y círculos](#hough-en-la-primera-unidad). | Distinguir una zona uniforme, un borde y una esquina. Recuperar la posición y orientación de una recta, y el centro y radio de una circunferencia. |
 | 2. Regularización · 9 h | Resolver un mismo problema por Gauss-Seidel, gradiente conjugado y Fourier cuando el modelo y los bordes lo permitan. | Comparar residuos, convergencia y error de reconstrucción. |
 | 3. Flujo óptico · 10 h | Estudiar el método de Horn y su extensión multiescala. | Medir el error del desplazamiento en regiones con textura y sin oclusiones. |
 | 4. Registro · 10 h | Alinear pares deformados mediante modelos afines, proyectivos y no paramétricos. | Reservar puntos de control para medir el error después de la alineación. |
@@ -46,7 +46,7 @@ misma unidad. Las dos prácticas irán antes de regularización.
 
 1. **[Preparar los bordes](bordes.md).** Calcular el gradiente, su magnitud y orientación.
    Obtener un mapa binario y comprobarlo primero con contornos conocidos.
-2. **Detectar rectas.** Para cada punto de borde (x, y), recorrer los ángulos
+2. **[Detectar rectas](rectas.md).** Para cada punto de borde (x, y), recorrer los ángulos
    de la normal en `[0°, 180°)` y votar en el acumulador de distancia con signo
    y ángulo mediante `ρ = x cos θ + y sin θ`. Identificar los máximos y
    suprimir detecciones duplicadas. Con cinco puntos en la columna x = 2,
@@ -57,10 +57,10 @@ misma unidad. Las dos prácticas irán antes de regularización.
    imagen de 11 × 11, los puntos (2, 5), (8, 5), (5, 2) y (5, 8) deben
    respaldar el centro (5, 5) con radio 3.
 
-Se implementarán a mano la votación y la búsqueda de máximos. En PyQt6 se
-podrán comparar la entrada, los bordes, el acumulador y las detecciones
-superpuestas. Al seleccionar un máximo se resaltará la figura correspondiente.
-Se comprobarán también contornos incompletos, ruido y una imagen sin bordes.
+La votación y la búsqueda de máximos se implementan a mano. En PyQt6 se comparan
+la entrada, los bordes, el acumulador y las detecciones superpuestas. Al
+seleccionar un máximo se resalta la figura correspondiente. Se comprueban también
+contornos incompletos, ruido y una imagen sin bordes.
 
 ## Tercer plan del proyecto · Reconocimiento general y facial
 

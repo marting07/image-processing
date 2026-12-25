@@ -164,7 +164,11 @@ esquinas conocidas y mide cuánto se desplazan al suavizar.
 **Etapa 14B · Bordes.** En **Puntos → Bordes 14B…** el gradiente se adelgaza y
 dos umbrales deciden qué trazos se conservan. La
 [práctica de bordes](docs/bordes.md) mide el contorno recuperado y prepara el
-mapa con el que votará Hough.
+mapa con el que vota Hough.
+
+**Etapa 14C · Rectas.** En **Bordes → Rectas 14C…** cada borde vota por las
+rectas que pasan por él. La [práctica de rectas](docs/rectas.md) enlaza cada
+segmento con su celda del acumulador y mide el error sobre catorce lados.
 
 ## Ejecutar el laboratorio
 
