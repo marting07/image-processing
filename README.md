@@ -183,6 +183,10 @@ y error de reconstrucción.
 quitan píxeles al azar o por bloques y se recuperan con la membrana. La
 [práctica de datos incompletos](docs/incompletos.md) mide el error donde no había dato.
 
+**Etapa 15C · Bordes conservados.** En **Regularización → Bordes 15C…** la suavidad cede
+donde hay un salto. La [práctica de bordes conservados](docs/bordes-conservados.md) mide
+el error junto a los contornos y cierra la unidad 2 de Visión II.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

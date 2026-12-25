@@ -102,9 +102,9 @@ def _dot(first, second):
     return total
 
 
-def residual(system: System, values) -> list[float]:
+def residual(system: System, values, apply=product) -> list[float]:
     """Diferencia Mg − Af de cada ecuación."""
-    return [g - a for g, a in zip(system.data, product(system, values), strict=True)]
+    return [g - a for g, a in zip(system.data, apply(system, values), strict=True)]
 
 
 def _prepare(system, start, tolerance, limit):
@@ -139,21 +139,24 @@ def gauss_seidel(system: System, start, tolerance: float, limit: int, *,
     return Run(tuple(values), tuple(history), history[-1] <= tolerance)
 
 
-def conjugate_gradient(system: System, start, tolerance: float, limit: int, *,
+def conjugate_gradient(system: System, start, tolerance: float, limit: int, *, apply=product,
                        cancelled: Callable[[], bool] | None = None) -> Run:
-    """Minimiza la energía por direcciones conjugadas respecto a A."""
+    """Minimiza la energía por direcciones conjugadas respecto a A.
+
+    apply(system, values) calcula Af. Puede sustituirse por otra matriz simétrica
+    y definida positiva.
+    """
     values, scale = _prepare(system, start, tolerance, limit)
-    error = residual(system, values)
+    error = residual(system, values, apply)
     direction = list(error)
     square = _dot(error, error)
     history = [sqrt(square) / scale]
     while history[-1] > tolerance and len(history) <= limit:
         _check(cancelled)
-        image = product(system, direction)
+        image = apply(system, direction)
         step = square / _dot(direction, image)
-        for i, (d, a) in enumerate(zip(direction, image, strict=True)):
-            values[i] += step * d
-            error[i] -= step * a
+        values = [f + step * d for f, d in zip(values, direction, strict=True)]
+        error = [r - step * a for r, a in zip(error, image, strict=True)]
         previous, square = square, _dot(error, error)
         ratio = square / previous
         direction = [r + ratio * d for r, d in zip(error, direction, strict=True)]

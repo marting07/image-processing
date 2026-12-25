@@ -592,6 +592,16 @@ quita los píxeles y conserva la imagen completa solo para medir. El
 con ella [curvas, parada y método mostrado](../image_processing/app/convergence.py). La
 [práctica](incompletos.md) define la pérdida y los límites.
 
+## Etapa 15C · Bordes conservados
+
+El [motor](../image_processing/operations/edge_preserving.py) calcula un factor por
+conexión y entrega al gradiente conjugado de 15A el producto por la nueva matriz. El
+[laboratorio](../image_processing/lab/edge_preserving.py) conserva la membrana del mismo
+peso para comparar y separa el error junto a los contornos. El
+[diálogo](../image_processing/app/edge_preserving.py) se abre desde Regularización.
+Cambiar el modelo, δ, el inicio o los pasos reutiliza la membrana. La
+[práctica](bordes-conservados.md) define los modelos y los límites.
+
 ## Menú de Visión II
 
 La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P y Ctrl+U las

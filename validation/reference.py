@@ -1043,6 +1043,31 @@ def incomplete(window):
             "Datos incompletos modificó el resultado previo.")
 
 
+def edge_preserving(window):
+    previous = window.experiment.state.result
+    window.regularization_action.trigger()
+    parent = window.regularization
+    try:
+        wait(window.worker, "la membrana de la entrada")
+        parent.preserving.click()
+        dialog = parent.study
+        wait(window.worker, "los bordes de la entrada")
+        select(dialog.scene, "figures")
+        wait(window.worker, "los bordes de la escena")
+        data = dialog.data
+        require(data is not None and data.result.converged, "El modelo convexo debe converger.")
+        totals = [energy.total for energy in data.result.energies]
+        require(all(after <= before for before, after in zip(totals, totals[1:])),
+                "La energía no debe aumentar.")
+        require(data.errors.edge < 0.6 * dialog.field.membrane_errors.edge
+                and data.errors.flat < dialog.field.membrane_errors.flat,
+                "Deben mejorar los contornos y las zonas planas.")
+    finally:
+        parent.reject()
+    require(window.experiment.state.result is previous,
+            "Bordes conservados modificó el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -1107,6 +1132,8 @@ def main():
             regularization(window)
         with practice("15B · Datos incompletos"):
             incomplete(window)
+        with practice("15C · Bordes conservados"):
+            edge_preserving(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:
