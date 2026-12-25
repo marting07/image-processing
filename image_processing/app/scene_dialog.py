@@ -18,6 +18,8 @@ class SceneDialog(QDialog):
     title = brand = known_label = ""
     preparing = "Preparando la entrada…"
     detecting = "Detectando…"
+    # Vistas con las coordenadas de la imagen. Con tres queda libre la última celda.
+    linked = 4
 
     def __init__(self, image, worker, source, parent, *, experimenting):
         super().__init__(parent)
@@ -59,6 +61,12 @@ class SceneDialog(QDialog):
 
     def _fill_side(self, column):
         raise NotImplementedError
+
+    def _fill_grid(self, grid):
+        """Ocupa la celda libre cuando hay menos de cuatro vistas enlazadas."""
+
+    def _share(self, study):
+        """Pasa a otra práctica los parámetros comunes antes de su primer cálculo."""
 
     def _sync_controls(self):
         """Ajusta la disponibilidad de los controles a la selección."""
@@ -119,9 +127,10 @@ class SceneDialog(QDialog):
         body = QHBoxLayout(page)
         body.setContentsMargins(0, 0, 0, 0)
         grid = QGridLayout()
-        self.labels = [QLabel(objectName="heading") for _ in range(4)]
-        self.frames = tuple(self._canvas() for _ in range(4))
+        self.labels = [QLabel(objectName="heading") for _ in range(self.linked)]
+        self.frames = tuple(self._canvas() for _ in range(self.linked))
         linked_grid(grid, self.labels, self.frames)
+        self._fill_grid(grid)
         for frame in self.frames:
             frame.pixelSelected.connect(self._select)
         body.addLayout(grid, 1)
@@ -235,6 +244,7 @@ class SceneDialog(QDialog):
             getattr(self.study, name).setCurrentIndex(getattr(self, name).currentIndex())
         self.study.noise.setValue(self.noise.value())
         self.study.origin = self.origin
+        self._share(self.study)
         self.study.finished.connect(self._finish_practice)
         self.study.open()
         self.study.calculate()

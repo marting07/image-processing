@@ -323,3 +323,17 @@ def edge_points(field, high, ratio):
     from image_processing.lab.edges import detect
 
     return detect(field, high, ratio, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def line_field(image, channel, scene, noise, sigma, high, ratio, theta_step, rho_step, guided):
+    from image_processing.lab.lines import prepare
+
+    return prepare(image, channel, scene, noise, sigma, high, ratio, theta_step, rho_step, guided,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def line_points(field, method, minimum, separation, gap, length):
+    from image_processing.lab.lines import detect
+
+    return detect(field, method, minimum, separation, gap, length,
+                  cancelled=_cancel.is_set if _cancel is not None else None)

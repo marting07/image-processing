@@ -8,6 +8,7 @@ from PyQt6.QtWidgets import QLabel, QPushButton, QWidget
 
 from image_processing.adapters import jobs
 from image_processing.app.canvas import ImageCanvas
+from image_processing.app.lines import LinesDialog
 from image_processing.app.scene_dialog import SceneDialog
 from image_processing.app.signal_controls import choice, number
 from image_processing.lab.edges import normal_profile
@@ -81,6 +82,20 @@ class EdgesDialog(SceneDialog):
         column.addWidget(self.profile)
         column.addWidget(QLabel("Verde · Umbral alto       Naranja · Umbral bajo\n"
                                 "Eje · Píxeles en la dirección del gradiente", objectName="muted"))
+
+    def _header(self):
+        head = super()._header()
+        self.lines = QPushButton("Rectas 14C…")
+        self.lines.setAutoDefault(False)
+        self.lines.clicked.connect(lambda: self._open_practice(LinesDialog))
+        # Antes de los tres botones de zoom.
+        head.insertWidget(head.count() - 3, self.lines)
+        return head
+
+    def _share(self, study):
+        # Las rectas parten siempre de la derivada de gaussiana.
+        for name in ("sigma", "high", "ratio"):
+            getattr(study, name).setValue(getattr(self, name).value())
 
     def _footer(self):
         footer = super()._footer()
