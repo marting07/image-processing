@@ -351,3 +351,17 @@ def circle_points(field, minimum, arc, separation):
 
     return detect(field, minimum, arc, separation,
                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def regularization_field(image, channel, scene, noise, weight, periodic):
+    from image_processing.lab.regularization import prepare
+
+    return prepare(image, channel, scene, noise, weight, periodic,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def regularization_runs(field, start, tolerance, limit):
+    from image_processing.lab.regularization import detect
+
+    return detect(field, start, tolerance, limit,
+                  cancelled=_cancel.is_set if _cancel is not None else None)

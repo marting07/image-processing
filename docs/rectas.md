@@ -1,7 +1,7 @@
 # Etapa 14C · Rectas con la transformada de Hough
 
-Abre **Lena → Puntos → Bordes 14B… → Rectas 14C…** y pulsa sobre un segmento. En el
-acumulador se marca su celda. La curva azul muestra las rectas que pasan por el
+Abre **Lena → Visión II → Puntos y líneas → Bordes 14B… → Rectas 14C…** y
+pulsa sobre un segmento. En el acumulador se marca su celda. La curva azul muestra las rectas que pasan por el
 píxel elegido. ¿Por qué cruza esa celda?
 
 El mapa de 14B dice qué píxeles son borde, pero no cuáles forman una recta. En la

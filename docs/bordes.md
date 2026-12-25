@@ -1,7 +1,7 @@
 # Etapa 14B · Bordes con supresión e histéresis
 
-Abre **Lena → Puntos → Bordes 14B…** y pulsa sobre un trazo. La gráfica muestra
-cómo sube y baja la magnitud al cruzarlo. ¿En qué píxel está el borde?
+Abre **Lena → Visión II → Puntos y líneas → Bordes 14B…** y pulsa sobre un
+trazo. La gráfica muestra cómo sube y baja la magnitud al cruzarlo. ¿En qué píxel está el borde?
 
 Un umbral sobre la magnitud da bandas gruesas y obliga a elegir entre ruido y
 huecos. Aquí se resuelven por separado. Primero se busca el máximo a través del

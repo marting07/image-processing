@@ -29,7 +29,7 @@ class LinesWindowTests(unittest.TestCase):
 
     def open(self, image=None, known=False):
         self.win._loaded("Ondas", waves(64, 64) if image is None else image)
-        self.win.corners_button.click()
+        self.win.corners_action.trigger()
         wait(self.worker, "puntos")
         if known:
             select(self.win.corners.scene, "figures")
