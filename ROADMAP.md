@@ -6,7 +6,7 @@ de cambios y se verifica sobre el último commit.
 
 ## Prioridad actual · Unidad 1 de Visión II
 
-**La etapa 14 desarrolla puntos y líneas.** Sus [cuatro entregas](docs/puntos.md#entregas-de-la-etapa) son puntos con el tensor de estructura (14A), bordes (14B), rectas (14C) y círculos (14D) con la transformada de Hough. Tras 14C sigue 14D, que vota por centros y radios. La [etapa 13](docs/segmentacion.md#entregas-de-la-etapa) completó la unidad 6 y con ella Visión I.
+**La etapa 14 desarrolla puntos y líneas.** Sus [cuatro entregas](docs/puntos.md#entregas-de-la-etapa) son puntos con el tensor de estructura (14A), bordes (14B), rectas (14C) y círculos (14D) con la transformada de Hough. Con 14D termina la unidad 1 de Visión II y sigue la unidad 2, regularización. La [etapa 13](docs/segmentacion.md#entregas-de-la-etapa) completó la unidad 6 y con ella Visión I.
 
 La [revisión completa de la matriz](docs/trazabilidad-calderon.md#revisión-completa-antes-de-la-etapa-12) verifica los capítulos 1–9 de los apuntes de Félix Calderón. La etapa 12, flujo óptico de Lucas–Kanade, se cerró en la [PR #16](https://github.com/marting07/image-processing/pull/16). Se mantienen las entregas 0–13. Los sufijos identifican prácticas complementarias, sin renumerar lo publicado.
 
@@ -122,5 +122,6 @@ La [etapa 14C](docs/rectas.md) vota por rectas desde esos bordes con la
 [transformada de Hough](docs/temario.md#hough-en-la-primera-unidad). Se comprueban
 los lados recuperados, los sobrantes y el error de ángulo y distancia.
 
-La etapa 14D detectará circunferencias, primero con radio fijo y después con
-radio variable. Con ella termina la primera unidad y sigue regularización.
+La [etapa 14D](docs/circulos.md) vota por centros, primero con radio fijo y después
+con radio variable. Se comprueban los centros, los radios y los arcos incompletos.
+Con ella termina la primera unidad y sigue regularización.

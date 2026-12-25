@@ -961,6 +961,34 @@ def lines(window):
     require(window.experiment.state.result is previous, "Rectas modificó el resultado previo.")
 
 
+def circles(window):
+    previous = window.experiment.state.result
+    window.corners_button.click()
+    parent = window.corners
+    try:
+        wait(window.worker, "el tensor de la entrada")
+        select(parent.scene, "figures")
+        wait(window.worker, "las esquinas conocidas")
+        parent.edges.click()
+        wait(window.worker, "los bordes conocidos")
+        parent.study.circles.click()
+        dialog = parent.study.study
+        wait(window.worker, "las circunferencias con ruido moderado")
+        match = dialog.data.match if dialog.data is not None else None
+        require(match is not None and len(match.found) == 7 and not match.extra,
+                "Se esperan las siete circunferencias sin sobrantes.")
+        require(match.center < 0.1 and match.radius < 0.1, "Los centros o radios se desviaron.")
+        select(dialog.mode, "fixed")
+        for radius, count in ((30, 1), (33, 0)):
+            dialog.first.setValue(radius)
+            wait(window.worker, f"el radio fijo {radius}")
+            require(dialog.data is not None and len(dialog.data.circles) == count,
+                    "El radio fijo solo debe hallar la circunferencia de su tamaño.")
+    finally:
+        parent.reject()
+    require(window.experiment.state.result is previous, "Círculos modificó el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -1019,6 +1047,8 @@ def main():
             edges(window)
         with practice("14C · Rectas con Hough"):
             lines(window)
+        with practice("14D · Círculos con Hough"):
+            circles(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

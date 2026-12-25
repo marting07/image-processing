@@ -337,3 +337,17 @@ def line_points(field, method, minimum, separation, gap, length):
 
     return detect(field, method, minimum, separation, gap, length,
                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def circle_field(image, channel, scene, noise, sigma, high, ratio, first, last, guided):
+    from image_processing.lab.circles import prepare
+
+    return prepare(image, channel, scene, noise, sigma, high, ratio, first, last, guided,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def circle_points(field, minimum, arc, separation):
+    from image_processing.lab.circles import detect
+
+    return detect(field, minimum, arc, separation,
+                  cancelled=_cancel.is_set if _cancel is not None else None)
