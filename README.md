@@ -179,6 +179,10 @@ se resuelve con Gauss–Seidel, gradiente conjugado y Fourier. La
 [práctica de regularización](docs/regularizacion.md) compara residuos, iteraciones
 y error de reconstrucción.
 
+**Etapa 15B · Datos incompletos.** En **Regularización → Datos incompletos 15B…** se
+quitan píxeles al azar o por bloques y se recuperan con la membrana. La
+[práctica de datos incompletos](docs/incompletos.md) mide el error donde no había dato.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

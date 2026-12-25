@@ -77,6 +77,7 @@ python -B -m image_processing
 | [Rectas 14C](rectas.md) | Sin ruido, hallar los 14 lados sin sobrantes, con error medio inferior a 0,1° y 0,4 px. Al votar en todos los ángulos y separar por ventana deben sobrar más de 20 segmentos. | Seleccionar un segmento, una fila y una celda del acumulador y comprobar que se enlazan. |
 | [Círculos 14D](circulos.md) | Con σ = 10, hallar las siete circunferencias sin sobrantes, con error medio inferior a 0,1 px en centro y radio. Con radio fijo, 30 debe hallar una y 33 ninguna. | Seleccionar un contorno, recorrer los radios del acumulador y comprobar el centro marcado. |
 | [Regularización 15A](regularizacion.md) | Con σ = 20 y λ = 2, los dos métodos iterativos deben alcanzar la tolerancia a menos de 0,02 niveles RMS de Fourier, y el gradiente conjugado con menos iteraciones. El RMSE debe bajar a menos de la mitad. | Limitar a cinco iteraciones, comparar las curvas y revisar la ecuación de un píxel. |
+| [Datos incompletos 15B](incompletos.md) | Con σ = 10 y la mitad de los píxeles perdidos, el RMSE en ellos debe ser menor que un cuarto del relleno con la media. Con bloques, el gradiente conjugado debe converger en menos de la mitad de iteraciones. | Comparar un píxel perdido con la media de sus vecinos y revisar el centro de un bloque. |
 
 La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
 de 641 columnas. Un impulso que queda entre centros de la vista previa

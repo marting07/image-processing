@@ -1013,6 +1013,36 @@ def regularization(window):
             "Regularización modificó el resultado previo.")
 
 
+def incomplete(window):
+    previous = window.experiment.state.result
+    window.regularization_action.trigger()
+    parent = window.regularization
+    try:
+        wait(window.worker, "la membrana de la entrada")
+        parent.incomplete.click()
+        dialog = parent.study
+        wait(window.worker, "la reconstrucción de la entrada")
+        dialog.noise.setValue(10)
+        select(dialog.scene, "figures")
+        wait(window.worker, "la reconstrucción con pérdida al azar")
+        data = dialog.data
+        require(data is not None and data.estimates["conjugate"].converged
+                and data.estimates["conjugate"].rmse_lost < data.mean_error / 4,
+                "La membrana debe recuperar los píxeles perdidos al azar.")
+        select(dialog.kind, "blocks")
+        dialog.fraction.setValue(25)
+        wait(window.worker, "la reconstrucción de los bloques")
+        data = dialog.data
+        require(data is not None and data.estimates["conjugate"].converged,
+                "El gradiente conjugado debe completar los bloques.")
+        require(2 * len(data.estimates["conjugate"].history) < len(data.estimates["seidel"].history),
+                "Los bloques deben retrasar más a Gauss–Seidel.")
+    finally:
+        parent.reject()
+    require(window.experiment.state.result is previous,
+            "Datos incompletos modificó el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -1075,6 +1105,8 @@ def main():
             circles(window)
         with practice("15A · Regularización y métodos"):
             regularization(window)
+        with practice("15B · Datos incompletos"):
+            incomplete(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

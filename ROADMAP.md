@@ -6,7 +6,7 @@ de cambios y se verifica sobre el último commit.
 
 ## Prioridad actual · Unidad 2 de Visión II
 
-**La etapa 15 desarrolla regularización.** Se propone en [tres entregas](docs/regularizacion.md#entregas-de-la-etapa). La 15A compara métodos de solución, la 15B reconstruye datos incompletos y la 15C conserva los bordes. Tras 15A sigue 15B.
+**La etapa 15 desarrolla regularización.** Se divide en [tres entregas](docs/regularizacion.md#entregas-de-la-etapa). La 15A compara métodos de solución, la 15B reconstruye datos incompletos y la 15C conservará los bordes. Tras 15B sigue 15C.
 
 **La etapa 14 desarrolló puntos y líneas.** Sus [cuatro entregas](docs/puntos.md#entregas-de-la-etapa) son puntos con el tensor de estructura (14A), bordes (14B), rectas (14C) y círculos (14D) con la transformada de Hough. Con 14D terminó la unidad 1 de Visión II. La [etapa 13](docs/segmentacion.md#entregas-de-la-etapa) completó la unidad 6 y con ella Visión I.
 
@@ -131,3 +131,6 @@ Con ella termina la primera unidad.
 La [etapa 15A](docs/regularizacion.md) empieza la segunda unidad. Resuelve la membrana
 de 9E con Gauss–Seidel, gradiente conjugado y Fourier. Se comprueban el residuo, las
 iteraciones necesarias, la distancia entre soluciones y el error de reconstrucción.
+
+La [etapa 15B](docs/incompletos.md) reconstruye píxeles perdidos, un caso que Fourier no
+resuelve. Se comprueba el error en ellos frente a rellenarlos con la media.
