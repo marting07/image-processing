@@ -27,7 +27,7 @@ El [programa IA7721-T](https://escolar.fie.umich.mx/20242024/coordacademia/progr
 
 | Unidad | Práctica propuesta | Cómo comprobarla |
 | --- | --- | --- |
-| 1. Puntos y líneas · 9 h | Calcular derivadas, tensor de estructura y valores propios. [Detectar puntos](puntos.md) y aplicar la [transformada de Hough para rectas y círculos](#hough-en-la-primera-unidad). | Distinguir una zona uniforme, un borde y una esquina. Recuperar la posición y orientación de una recta, y el centro y radio de una circunferencia. |
+| 1. Puntos y líneas · 9 h | Calcular derivadas, tensor de estructura y valores propios. [Detectar puntos](puntos.md) y [bordes](bordes.md) y aplicar la [transformada de Hough para rectas y círculos](#hough-en-la-primera-unidad). | Distinguir una zona uniforme, un borde y una esquina. Recuperar la posición y orientación de una recta, y el centro y radio de una circunferencia. |
 | 2. Regularización · 9 h | Resolver un mismo problema por Gauss-Seidel, gradiente conjugado y Fourier cuando el modelo y los bordes lo permitan. | Comparar residuos, convergencia y error de reconstrucción. |
 | 3. Flujo óptico · 10 h | Estudiar el método de Horn y su extensión multiescala. | Medir el error del desplazamiento en regiones con textura y sin oclusiones. |
 | 4. Registro · 10 h | Alinear pares deformados mediante modelos afines, proyectivos y no paramétricos. | Reservar puntos de control para medir el error después de la alineación. |
@@ -44,7 +44,7 @@ usará la [transformada de Hough](https://homepages.inf.ed.ac.uk/rbf/HIPR2/hough
 para ese tema y añadirá la detección de circunferencias como extensión de la
 misma unidad. Las dos prácticas irán antes de regularización.
 
-1. **Preparar los bordes.** Calcular el gradiente, su magnitud y orientación.
+1. **[Preparar los bordes](bordes.md).** Calcular el gradiente, su magnitud y orientación.
    Obtener un mapa binario y comprobarlo primero con contornos conocidos.
 2. **Detectar rectas.** Para cada punto de borde (x, y), recorrer los ángulos
    de la normal en `[0°, 180°)` y votar en el acumulador de distancia con signo

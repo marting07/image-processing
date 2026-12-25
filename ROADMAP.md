@@ -6,7 +6,7 @@ de cambios y se verifica sobre el último commit.
 
 ## Prioridad actual · Unidad 1 de Visión II
 
-**La etapa 14 desarrolla puntos y líneas.** Sus [cuatro entregas](docs/puntos.md#entregas-de-la-etapa) son puntos con el tensor de estructura (14A), bordes (14B), rectas (14C) y círculos (14D) con la transformada de Hough. Tras 14A sigue 14B, porque Hough vota desde un mapa de bordes. La [etapa 13](docs/segmentacion.md#entregas-de-la-etapa) completó la unidad 6 y con ella Visión I.
+**La etapa 14 desarrolla puntos y líneas.** Sus [cuatro entregas](docs/puntos.md#entregas-de-la-etapa) son puntos con el tensor de estructura (14A), bordes (14B), rectas (14C) y círculos (14D) con la transformada de Hough. Tras 14B sigue 14C, que vota desde el mapa de bordes. La [etapa 13](docs/segmentacion.md#entregas-de-la-etapa) completó la unidad 6 y con ella Visión I.
 
 La [revisión completa de la matriz](docs/trazabilidad-calderon.md#revisión-completa-antes-de-la-etapa-12) verifica los capítulos 1–9 de los apuntes de Félix Calderón. La etapa 12, flujo óptico de Lucas–Kanade, se cerró en la [PR #16](https://github.com/marting07/image-processing/pull/16). Se mantienen las entregas 0–13. Los sufijos identifican prácticas complementarias, sin renumerar lo publicado.
 
@@ -114,7 +114,11 @@ La [etapa 14A](docs/puntos.md) detecta puntos con el tensor de estructura. Se
 comprueban los valores propios, las catorce esquinas de una escena conocida y
 el efecto del ruido y de la escala sobre su posición.
 
+La [etapa 14B](docs/bordes.md) obtiene bordes de un píxel con supresión de no
+máximos e histéresis. Se comprueban la cobertura de contornos conocidos, los
+píxeles sobrantes y la distancia al contorno.
+
 La primera unidad incluirá también la [transformada de Hough para rectas y círculos](docs/temario.md#hough-en-la-primera-unidad).
-Después de los bordes de 14B, se implementará primero la detección
+Sobre los bordes de 14B se implementará primero la detección
 de rectas y después la de circunferencias con radio fijo y variable. Ambas
 prácticas precederán a regularización.

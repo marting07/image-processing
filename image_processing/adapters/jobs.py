@@ -310,3 +310,16 @@ def corner_points(field, method, k, fraction, radius, contrast):
 
     return detect(field, method, k, fraction, radius, contrast,
                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def edge_field(image, channel, scene, noise, operator, sigma):
+    from image_processing.lab.edges import prepare
+
+    return prepare(image, channel, scene, noise, operator, sigma,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def edge_points(field, high, ratio):
+    from image_processing.lab.edges import detect
+
+    return detect(field, high, ratio, cancelled=_cancel.is_set if _cancel is not None else None)

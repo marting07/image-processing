@@ -4,7 +4,7 @@ La revisión de v0.1.0 cubre el visor, el encadenamiento explícito, la
 intensidad, las vecindades y la geometría. A partir de la etapa 7 el
 recorrido añade convolución y correlación. Las etapas 8 y 9 incorporan
 Fourier y filtrado. Las etapas 10 a 13 añaden registro afín, estereoscopía,
-flujo óptico y segmentación. La etapa 14 inicia Visión II con puntos. Registra el commit probado,
+flujo óptico y segmentación. La etapa 14 inicia Visión II con puntos y bordes. Registra el commit probado,
 el sistema, las versiones y cualquier fallo antes de decidir la publicación.
 
 ## Empezar en un entorno limpio
@@ -73,6 +73,7 @@ python -B -m image_processing
 | [Segmentación 13A](segmentacion.md) | Sumar las áreas de las regiones. En las figuras con σ = 20, T = 118, cuatro regiones e IoU mayor que 0,97. Sin ruido, IoU = 1 y cinco regiones con 4 vecinos. Con luz desigual, IoU menor que 0,5. | Seleccionar una región, comparar Otsu con el umbral manual y encadenar la máscara. |
 | [Semillas 13B](crecimiento-regiones.md) | Con luz desigual y sin ruido, IoU = 1 con la media y τ = 30. Con σ = 10 y el píxel vecino, IoU mayor que 0,99 con τ = 25 y menor que 0,3 con τ = 30. | Añadir y quitar semillas, seguir el orden de crecimiento y encadenar la máscara. |
 | [Puntos 14A](puntos.md) | Clasificar los 512 × 512 píxeles de la entrada. Con σ = 10, hallar las 14 esquinas sin sobrantes con Harris y Shi–Tomasi. Con σ = 20 deben aparecer sobrantes y desaparecer con derivada σ = 1,5. | Seleccionar una zona plana, un borde y una esquina, y comparar la nube de gradientes con λ₁ y λ₂. |
+| [Bordes 14B](bordes.md) | Con σ = 10, cubrir todo el contorno con cuatro trazos y sin sobrantes. Con σ = 20 y umbral alto 20, la histéresis debe subir la cobertura de menos del 80 % a más del 99 %. | Seleccionar un borde, comparar sus vecinos con el perfil y encadenar la máscara. |
 
 La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
 de 641 columnas. Un impulso que queda entre centros de la vista previa
