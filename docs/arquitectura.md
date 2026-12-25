@@ -633,6 +633,15 @@ prácticas de flujo denso. El registro afín de la etapa 10 no cambia, salvo que
 [sistema normal](../image_processing/operations/normal_equations.py) admite otros tamaños. La
 [práctica](registro-proyectivo.md) define la homografía y los límites.
 
+## Etapa 17B · Registro no paramétrico
+
+El [motor](../image_processing/operations/demons.py) alterna el empuje de cada píxel y el suavizado
+del campo. Reutiliza la lectura desplazada y la ampliación de 16B. El
+[laboratorio](../image_processing/lab/deformable_registration.py) deforma la imagen, ajusta los
+demonios, Horn multiescala y el modelo afín, y mide puntos de control y pliegues. El
+[diálogo](../image_processing/app/deformable_registration.py) se abre desde 17A y dibuja las
+rejillas. La [práctica](registro-no-parametrico.md) define el método y los límites.
+
 ## Menú de Visión II
 
 La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U, Ctrl+J y Ctrl+B las

@@ -199,6 +199,10 @@ el error de cada pasada y cierra la unidad 3 de Visión II.
 tres modelos al mismo par. La [práctica de registro proyectivo](docs/registro-proyectivo.md)
 los compara en puntos de control que el método no recibe.
 
+**Etapa 17B · Registro no paramétrico.** En **Registro proyectivo → No paramétrico 17B…** cada
+píxel tiene su propio desplazamiento. La [práctica no paramétrica](docs/registro-no-parametrico.md)
+muestra la rejilla deformada, detecta pliegues y cierra la unidad 4 de Visión II.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

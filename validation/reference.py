@@ -1103,6 +1103,13 @@ def parametric(window):
         require(data is not None and data.estimates["projective"].mean < 0.05,
                 "La homografía debe acertar en los puntos de control.")
         require(data.estimates["affine"].mean > 2, "El modelo afín no explica la perspectiva.")
+        dialog.deformable.click()
+        study = dialog.study
+        select(study.scene, "texture")
+        wait(window.worker, "el registro no paramétrico")
+        estimate = study.data.estimates["demons"] if study.data is not None else None
+        require(estimate is not None and estimate.mean < 0.1 and estimate.folded == 0,
+                "Los demonios deben recuperar la deformación sin plegarse.")
     finally:
         dialog.reject()
     require(window.experiment.state.result is previous, "El registro modificó el resultado previo.")
@@ -1176,7 +1183,7 @@ def main():
             edge_preserving(window)
         with practice("16 · Flujo denso de Horn y multiescala"):
             horn(window)
-        with practice("17A · Registro afín y proyectivo"):
+        with practice("17 · Registro proyectivo y no paramétrico"):
             parametric(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
