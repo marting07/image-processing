@@ -201,7 +201,11 @@ los compara en puntos de control que el método no recibe.
 
 **Etapa 17B · Registro no paramétrico.** En **Registro proyectivo → No paramétrico 17B…** cada
 píxel tiene su propio desplazamiento. La [práctica no paramétrica](docs/registro-no-parametrico.md)
-muestra la rejilla deformada, detecta pliegues y cierra la unidad 4 de Visión II.
+muestra la rejilla deformada y detecta pliegues.
+
+**Etapa 17C · Panorámica.** En **Visión II → Panorámica** se unen varias fotos, simuladas o propias,
+en una más ancha. La [práctica de panorámica](docs/panoramica.md) compara el registro proyectivo con
+la corrección no paramétrica y cierra la unidad 4 de Visión II.
 
 ## Ejecutar el laboratorio
 

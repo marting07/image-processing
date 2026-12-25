@@ -1115,6 +1115,23 @@ def parametric(window):
     require(window.experiment.state.result is previous, "El registro modificó el resultado previo.")
 
 
+def panorama(window):
+    previous = window.experiment.state.result
+    window.panorama_action.trigger()
+    dialog = window.panorama
+    try:
+        # El mural reemplaza a la entrada, que puede no tener esquinas suficientes.
+        select(dialog.scene, "figures")
+        wait(window.worker, "la panorámica del mural")
+        data = dialog.data
+        require(data is not None and data.estimates["deformable"].mean < 0.2,
+                "La corrección local debe acertar en los puntos de control.")
+        require(data.estimates["projective"].mean > 1, "La homografía no explica la deformación.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "La panorámica modificó el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -1185,6 +1202,8 @@ def main():
             horn(window)
         with practice("17 · Registro proyectivo y no paramétrico"):
             parametric(window)
+        with practice("17C · Panorámica"):
+            panorama(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

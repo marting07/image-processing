@@ -464,3 +464,18 @@ def deformable_registration(field, levels, limit, passes, alpha):
 
     return detect(field, levels, limit, passes, alpha,
                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def panorama_field(image, scene, paths, side, *settings):
+    from image_processing.adapters.photos import read_photos
+    from image_processing.lab.panorama import prepare
+
+    cancelled = _cancel.is_set if _cancel is not None else None
+    photos = read_photos(paths, side, cancelled=cancelled) if scene == "frames" else ()
+    return prepare(image, scene, photos, *settings, cancelled=cancelled)
+
+
+def panorama(field, passes):
+    from image_processing.lab.panorama import detect
+
+    return detect(field, passes, cancelled=_cancel.is_set if _cancel is not None else None)

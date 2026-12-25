@@ -83,6 +83,7 @@ python -B -m image_processing
 | [Horn multiescala 16B](flujo-multiescala.md) | Con (8, −5) px y giro de 2°, tres niveles deben dejar un error medio menor que el 6 % del campo nulo. | Comparar uno y tres niveles y abrir dos fotogramas propios. |
 | [Registro proyectivo 17A](registro-proyectivo.md) | Con perspectiva de 10 % y 5 %, el modelo proyectivo debe dejar menos de 0,05 px en los puntos de control y el afín, más de 2 px. | Cambiar el modelo mostrado, quitar la perspectiva y abrir dos imágenes propias. |
 | [Registro no paramétrico 17B](registro-no-parametrico.md) | Con la textura conocida, amplitud 6 y dos ondas, los demonios deben dejar menos de 0,1 px en los puntos de control y ningún pliegue. | Comparar las rejillas de los tres modelos, la escena lisa y dos imágenes propias. |
+| [Panorámica 17C](panoramica.md) | Con el mural y deformación de 1 px, la corrección 17B debe dejar menos de 0,2 px en los puntos de control y la proyectiva, más de 1 px. | Quitar la deformación, reducir la zona común, abrir fotos propias y guardar el resultado. |
 
 La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
 de 641 columnas. Un impulso que queda entre centros de la vista previa

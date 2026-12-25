@@ -11,6 +11,9 @@ from image_processing.app.scene_dialog import SceneDialog
 class FramesDialog(SceneDialog):
     known_label = "Escena conocida"
     largest = 256
+    # Cantidad de archivos admitida y textos del botón y del aviso.
+    fewest = most = 2
+    open_text, open_help = "Abrir dos fotogramas…", "Elige exactamente dos fotogramas."
     # Controles de la simulación, ocultos con archivos propios.
     simulation = ()
 
@@ -21,21 +24,22 @@ class FramesDialog(SceneDialog):
 
     def _header(self):
         head = super()._header()
-        self.open_frames = QPushButton("Abrir dos fotogramas…")
+        self.open_frames = QPushButton(self.open_text)
         self.open_frames.setAutoDefault(False)
         self.open_frames.clicked.connect(self._open)
         head.insertWidget(head.count() - 3, self.open_frames)
         return head
 
     def _open(self):
-        paths, _ = QFileDialog.getOpenFileNames(self, "Dos fotogramas", "", IMAGE_FILTER)
+        paths, _ = QFileDialog.getOpenFileNames(self, self.open_text.rstrip("…"), "",
+                                                IMAGE_FILTER)
         if paths:
             self.set_files(paths)
 
     def set_files(self, paths):
-        """Los dos archivos se ordenan por nombre y se añaden como una escena más."""
-        if len(paths) != 2:
-            self.status.setText("Elige exactamente dos fotogramas.")
+        """Los archivos se ordenan por nombre y se añaden como una escena más."""
+        if not self.fewest <= len(paths) <= self.most:
+            self.status.setText(self.open_help)
             return
         self._use_frames(ordered(paths))
         self.calculate()
