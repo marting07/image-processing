@@ -1,4 +1,4 @@
-"""Curvas de convergencia y vistas por método, compartidas por 15A y 15B."""
+"""Curvas de convergencia y vistas por método, compartidas por las prácticas iterativas."""
 
 from math import ceil, log10
 
@@ -21,8 +21,9 @@ COLORS = {"seidel": "#ffb057", "conjugate": "#65e3cc"}
 class ConvergencePlot(QWidget):
     """Residuo relativo de cada iteración en escala logarítmica."""
 
-    def __init__(self):
+    def __init__(self, colors=COLORS):
         super().__init__()
+        self.colors = colors
         self.setFixedHeight(220)
         self.setAccessibleName("Residuo relativo por iteración")
         self.curves, self.tolerance = {}, 1e-4
@@ -64,7 +65,7 @@ class ConvergencePlot(QWidget):
         painter.drawText(QPointF(right - painter.fontMetrics().horizontalAdvance(text),
                                  self.height() - 7), text)
         for name, values in curves.items():
-            painter.setPen(QPen(QColor(COLORS[name]), 2))
+            painter.setPen(QPen(QColor(self.colors[name]), 2))
             points = [place(k, value) for k, value in enumerate(values)]
             painter.drawPolyline(points)
             painter.drawEllipse(points[-1], 3, 3)

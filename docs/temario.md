@@ -29,7 +29,7 @@ El [programa IA7721-T](https://escolar.fie.umich.mx/20242024/coordacademia/progr
 | --- | --- | --- |
 | 1. Puntos y líneas · 9 h | Calcular derivadas, tensor de estructura y valores propios. [Detectar puntos](puntos.md), [bordes](bordes.md), [rectas](rectas.md) y [círculos](circulos.md) y aplicar la [transformada de Hough para rectas y círculos](#hough-en-la-primera-unidad). | Distinguir una zona uniforme, un borde y una esquina. Recuperar la posición y orientación de una recta, y el centro y radio de una circunferencia. |
 | 2. Regularización · 9 h | [Resolver un mismo problema](regularizacion.md) por Gauss-Seidel, gradiente conjugado y Fourier cuando el modelo y los bordes lo permitan. [Reconstruir datos incompletos](incompletos.md) y [conservar los bordes](bordes-conservados.md), donde Fourier no se aplica. | Comparar residuos, convergencia y error de reconstrucción. |
-| 3. Flujo óptico · 10 h | Estudiar el método de Horn y su extensión multiescala. | Medir el error del desplazamiento en regiones con textura y sin oclusiones. |
+| 3. Flujo óptico · 10 h | [Estudiar el método de Horn](flujo-horn.md) y su extensión multiescala. | Medir el error del desplazamiento en regiones con textura y sin oclusiones. |
 | 4. Registro · 10 h | Alinear pares deformados mediante modelos afines, proyectivos y no paramétricos. | Reservar puntos de control para medir el error después de la alineación. |
 | 5. Segmentación · 10 h | Delimitar regiones mediante histogramas y grafos. | Dividir el área de intersección con la máscara esperada entre el área de unión. |
 

@@ -393,3 +393,24 @@ def edge_preserving_result(field, kind, scale, start, limit):
 
     return detect(field, kind, scale, start, limit,
                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def horn_field(image, scene, paths, noise, motion, passes):
+    from image_processing.adapters.sequence import read_frames
+    from image_processing.lab.fourier import center_region
+    from image_processing.lab.horn_flow import SIDE, prepare
+
+    cancelled = _cancel.is_set if _cancel is not None else None
+    frames = ()
+    if scene == "frames":
+        planes = read_frames(paths, cancelled=cancelled)
+        height, width = planes[0].shape
+        frames = tuple(center_region(p, (min(width, SIDE), min(height, SIDE))) for p in planes)
+    return prepare(image, scene, frames, noise, motion, passes, cancelled=cancelled)
+
+
+def horn_flow(field, method, alpha, tolerance, limit):
+    from image_processing.lab.horn_flow import detect
+
+    return detect(field, method, alpha, tolerance, limit,
+                  cancelled=_cancel.is_set if _cancel is not None else None)

@@ -602,9 +602,18 @@ peso para comparar y separa el error junto a los contornos. El
 Cambiar el modelo, δ, el inicio o los pasos reutiliza la membrana. La
 [práctica](bordes-conservados.md) define los modelos y los límites.
 
+## Etapa 16A · Flujo de Horn
+
+El [motor](../image_processing/operations/horn_flow.py) deriva el par, plantea las ecuaciones
+normales de u y v y las resuelve con la iteración de Horn o con el gradiente conjugado de 15A.
+El [laboratorio](../image_processing/lab/horn_flow.py) simula el movimiento, recorta la franja
+donde entra el exterior y mide el error. El [diálogo](../image_processing/app/horn_flow.py)
+admite también dos archivos, que se leen en el proceso hijo. Cambiar α, el método o la parada
+reutiliza las derivadas. La [práctica](flujo-horn.md) define la energía y los límites.
+
 ## Menú de Visión II
 
-La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P y Ctrl+U las
+La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U y Ctrl+J las
 abren sin desplegarlo.
 
 ## Componentes del laboratorio
