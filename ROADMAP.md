@@ -6,7 +6,7 @@ de cambios y se verifica sobre el último commit.
 
 ## Prioridad actual · Unidad 4 de Visión II
 
-**La etapa 15 desarrolló regularización.** Se dividió en [tres entregas](docs/regularizacion.md#entregas-de-la-etapa). La 15A compara métodos de solución, la 15B reconstruye datos incompletos y la 15C conserva los bordes. Con 15C terminó la unidad 2. **La etapa 16 desarrolló el flujo óptico denso** en [dos entregas](docs/flujo-horn.md#entregas-de-la-etapa). La 16A resuelve el método de Horn y la 16B, su extensión multiescala. Con 16B terminó la unidad 3. **La etapa 17 desarrolla el registro** en [dos entregas](docs/registro-proyectivo.md#entregas-de-la-etapa). La 17A compara los modelos afín y proyectivo con puntos de control y sigue la 17B, no paramétrica.
+**La etapa 15 desarrolló regularización.** Se dividió en [tres entregas](docs/regularizacion.md#entregas-de-la-etapa). La 15A compara métodos de solución, la 15B reconstruye datos incompletos y la 15C conserva los bordes. Con 15C terminó la unidad 2. **La etapa 16 desarrolló el flujo óptico denso** en [dos entregas](docs/flujo-horn.md#entregas-de-la-etapa). La 16A resuelve el método de Horn y la 16B, su extensión multiescala. Con 16B terminó la unidad 3. **La etapa 17 desarrolla el registro** en [dos entregas](docs/registro-proyectivo.md#entregas-de-la-etapa). La 17A compara los modelos afín y proyectivo con puntos de control y la 17B añade la deformación no paramétrica. Con 17B termina la unidad 4 y sigue la unidad 5, segmentación mediante histogramas y grafos.
 
 **La etapa 14 desarrolló puntos y líneas.** Sus [cuatro entregas](docs/puntos.md#entregas-de-la-etapa) son puntos con el tensor de estructura (14A), bordes (14B), rectas (14C) y círculos (14D) con la transformada de Hough. Con 14D terminó la unidad 1 de Visión II. La [etapa 13](docs/segmentacion.md#entregas-de-la-etapa) completó la unidad 6 y con ella Visión I.
 
@@ -146,3 +146,6 @@ desplazamiento que un solo nivel no alcanza.
 
 La [etapa 17A](docs/registro-proyectivo.md) ajusta traslación, modelo afín y homografía. Se
 comprueba el error en puntos de control reservados.
+
+La [etapa 17B](docs/registro-no-parametrico.md) estima un desplazamiento por píxel. Se comprueba
+que recupere una deformación conocida sin plegarse.

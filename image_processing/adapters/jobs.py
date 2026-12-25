@@ -449,3 +449,18 @@ def parametric_registration(field, levels, limit):
 
     return detect(field, levels, limit,
                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def deformable_field(image, scene, paths, noise, amplitude, cycles):
+    from image_processing.lab.deformable_registration import prepare
+
+    cancelled = _cancel.is_set if _cancel is not None else None
+    frames = _central_frames(paths, cancelled) if scene == "frames" else ()
+    return prepare(image, scene, frames, noise, amplitude, cycles, cancelled=cancelled)
+
+
+def deformable_registration(field, levels, limit, passes, alpha):
+    from image_processing.lab.deformable_registration import detect
+
+    return detect(field, levels, limit, passes, alpha,
+                  cancelled=_cancel.is_set if _cancel is not None else None)

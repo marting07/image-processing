@@ -15,7 +15,7 @@ La etapa 17 desarrolla la unidad 4 de [Visión II](temario.md#visión-computacio
 | Entrega | Tema | Estado |
 | --- | --- | --- |
 | 17A | Traslación, modelo afín y homografía, con puntos de control | Esta práctica |
-| 17B | Deformación no paramétrica | Siguiente |
+| 17B | Deformación no paramétrica | [Práctica no paramétrica](registro-no-parametrico.md) |
 
 ## Cinco experimentos
 

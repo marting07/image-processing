@@ -2,12 +2,12 @@
 
 from math import hypot
 
-from PyQt6.QtWidgets import QLabel
+from PyQt6.QtWidgets import QLabel, QPushButton
 
 from image_processing.adapters import jobs
-from image_processing.adapters.images import to_qimage
 from image_processing.app.circle_canvas import CircleCanvas
-from image_processing.app.frames_dialog import FramesDialog
+from image_processing.app.deformable_registration import DeformableDialog
+from image_processing.app.frames_dialog import ModelsDialog
 from image_processing.app.signal_controls import choice, number
 from image_processing.operations.matrix import project
 from image_processing.operations.parametric_registration import MODELS
@@ -17,13 +17,22 @@ NAMES = {"projective": "Proyectivo", "affine": "Afín", "translation": "Traslaci
 KNOWN, ESTIMATED = "#65e3cc", "#ffb057"
 
 
-class ParametricDialog(FramesDialog):
+class ParametricDialog(ModelsDialog):
     """Los tres modelos se ajustan a la vez. El modelo elegido solo cambia la vista."""
 
     title = "Visión II · Registro afín y proyectivo"
     brand = "Registro 17A"
     preparing = "Preparando el par…"
     detecting = "Ajustando los tres modelos…"
+
+    def _header(self):
+        head = super()._header()
+        self.deformable = QPushButton("No paramétrico 17B…")
+        self.deformable.setAutoDefault(False)
+        self.deformable.clicked.connect(lambda: self._open_practice(DeformableDialog))
+        # Antes de los tres botones de zoom.
+        head.insertWidget(head.count() - 3, self.deformable)
+        return head
 
     def _controls(self):
         self.tx = number("Desplazamiento Δx en píxeles", -12, 12, 6, 0.5)
@@ -74,25 +83,11 @@ class ParametricDialog(FramesDialog):
     def _detection_job(self):
         return jobs.parametric_registration, (self.field, self.levels.value(), self.limit.value())
 
-    @property
-    def estimate(self):
-        return self.data.estimates[self.model.currentData()]
-
     def _views(self):
         name = NAMES[self.model.currentData()]
         return (("Referencia", self.field.plane), ("Móvil", self.field.second),
                 ("Diferencia inicial ×4", self.data.initial.difference),
                 (f"Diferencia con el modelo · {name} ×4", self.estimate.difference))
-
-    def _show_model(self):
-        if self.data is None:
-            return
-        for frame, label, (title, array) in zip(self.frames, self.labels, self._views(), strict=True):
-            label.setText(title)
-            frame.setAccessibleName(title)
-            frame.set_image(to_qimage(array), reset=False)
-        self._show_result()
-        self._inspect(*self.pixel)
 
     def _show_result(self):
         self._describe()
