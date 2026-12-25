@@ -27,9 +27,9 @@ class CornersWindowTests(unittest.TestCase):
         self.worker = self.win.worker
 
     def open(self, image=None):
-        self.assertFalse(self.win.corners_button.isEnabled())
+        self.assertFalse(self.win.corners_action.isEnabled())
         self.win._loaded("Ondas", waves(64, 64) if image is None else image)
-        self.win.corners_button.click()
+        self.win.corners_action.trigger()
         wait(self.worker, "puntos")
         return self.win.corners
 

@@ -29,7 +29,7 @@ class EdgesWindowTests(unittest.TestCase):
         self.win._loaded("Ondas", waves(64, 64) if image is None else image)
         if experiment:
             self.win.experiment_button.click()
-        self.win.corners_button.click()
+        self.win.corners_action.trigger()
         wait(self.worker, "puntos")
         parent = self.win.corners
         if known:

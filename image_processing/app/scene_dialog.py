@@ -25,8 +25,7 @@ class SceneDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(self.title)
         self.resize(1160, 790)
-        h, w = image.shape[:2]
-        self.image = center_region(image, (min(w, 512), min(h, 512)))
+        self.image = self._region(image)
         h, w = self.image.shape[:2]
         full = self.image.shape == image.shape
         self.can_chain = experimenting and full
@@ -52,6 +51,10 @@ class SceneDialog(QDialog):
         self.noise.valueChanged.connect(self.calculate)
 
     # Cada práctica define sus controles, sus trabajos y sus vistas.
+
+    def _region(self, image):
+        height, width = image.shape[:2]
+        return center_region(image, (min(width, 512), min(height, 512)))
 
     def _controls(self):
         raise NotImplementedError

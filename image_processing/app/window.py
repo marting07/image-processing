@@ -6,7 +6,8 @@ from pathlib import Path
 from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QKeySequence
 from PyQt6.QtWidgets import (
-    QFileDialog, QHBoxLayout, QLabel, QMainWindow, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
+    QFileDialog, QHBoxLayout, QLabel, QMainWindow, QMenu, QPushButton, QStackedWidget, QVBoxLayout,
+    QWidget,
 )
 
 from image_processing.adapters import jobs
@@ -23,6 +24,7 @@ from image_processing.app.integral import IntegralDialog
 from image_processing.app.local_filters import LocalFiltersDialog
 from image_processing.app.pattern_dialog import PATTERNS, PatternDialog
 from image_processing.app.registration import RegistrationDialog
+from image_processing.app.regularization import RegularizationDialog
 from image_processing.app.representation import RepresentationDialog
 from image_processing.app.segmentation import SegmentationDialog
 from image_processing.app.signals_dialog import SignalsDialog
@@ -101,9 +103,15 @@ class MainWindow(QMainWindow):
                                           "Ctrl+G")
         self.segmentation_button.setToolTip("Segmentación por umbral y regiones · Ctrl+G")
         bar.addWidget(self.segmentation_button)
-        self.corners_button = button("Puntos", partial(self._open_study, CornersDialog), "Ctrl+P")
-        self.corners_button.setToolTip("Visión II · Puntos y tensor de estructura · Ctrl+P")
-        bar.addWidget(self.corners_button)
+        self.vision_button = QPushButton("Visión II ▾")
+        self.vision_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.vision_button.setToolTip("Prácticas de Visión Computacional II")
+        menu = QMenu(self.vision_button)
+        self.corners_action = self._study_action(menu, "Puntos y líneas", CornersDialog, "Ctrl+P")
+        self.regularization_action = self._study_action(menu, "Regularización", RegularizationDialog,
+                                                        "Ctrl+U")
+        self.vision_button.setMenu(menu)
+        bar.addWidget(self.vision_button)
         self.camera_button = button("Cámara", partial(self._open_study, CameraDialog), "Ctrl+M")
         bar.addWidget(self.camera_button)
         if DEMO_PATH.is_file():
@@ -206,6 +214,8 @@ class MainWindow(QMainWindow):
     def _shorten(self, level):
         """Junta los botones en el nivel 1 y abrevia también las acciones en el 2."""
         self.bar.setSpacing(3 if level else 6)
+        margin = 8 if level else 18
+        self.bar.setContentsMargins(margin, 13, margin, 13)
         for control, label in ((self.filters_button, "Filtros" if level else "Filtros 9D"),
                                (self.pattern_button, "Patrón" if level > 1 else "Generar patrón"),
                                (self.open_button, "Abrir" if level > 1 else "Abrir imagen")):
@@ -213,6 +223,14 @@ class MainWindow(QMainWindow):
                 shortcut = control.shortcut()
                 control.setText(label)
                 control.setShortcut(shortcut)
+
+    def _study_action(self, menu, text, dialog_type, shortcut):
+        action = menu.addAction(text)
+        action.setShortcut(QKeySequence(shortcut))
+        action.triggered.connect(lambda: self._open_study(dialog_type))
+        # Registrada en la ventana, la tecla actúa también con el menú cerrado.
+        self.addAction(action)
+        return action
 
     def _analysis_input(self):
         experimenting = self.pages.currentWidget() is self.experiment
@@ -256,6 +274,10 @@ class MainWindow(QMainWindow):
     @property
     def corners(self):
         return self._study if isinstance(self._study, CornersDialog) else None
+
+    @property
+    def regularization(self):
+        return self._study if isinstance(self._study, RegularizationDialog) else None
 
     @property
     def flow(self):
@@ -386,7 +408,8 @@ class MainWindow(QMainWindow):
         self.stereo_button.setEnabled(session is not None)
         self.flow_button.setEnabled(session is not None)
         self.segmentation_button.setEnabled(session is not None)
-        self.corners_button.setEnabled(session is not None)
+        for control in (self.vision_button, self.corners_action, self.regularization_action):
+            control.setEnabled(session is not None)
         self.camera_button.setEnabled(session is not None)
         self.pages.setEnabled(True)
         self.inspector.setEnabled(session is not None)
@@ -478,7 +501,8 @@ class MainWindow(QMainWindow):
         self.stereo_button.setEnabled(False)
         self.flow_button.setEnabled(False)
         self.segmentation_button.setEnabled(False)
-        self.corners_button.setEnabled(False)
+        for control in (self.vision_button, self.corners_action, self.regularization_action):
+            control.setEnabled(False)
         self.camera_button.setEnabled(False)
         self.status.setText(message)
 

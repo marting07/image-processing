@@ -1,7 +1,7 @@
 # Etapa 14A · Puntos con el tensor de estructura
 
-Abre **Lena → Puntos** (Ctrl+P) y pulsa sobre el fondo, el borde del sombrero y
-una esquina. La nube de la derecha muestra los gradientes de esa ventana. ¿En
+Abre **Lena → Visión II → Puntos y líneas** (Ctrl+P) y pulsa sobre el
+fondo, el borde del sombrero y una esquina. La nube de la derecha muestra los gradientes de esa ventana. ¿En
 cuántas direcciones cambia la imagen?
 
 La magnitud del gradiente es alta tanto en un borde como en una esquina. Para

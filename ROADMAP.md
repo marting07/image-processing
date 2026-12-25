@@ -4,9 +4,11 @@ La primera versión publicada, [v0.1.0](https://github.com/marting07/image-proce
 Computacional I y añade histogramas. Cada etapa tiene su propia solicitud
 de cambios y se verifica sobre el último commit.
 
-## Prioridad actual · Unidad 1 de Visión II
+## Prioridad actual · Unidad 2 de Visión II
 
-**La etapa 14 desarrolla puntos y líneas.** Sus [cuatro entregas](docs/puntos.md#entregas-de-la-etapa) son puntos con el tensor de estructura (14A), bordes (14B), rectas (14C) y círculos (14D) con la transformada de Hough. Con 14D termina la unidad 1 de Visión II y sigue la unidad 2, regularización. La [etapa 13](docs/segmentacion.md#entregas-de-la-etapa) completó la unidad 6 y con ella Visión I.
+**La etapa 15 desarrolla regularización.** Se propone en [tres entregas](docs/regularizacion.md#entregas-de-la-etapa). La 15A compara métodos de solución, la 15B reconstruye datos incompletos y la 15C conserva los bordes. Tras 15A sigue 15B.
+
+**La etapa 14 desarrolló puntos y líneas.** Sus [cuatro entregas](docs/puntos.md#entregas-de-la-etapa) son puntos con el tensor de estructura (14A), bordes (14B), rectas (14C) y círculos (14D) con la transformada de Hough. Con 14D terminó la unidad 1 de Visión II. La [etapa 13](docs/segmentacion.md#entregas-de-la-etapa) completó la unidad 6 y con ella Visión I.
 
 La [revisión completa de la matriz](docs/trazabilidad-calderon.md#revisión-completa-antes-de-la-etapa-12) verifica los capítulos 1–9 de los apuntes de Félix Calderón. La etapa 12, flujo óptico de Lucas–Kanade, se cerró en la [PR #16](https://github.com/marting07/image-processing/pull/16). Se mantienen las entregas 0–13. Los sufijos identifican prácticas complementarias, sin renumerar lo publicado.
 
@@ -124,4 +126,8 @@ los lados recuperados, los sobrantes y el error de ángulo y distancia.
 
 La [etapa 14D](docs/circulos.md) vota por centros, primero con radio fijo y después
 con radio variable. Se comprueban los centros, los radios y los arcos incompletos.
-Con ella termina la primera unidad y sigue regularización.
+Con ella termina la primera unidad.
+
+La [etapa 15A](docs/regularizacion.md) empieza la segunda unidad. Resuelve la membrana
+de 9E con Gauss–Seidel, gradiente conjugado y Fourier. Se comprueban el residuo, las
+iteraciones necesarias, la distancia entre soluciones y el error de reconstrucción.

@@ -1,7 +1,7 @@
 # Etapa 14D · Círculos con la transformada de Hough
 
-Abre **Lena → Puntos → Bordes 14B… → Círculos 14D…** y elige **Círculos conocidos**.
-Pulsa sobre un contorno. En el acumulador aparece una circunferencia azul con los
+Abre **Lena → Visión II → Puntos y líneas → Bordes 14B… → Círculos 14D…** y
+elige **Círculos conocidos**. Pulsa sobre un contorno. En el acumulador aparece una circunferencia azul con los
 centros que votaría ese píxel. ¿Por qué pasa por la cruz amarilla?
 
 En [14C](rectas.md) un borde votaba por rectas. Aquí vota por centros. Si se conoce

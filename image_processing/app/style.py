@@ -23,6 +23,10 @@ QSlider::handle:horizontal { background:#91f1dd; width:16px; margin:-6px 0; bord
 QSlider::handle:horizontal:disabled, QSlider::sub-page:horizontal:disabled { background:#586677; }
 QPushButton:hover { background:#334257; }
 QPushButton:checked { background:#164741; color:#91f1dd; border-color:#2f9988; }
+QPushButton::menu-indicator { image:none; width:0; }
+QMenu { background:#1b2735; color:#e4ebf5; border:1px solid #39495c; padding:4px; }
+QMenu::item { padding:7px 26px 7px 14px; border-radius:4px; }
+QMenu::item:selected { background:#334257; }
 QPushButton#primary { background:#65e3cc; color:#102a29; font-weight:600; border-color:#65e3cc; }
 QPushButton#primary:hover { background:#93f4e2; }
 QPushButton:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled { color:#758399; }

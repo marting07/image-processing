@@ -874,7 +874,7 @@ def segmentation(window):
 
 def corners(window):
     previous = window.experiment.state.result
-    window.corners_button.click()
+    window.corners_action.trigger()
     dialog = window.corners
     try:
         wait(window.worker, "el tensor de la entrada")
@@ -904,7 +904,7 @@ def corners(window):
 
 def edges(window):
     previous = window.experiment.state.result
-    window.corners_button.click()
+    window.corners_action.trigger()
     parent = window.corners
     try:
         wait(window.worker, "el tensor de la entrada")
@@ -933,7 +933,7 @@ def edges(window):
 
 def lines(window):
     previous = window.experiment.state.result
-    window.corners_button.click()
+    window.corners_action.trigger()
     parent = window.corners
     try:
         wait(window.worker, "el tensor de la entrada")
@@ -963,7 +963,7 @@ def lines(window):
 
 def circles(window):
     previous = window.experiment.state.result
-    window.corners_button.click()
+    window.corners_action.trigger()
     parent = window.corners
     try:
         wait(window.worker, "el tensor de la entrada")
@@ -987,6 +987,30 @@ def circles(window):
     finally:
         parent.reject()
     require(window.experiment.state.result is previous, "Círculos modificó el resultado previo.")
+
+
+def regularization(window):
+    previous = window.experiment.state.result
+    window.regularization_action.trigger()
+    dialog = window.regularization
+    try:
+        wait(window.worker, "la membrana de la entrada")
+        select(dialog.scene, "figures")
+        wait(window.worker, "la membrana de la escena")
+        data = dialog.data
+        require(data is not None, "No se obtuvo la solución.")
+        seidel, conjugate, fourier = (data.estimates[name]
+                                      for name in ("seidel", "conjugate", "fourier"))
+        require(seidel.converged and conjugate.converged
+                and len(conjugate.history) < len(seidel.history),
+                "Ambos métodos deben converger y el gradiente conjugado, antes.")
+        require(max(seidel.gap, conjugate.gap) < 0.02 and fourier.history[-1] < 1e-10,
+                "Los tres métodos deben dar la misma solución.")
+        require(fourier.rmse < data.noisy / 2, "La membrana debe reducir el ruido.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous,
+            "Regularización modificó el resultado previo.")
 
 
 def main():
@@ -1049,6 +1073,8 @@ def main():
             lines(window)
         with practice("14D · Círculos con Hough"):
             circles(window)
+        with practice("15A · Regularización y métodos"):
+            regularization(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

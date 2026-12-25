@@ -570,6 +570,22 @@ coordenadas de la imagen. Cambiar el apoyo, el arco, la separación o el radio v
 reutiliza el acumulador. La salida es una lista y no se encadena. La
 [práctica](circulos.md) define el modelo y los límites.
 
+## Etapa 15A · Regularización
+
+El [motor](../image_processing/operations/regularization.py) guarda los vecinos de
+cada píxel y aplica la matriz sin construirla. Gauss–Seidel y el gradiente conjugado
+comparten ese sistema. La solución directa reutiliza la membrana de 9E. El
+[laboratorio](../image_processing/lab/regularization.py) usa la escena de 14A y mide
+cada estimación con las mismas funciones.
+
+El [diálogo](../image_processing/app/regularization.py) usa la base de 14. El primer
+trabajo plantea el sistema y lo resuelve con Fourier. El segundo ejecuta los métodos
+iterativos. Cambiar el método mostrado no repite ningún cálculo. La
+[práctica](regularizacion.md) define la parada y los límites.
+
+La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P y Ctrl+U las
+abren sin desplegarlo.
+
 ## Componentes del laboratorio
 
 El motor puede probarse sin abrir ventanas. La aplicación de escritorio usa Python 3.13 y PyQt6.
