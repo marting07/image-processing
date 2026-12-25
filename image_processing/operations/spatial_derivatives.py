@@ -12,7 +12,7 @@ from .neighborhood import border_index, validate_border
 from .spatial_kernels import difference_kernel, gaussian_derivative, smooth_kernel
 
 
-def _convolve(
+def convolve_axis(
     plane: np.ndarray,
     kernel: tuple[float, ...],
     border: str,
@@ -69,10 +69,10 @@ def analyze(
         raise ValueError("Las derivadas gaussianas requieren suavizado gaussiano.")
 
     def horizontal(data, kernel):
-        return _convolve(data, kernel, border, cancelled)
+        return convolve_axis(data, kernel, border, cancelled)
 
     def vertical(data, kernel):
-        return _convolve(data, kernel, border, cancelled, vertical=True)
+        return convolve_axis(data, kernel, border, cancelled, vertical=True)
 
     g = smooth_kernel(kind, radius, sigma)
     smooth_x = horizontal(plane, g)

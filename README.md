@@ -156,6 +156,11 @@ para colocar semillas y observa cómo crece cada región. La
 [práctica de crecimiento](docs/crecimiento-regiones.md) compara tres criterios
 de semejanza y muestra cuándo una región se derrama sobre el fondo.
 
+**Etapa 14A · Puntos.** Con **Puntos** empieza Visión II. El tensor de
+estructura distingue zonas planas, bordes y esquinas. La
+[práctica de puntos](docs/puntos.md) compara Harris y Shi–Tomasi sobre catorce
+esquinas conocidas y mide cuánto se desplazan al suavizar.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

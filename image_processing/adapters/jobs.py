@@ -296,3 +296,17 @@ def region_growing(plane, expected, working, size, seeds, criterion, tolerance, 
 
     return study(plane, expected, working, size, seeds, criterion, tolerance, connectivity,
                  cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def corner_field(image, channel, scene, noise, derivative, window):
+    from image_processing.lab.corners import prepare
+
+    return prepare(image, channel, scene, noise, derivative, window,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def corner_points(field, method, k, fraction, radius, contrast):
+    from image_processing.lab.corners import detect
+
+    return detect(field, method, k, fraction, radius, contrast,
+                  cancelled=_cancel.is_set if _cancel is not None else None)
