@@ -1,6 +1,7 @@
-"""Métodos para (I + λL)f = g, la membrana de 9E, con borde libre o periódico.
+"""Métodos para (M + λL)f = Mg, la membrana de 9E, con borde libre o periódico.
 
-L compara cada píxel con sus vecinos arriba, abajo, izquierda y derecha.
+L compara cada píxel con sus vecinos arriba, abajo, izquierda y derecha. M es
+diagonal y vale uno donde hay dato y cero donde falta.
 """
 
 from collections.abc import Callable
@@ -20,16 +21,17 @@ MAX_ITERATIONS = 5000
 
 
 class System(NamedTuple):
-    """data y near siguen el orden por filas. near contiene los índices vecinos."""
+    """Valores por filas. data es Mg, present, la diagonal de M y near, los índices vecinos."""
 
     data: tuple[float, ...]
+    present: tuple[int, ...]
     near: tuple[tuple[int, ...], ...]
     weight: float
     shape: tuple[int, int]
 
 
 class Run(NamedTuple):
-    """history[k] es ‖g − Af‖ / ‖g‖ tras k iteraciones. history[0] es el inicio."""
+    """history[k] es ‖Mg − Af‖ / ‖Mg‖ tras k iteraciones. history[0] es el inicio."""
 
     values: tuple[float, ...]
     history: tuple[float, ...]
@@ -41,8 +43,12 @@ def _check(cancelled):
         raise CancelledError
 
 
-def build_system(plane: np.ndarray, weight: float, periodic: bool) -> System:
-    """En el borde libre faltan los vecinos externos. En el periódico se pasa al lado opuesto."""
+def build_system(plane: np.ndarray, weight: float, periodic: bool,
+                 mask: np.ndarray | None = None) -> System:
+    """En el borde libre faltan los vecinos externos. En el periódico se pasa al lado opuesto.
+
+    mask vale cero en los píxeles perdidos. Con None se conservan todos.
+    """
     validate_image(plane)
     if plane.ndim != 2:
         raise ValueError("Se requiere un plano en escala de grises.")
@@ -50,6 +56,16 @@ def build_system(plane: np.ndarray, weight: float, periodic: bool) -> System:
     if weight < 0:
         raise ValueError("El peso de la suavidad debe ser no negativo.")
     height, width = plane.shape
+    present = (1,) * (height * width)
+    if mask is not None:
+        validate_image(mask)
+        if mask.shape != plane.shape:
+            raise ValueError("La máscara debe tener la forma de la imagen.")
+        present = tuple(1 if value else 0 for row in mask.tolist() for value in row)
+        if not any(present):
+            raise ValueError("Se necesita al menos un píxel con dato.")
+        if weight == 0 and not all(present):
+            raise ValueError("Con datos perdidos λ debe ser positivo.")
     near = []
     for y in range(height):
         for x in range(width):
@@ -63,18 +79,19 @@ def build_system(plane: np.ndarray, weight: float, periodic: bool) -> System:
                 if (j, i) != (y, x):
                     found.append(j * width + i)
             near.append(tuple(found))
-    return System(tuple(float(v) for row in plane.tolist() for v in row), tuple(near), weight,
-                  (height, width))
+    values = (v for row in plane.tolist() for v in row)
+    data = tuple(float(m * v) for m, v in zip(present, values, strict=True))
+    return System(data, present, tuple(near), weight, (height, width))
 
 
 def product(system: System, values) -> list[float]:
-    """Aplica A = I + λL sin construir la matriz."""
+    """Aplica A = M + λL sin construir la matriz."""
     weight, output = system.weight, []
-    for f, near in zip(values, system.near, strict=True):
+    for f, m, near in zip(values, system.present, system.near, strict=True):
         around = 0.0
         for j in near:
             around += values[j]
-        output.append(f + weight * (len(near) * f - around))
+        output.append(m * f + weight * (len(near) * f - around))
     return output
 
 
@@ -86,7 +103,7 @@ def _dot(first, second):
 
 
 def residual(system: System, values) -> list[float]:
-    """Diferencia g − Af de cada ecuación."""
+    """Diferencia Mg − Af de cada ecuación."""
     return [g - a for g, a in zip(system.data, product(system, values), strict=True)]
 
 
@@ -107,6 +124,7 @@ def gauss_seidel(system: System, start, tolerance: float, limit: int, *,
     """Despeja cada píxel por filas y usa de inmediato los valores ya actualizados."""
     values, scale = _prepare(system, start, tolerance, limit)
     data, near, weight = system.data, system.near, system.weight
+    pivots = [m + weight * len(n) for m, n in zip(system.present, near, strict=True)]
     error = residual(system, values)
     history = [sqrt(_dot(error, error)) / scale]
     while history[-1] > tolerance and len(history) <= limit:
@@ -115,7 +133,7 @@ def gauss_seidel(system: System, start, tolerance: float, limit: int, *,
             around = 0.0
             for j in neighbours:
                 around += values[j]
-            values[i] = (data[i] + weight * around) / (1 + weight * len(neighbours))
+            values[i] = (data[i] + weight * around) / pivots[i]
         error = residual(system, values)
         history.append(sqrt(_dot(error, error)) / scale)
     return Run(tuple(values), tuple(history), history[-1] <= tolerance)
@@ -145,7 +163,7 @@ def conjugate_gradient(system: System, start, tolerance: float, limit: int, *,
 
 def fourier_solution(plane: np.ndarray, weight: float, periodic: bool, *,
                      cancelled: Callable[[], bool] | None = None) -> tuple[float, ...]:
-    """Solución directa. Requiere lados potencia de dos.
+    """Solución directa sin datos perdidos. Requiere lados potencia de dos.
 
     Con borde libre se refleja la imagen hasta doblar sus lados. En la unión
     los dos vecinos son iguales, su diferencia es cero y el anillo cumple la
@@ -167,8 +185,8 @@ def fourier_solution(plane: np.ndarray, weight: float, periodic: bool, *,
 def energy(system: System, values) -> Energy:
     """D + λS. Cada conexión entre vecinos se cuenta una vez."""
     fidelity = roughness = 0.0
-    for f, g, near in zip(values, system.data, system.near, strict=True):
-        fidelity += (f - g) ** 2
+    for f, g, m, near in zip(values, system.data, system.present, system.near, strict=True):
+        fidelity += m * (f - g) ** 2
         for j in near:
             roughness += (f - values[j]) ** 2
     roughness /= 2

@@ -583,6 +583,17 @@ trabajo plantea el sistema y lo resuelve con Fourier. El segundo ejecuta los mé
 iterativos. Cambiar el método mostrado no repite ningún cálculo. La
 [práctica](regularizacion.md) define la parada y los límites.
 
+## Etapa 15B · Datos incompletos
+
+El sistema de 15A admite una máscara que anula la fidelidad en los píxeles perdidos.
+Sin máscara el cálculo es el mismo. El [laboratorio](../image_processing/lab/incomplete.py)
+quita los píxeles y conserva la imagen completa solo para medir. El
+[diálogo](../image_processing/app/incomplete.py) se abre desde Regularización y comparte
+con ella [curvas, parada y método mostrado](../image_processing/app/convergence.py). La
+[práctica](incompletos.md) define la pérdida y los límites.
+
+## Menú de Visión II
+
 La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P y Ctrl+U las
 abren sin desplegarlo.
 

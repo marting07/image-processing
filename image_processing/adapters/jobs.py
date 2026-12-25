@@ -365,3 +365,17 @@ def regularization_runs(field, start, tolerance, limit):
 
     return detect(field, start, tolerance, limit,
                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def incomplete_field(image, channel, scene, noise, kind, fraction, weight):
+    from image_processing.lab.incomplete import prepare
+
+    return prepare(image, channel, scene, noise, kind, fraction, weight,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def incomplete_runs(field, start, tolerance, limit):
+    from image_processing.lab.incomplete import detect
+
+    return detect(field, start, tolerance, limit,
+                  cancelled=_cancel.is_set if _cancel is not None else None)

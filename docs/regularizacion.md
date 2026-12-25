@@ -6,8 +6,8 @@ Las dos resuelven la misma ecuación. ¿Qué les falta a cinco pasos?
 
 La [membrana de 9E](membrana-9e.md) elimina ruido buscando la imagen f que minimiza
 una energía. Allí se resolvió con Fourier. Aquí se compara con dos métodos que
-parten de una imagen inicial y la corrigen. Estos seguirán sirviendo cuando el modelo
-cambie de un píxel a otro y Fourier ya no pueda usarse.
+parten de una imagen inicial y la corrigen. Estos siguen sirviendo cuando el modelo
+cambia de un píxel a otro y Fourier ya no puede usarse, como en [15B](incompletos.md).
 
 ## Entregas de la etapa
 
@@ -16,8 +16,8 @@ Corresponden a la [unidad 2 de Visión II](temario.md#visión-computacional-ii).
 | Entrega | Contenido | Estado |
 | --- | --- | --- |
 | 15A · Métodos | Gauss–Seidel, gradiente conjugado y Fourier sobre la membrana | Esta práctica |
-| 15B · Datos incompletos | Reconstruir píxeles perdidos, sin solución directa de Fourier | Siguiente |
-| 15C · Bordes | Reducir la suavidad donde hay un salto | Pendiente |
+| 15B · Datos incompletos | Reconstruir píxeles perdidos, sin solución directa de Fourier | [Práctica de datos incompletos](incompletos.md) |
+| 15C · Bordes | Reducir la suavidad donde hay un salto | Siguiente |
 
 ## Cuatro experimentos
 
