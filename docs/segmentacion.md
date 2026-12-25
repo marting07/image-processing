@@ -17,7 +17,7 @@ sabe qué es un objeto. Esta práctica mide cuándo basta y cuándo falla.
 
 Los apuntes de Calderón no incluyen un apartado de segmentación. La etapa
 responde a la unidad 6 de Visión I del [temario](temario.md). Los métodos por
-varios modos del histograma y por grafos corresponden a Visión II.
+[varios modos del histograma](clases-histograma.md) y por grafos corresponden a Visión II.
 
 ## Tres experimentos
 

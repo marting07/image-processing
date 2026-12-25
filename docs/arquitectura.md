@@ -653,10 +653,19 @@ dos métodos. Un [adaptador](../image_processing/adapters/photos.py) lee las fot
 reduce. El [diálogo](../image_processing/app/panorama.py) enlaza las vistas en el lienzo común y guarda
 el resultado. La [práctica](panoramica.md) define cada paso y los límites.
 
+## Etapa 18A · Clases por histograma
+
+El [motor](../image_processing/operations/histogram_classes.py) trabaja solo con los 256 conteos.
+Reparte los niveles por valles, por programación dinámica o con una mezcla de gaussianas. El
+[laboratorio](../image_processing/lab/histogram_classes.py) crea la escena de cuatro clases, empareja
+las clases estimadas con las conocidas y mide el IoU. El
+[diálogo](../image_processing/app/histogram_classes.py) cambia de método sin repetir el cálculo. La
+[práctica](clases-histograma.md) define los tres métodos y los límites.
+
 ## Menú de Visión II
 
-La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U, Ctrl+J, Ctrl+B y
-Ctrl+Shift+P las abren sin desplegarlo.
+La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U, Ctrl+J, Ctrl+B,
+Ctrl+Shift+P y Ctrl+Shift+G las abren sin desplegarlo.
 
 ## Componentes del laboratorio
 
