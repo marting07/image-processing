@@ -187,6 +187,10 @@ quitan píxeles al azar o por bloques y se recuperan con la membrana. La
 donde hay un salto. La [práctica de bordes conservados](docs/bordes-conservados.md) mide
 el error junto a los contornos y cierra la unidad 2 de Visión II.
 
+**Etapa 16A · Flujo óptico denso.** En **Visión II → Flujo de Horn** se calcula un vector por
+píxel entre dos fotogramas simulados o propios. La [práctica de Horn](docs/flujo-horn.md)
+mide el error frente al movimiento conocido y completa las zonas sin textura.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

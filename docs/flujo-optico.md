@@ -113,8 +113,8 @@ Al cambiar parámetros puede variar qué puntos entran en la media. Una
 textura repetida puede producir una coincidencia incorrecta con poco
 residuo. Oclusiones, cambios de luz y ventanas que cruzan dos movimientos
 también dificultan el ajuste. La práctica estima movimiento aparente entre
-dos fotogramas sobre una rejilla dispersa. El método de Horn y la
-regularización de un campo denso corresponden a [Visión II](temario.md).
+dos fotogramas sobre una rejilla dispersa. El campo denso
+regularizado se estudia en la [práctica de Horn](flujo-horn.md) de Visión II.
 
 ### Mejora posible · Comprobación de ida y vuelta
 

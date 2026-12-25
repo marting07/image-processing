@@ -59,12 +59,12 @@ def _inside(x, y):
             or 180 <= x < 212 and 180 <= y < 212)
 
 
-def with_noise(clean, noise, *, cancelled=None):
-    """Suma ruido gaussiano de semilla fija y vuelve a cuantizar a uint8."""
+def with_noise(clean, noise, *, seed=SEED, cancelled=None):
+    """Suma ruido gaussiano reproducible y vuelve a cuantizar a uint8."""
     if noise == 0:
         return clean
     # Un núcleo de 1 × 1 conserva el plano y deja solo el ruido gaussiano.
-    observed = degrade(clean, "mean", 1, noise, SEED, cancelled=cancelled).observed
+    observed = degrade(clean, "mean", 1, noise, seed, cancelled=cancelled).observed
     plane = np.empty(clean.shape, dtype=np.uint8)
     for y in _rows(clean.shape[0], cancelled):
         for x in range(clean.shape[1]):
