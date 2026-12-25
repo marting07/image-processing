@@ -642,10 +642,21 @@ demonios, Horn multiescala y el modelo afín, y mide puntos de control y pliegue
 [diálogo](../image_processing/app/deformable_registration.py) se abre desde 17A y dibuja las
 rejillas. La [práctica](registro-no-parametrico.md) define el método y los límites.
 
+## Etapa 17C · Panorámica
+
+El motor se reparte en [descriptores y emparejamiento](../image_processing/operations/point_matching.py),
+[consenso](../image_processing/operations/ransac.py) y
+[lienzo y mezcla](../image_processing/operations/mosaic.py). Reutiliza las esquinas de la 14A, la
+homografía por puntos y los registros de 17A y 17B. El registro proyectivo admite ahora un inicio y un
+solapamiento mínimo. El [laboratorio](../image_processing/lab/panorama.py) simula las fotos y mide los
+dos métodos. Un [adaptador](../image_processing/adapters/photos.py) lee las fotos, las gira y las
+reduce. El [diálogo](../image_processing/app/panorama.py) enlaza las vistas en el lienzo común y guarda
+el resultado. La [práctica](panoramica.md) define cada paso y los límites.
+
 ## Menú de Visión II
 
-La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U, Ctrl+J y Ctrl+B las
-abren sin desplegarlo.
+La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U, Ctrl+J, Ctrl+B y
+Ctrl+Shift+P las abren sin desplegarlo.
 
 ## Componentes del laboratorio
 

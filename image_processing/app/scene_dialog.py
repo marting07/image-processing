@@ -88,6 +88,10 @@ class SceneDialog(QDialog):
     def _show_result(self):
         raise NotImplementedError
 
+    def _shape(self):
+        """Alto y ancho comunes de las vistas enlazadas."""
+        return self.field.plane.shape
+
     def _start_pixel(self, size):
         return size[0] // 2, size[1] // 2
 
@@ -213,7 +217,7 @@ class SceneDialog(QDialog):
 
     def _receive(self, data):
         self.data = data
-        size = self.field.plane.shape[::-1]
+        size = self._shape()[::-1]
         # Cambiar de escena cambia las dimensiones y exige volver a encuadrar.
         resized = size != self.shown
         try:

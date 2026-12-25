@@ -9,7 +9,7 @@ import numpy as np
 
 from image_processing.core.image import validate_image
 
-from .matrix import IDENTITY, Matrix, inverse, multiply, project
+from .matrix import IDENTITY, Matrix, inverse, matrix, multiply, project
 from .normal_equations import solve
 from .pyramid import pyramid
 
@@ -74,7 +74,7 @@ def _template(rows, model, cancelled):
     return Template(tuple(samples), unit, corners)
 
 
-def _residuals(template, moving, h, cancelled):
+def _residuals(template, moving, h, share, cancelled):
     """I₂(Hx) − I₁(x) de cada muestra, o None si el destino sale del cuadro."""
     _check(cancelled)
     (a, b, c), (d, e, f), (g, i, j) = h
@@ -94,7 +94,7 @@ def _residuals(template, moving, h, cancelled):
                 total += gap * gap
                 count += 1
         output.append(gap)
-    if 2 * count < len(output):
+    if count < share * len(output) or not count:
         raise ValueError("Solapamiento insuficiente para el registro.")
     return output, sqrt(total / count)
 
@@ -143,9 +143,9 @@ def _compose(h, change, model, template):
     return result, moved
 
 
-def _fit_level(first, second, h, model, level, limit, history, cancelled):
+def _fit_level(first, second, h, model, level, limit, history, share, cancelled):
     template = _template(first, model, cancelled)
-    residuals, error = _residuals(template, second, h, cancelled)
+    residuals, error = _residuals(template, second, h, share, cancelled)
     history.append(Step(level, 0, error, 0.0))
     damping = 0.01
     for iteration in range(1, limit + 1):
@@ -154,7 +154,7 @@ def _fit_level(first, second, h, model, level, limit, history, cancelled):
             change = solve(hessian, gradient, damping)
             try:
                 candidate, moved = _compose(h, change, model, template)
-                trial, rmse = _residuals(template, second, candidate, cancelled)
+                trial, rmse = _residuals(template, second, candidate, share, cancelled)
             except ValueError:  # La propuesta sale del soporte o degenera.
                 rmse = float("inf")
             if rmse < error:
@@ -172,8 +172,12 @@ def _fit_level(first, second, h, model, level, limit, history, cancelled):
 
 
 def register(first: np.ndarray, second: np.ndarray, model: str, *, levels: int = 3,
-             limit: int = 30, cancelled: Callable[[], bool] | None = None) -> Fit:
-    """Busca H de la referencia a la móvil tal que I₂(Hx) ≈ I₁(x), de grueso a fino."""
+             limit: int = 30, start: Matrix = IDENTITY, share: float = 0.5,
+             cancelled: Callable[[], bool] | None = None) -> Fit:
+    """Busca H de la referencia a la móvil tal que I₂(Hx) ≈ I₁(x), de grueso a fino.
+
+    start es la estimación inicial y share, la fracción mínima de la referencia dentro de la móvil.
+    """
     for plane in (first, second):
         validate_image(plane)
         if plane.ndim != 2:
@@ -188,15 +192,20 @@ def register(first: np.ndarray, second: np.ndarray, model: str, *, levels: int =
         raise ValueError(f"Elija de 1 a {MAX_LEVELS} niveles.")
     if type(limit) is not int or not 1 <= limit <= 200:
         raise ValueError("Elija de 1 a 200 iteraciones por nivel.")
+    if not 0 < share <= 1:
+        raise ValueError("El solapamiento mínimo debe estar entre 0 y 1.")
     chosen = MODELS[model]
     planes = [[plane.tolist() for plane in pyramid(image, cancelled, levels=levels)]
               for image in (first, second)]
-    h, history, converged = IDENTITY, [], False
+    (a, b, c), (d, e, f), (g, i, j) = matrix(start)
+    # El inicio se expresa en píxeles del nivel más grueso.
+    k = 2 ** (len(planes[0]) - 1)
+    h, history, converged = ((a, b, c / k), (d, e, f / k), (g * k, i * k, j)), [], False
     for level in range(len(planes[0]) - 1, -1, -1):
         if history:
             # Un píxel del nivel grueso representa el doble de distancia.
             (a, b, c), (d, e, f), (g, i, j) = h
             h = (a, b, 2 * c), (d, e, 2 * f), (g / 2, i / 2, j)
         h, converged = _fit_level(planes[0][level], planes[1][level], h, chosen, level, limit,
-                                  history, cancelled)
+                                  history, share, cancelled)
     return Fit(h, tuple(history), converged)

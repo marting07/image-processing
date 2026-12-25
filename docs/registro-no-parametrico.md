@@ -8,7 +8,8 @@ En la [17A](registro-proyectivo.md) ocho números movían toda la imagen. Aquí 
 propio desplazamiento, así que una imagen de 192 × 192 tiene 73 728 incógnitas. La suavidad del
 campo sustituye a la forma del modelo.
 
-Con esta práctica termina la [unidad 4 de Visión II](registro-proyectivo.md#entregas-de-la-etapa).
+Es la segunda entrega de la [etapa 17](registro-proyectivo.md#entregas-de-la-etapa). La
+[17C](panoramica.md) aplica los dos registros a una panorámica.
 
 ## Cinco experimentos
 
