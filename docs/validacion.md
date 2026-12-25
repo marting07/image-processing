@@ -78,6 +78,7 @@ python -B -m image_processing
 | [Círculos 14D](circulos.md) | Con σ = 10, hallar las siete circunferencias sin sobrantes, con error medio inferior a 0,1 px en centro y radio. Con radio fijo, 30 debe hallar una y 33 ninguna. | Seleccionar un contorno, recorrer los radios del acumulador y comprobar el centro marcado. |
 | [Regularización 15A](regularizacion.md) | Con σ = 20 y λ = 2, los dos métodos iterativos deben alcanzar la tolerancia a menos de 0,02 niveles RMS de Fourier, y el gradiente conjugado con menos iteraciones. El RMSE debe bajar a menos de la mitad. | Limitar a cinco iteraciones, comparar las curvas y revisar la ecuación de un píxel. |
 | [Datos incompletos 15B](incompletos.md) | Con σ = 10 y la mitad de los píxeles perdidos, el RMSE en ellos debe ser menor que un cuarto del relleno con la media. Con bloques, el gradiente conjugado debe converger en menos de la mitad de iteraciones. | Comparar un píxel perdido con la media de sus vecinos y revisar el centro de un bloque. |
+| [Bordes conservados 15C](bordes-conservados.md) | Con σ = 20, λ = 5 y δ = 5, el modelo convexo debe converger sin aumentar la energía y dejar el RMSE junto a los contornos por debajo del 60 % del de la membrana. | Comparar las conexiones de un píxel de borde con las de uno interior y cambiar de modelo. |
 
 La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
 de 641 columnas. Un impulso que queda entre centros de la vista previa

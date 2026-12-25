@@ -17,7 +17,7 @@ Corresponden a la [unidad 2 de Visión II](temario.md#visión-computacional-ii).
 | --- | --- | --- |
 | 15A · Métodos | Gauss–Seidel, gradiente conjugado y Fourier sobre la membrana | Esta práctica |
 | 15B · Datos incompletos | Reconstruir píxeles perdidos, sin solución directa de Fourier | [Práctica de datos incompletos](incompletos.md) |
-| 15C · Bordes | Reducir la suavidad donde hay un salto | Siguiente |
+| 15C · Bordes | Reducir la suavidad donde hay un salto | [Práctica de bordes conservados](bordes-conservados.md) |
 
 ## Cuatro experimentos
 
@@ -112,7 +112,7 @@ comprueba cada paso y las soluciones libre y periódica de [9E](membrana-9e.md).
 - Se analiza el recorte central con lados potencia de dos, hasta 256. Lo exige la FFT y
   acota el tiempo de cada iteración.
 - Con λ grande Gauss–Seidel puede agotar el máximo. El resumen lo indica.
-- La membrana suaviza igual el ruido y los bordes. La 15C tratará ese caso.
+- La membrana suaviza igual el ruido y los bordes. La [15C](bordes-conservados.md) trata ese caso.
 - Aquí no se encadena el resultado. La solución de imagen completa se puede usar como
   entrada desde [9E](laboratorio-9e.md).
 

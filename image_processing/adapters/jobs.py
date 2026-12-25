@@ -379,3 +379,17 @@ def incomplete_runs(field, start, tolerance, limit):
 
     return detect(field, start, tolerance, limit,
                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def edge_preserving_field(image, channel, scene, noise, weight):
+    from image_processing.lab.edge_preserving import prepare
+
+    return prepare(image, channel, scene, noise, weight,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def edge_preserving_result(field, kind, scale, start, limit):
+    from image_processing.lab.edge_preserving import detect
+
+    return detect(field, kind, scale, start, limit,
+                  cancelled=_cancel.is_set if _cancel is not None else None)

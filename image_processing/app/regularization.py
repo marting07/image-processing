@@ -4,6 +4,7 @@ from PyQt6.QtWidgets import QPushButton
 
 from image_processing.adapters import jobs
 from image_processing.app.convergence import NAMES, IterativeDialog
+from image_processing.app.edge_preserving import EdgePreservingDialog
 from image_processing.app.incomplete import IncompleteDialog
 from image_processing.app.signal_controls import choice, number
 
@@ -20,10 +21,13 @@ class RegularizationDialog(IterativeDialog):
     def _header(self):
         head = super()._header()
         self.incomplete = QPushButton("Datos incompletos 15B…")
-        self.incomplete.setAutoDefault(False)
-        self.incomplete.clicked.connect(lambda: self._open_practice(IncompleteDialog))
-        # Antes de los tres botones de zoom.
-        head.insertWidget(head.count() - 3, self.incomplete)
+        self.preserving = QPushButton("Bordes 15C…")
+        for button, practice in ((self.incomplete, IncompleteDialog),
+                                 (self.preserving, EdgePreservingDialog)):
+            button.setAutoDefault(False)
+            button.clicked.connect(lambda checked, practice=practice: self._open_practice(practice))
+            # Antes de los tres botones de zoom.
+            head.insertWidget(head.count() - 3, button)
         return head
 
     def _controls(self):

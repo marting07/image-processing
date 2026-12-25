@@ -20,6 +20,8 @@ class SceneDialog(QDialog):
     detecting = "Detectando…"
     # Vistas con las coordenadas de la imagen. Con tres queda libre la última celda.
     linked = 4
+    # Lado máximo del recorte que se analiza.
+    largest = 512
 
     def __init__(self, image, worker, source, parent, *, experimenting):
         super().__init__(parent)
@@ -54,7 +56,7 @@ class SceneDialog(QDialog):
 
     def _region(self, image):
         height, width = image.shape[:2]
-        return center_region(image, (min(width, 512), min(height, 512)))
+        return center_region(image, (min(width, self.largest), min(height, self.largest)))
 
     def _controls(self):
         raise NotImplementedError
