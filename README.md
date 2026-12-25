@@ -191,6 +191,10 @@ el error junto a los contornos y cierra la unidad 2 de Visión II.
 píxel entre dos fotogramas simulados o propios. La [práctica de Horn](docs/flujo-horn.md)
 mide el error frente al movimiento conocido y completa las zonas sin textura.
 
+**Etapa 16B · Horn multiescala.** En **Flujo de Horn → Multiescala 16B…** una pirámide recupera
+desplazamientos de varios píxeles. La [práctica multiescala](docs/flujo-multiescala.md) muestra
+el error de cada pasada y cierra la unidad 3 de Visión II.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

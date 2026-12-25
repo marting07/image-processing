@@ -16,7 +16,7 @@ La etapa 16 desarrolla la unidad 3 de [Visión II](temario.md#visión-computacio
 | Entrega | Tema | Estado |
 | --- | --- | --- |
 | 16A | Método de Horn en la resolución original | Esta práctica |
-| 16B | Extensión multiescala para desplazamientos mayores | Siguiente |
+| 16B | Extensión multiescala para desplazamientos mayores | [Práctica multiescala](flujo-multiescala.md) |
 
 ## Cinco experimentos
 
@@ -33,8 +33,8 @@ error medio es 1,118 px.
 4. **Peso α.** Con α = 2 el error es 1,005 px y con α = 50 baja a 0,073 px. Todo el cuadro
    se traslada igual, y eso favorece un campo casi constante. Vuelve a 10 y prueba un giro
    de 2° sin traslación. El error sube a 1,090 px.
-5. **Desplazamiento.** Con (2, −1) el error es 0,348 px y con (4, −2), 1,860 px. La 16B
-   tratará ese caso con una pirámide.
+5. **Desplazamiento.** Con (2, −1) el error es 0,348 px y con (4, −2), 1,860 px. La
+   [16B](flujo-multiescala.md) trata ese caso con una pirámide.
 
 Con ruido σ = 5 y los valores iniciales el error es 0,654 px. Con α = 40 baja a 0,088 px.
 

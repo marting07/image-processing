@@ -80,6 +80,7 @@ python -B -m image_processing
 | [Datos incompletos 15B](incompletos.md) | Con σ = 10 y la mitad de los píxeles perdidos, el RMSE en ellos debe ser menor que un cuarto del relleno con la media. Con bloques, el gradiente conjugado debe converger en menos de la mitad de iteraciones. | Comparar un píxel perdido con la media de sus vecinos y revisar el centro de un bloque. |
 | [Bordes conservados 15C](bordes-conservados.md) | Con σ = 20, λ = 5 y δ = 5, el modelo convexo debe converger sin aumentar la energía y dejar el RMSE junto a los contornos por debajo del 60 % del de la membrana. | Comparar las conexiones de un píxel de borde con las de uno interior y cambiar de modelo. |
 | [Flujo de Horn 16A](flujo-horn.md) | Con un desplazamiento (1, −0,5), α = 10 y suavizado previo 2, el gradiente conjugado debe converger con un error medio menor que el 15 % del campo nulo. | Pulsar una zona lisa y un contorno, comparar los dos métodos y abrir dos fotogramas propios. |
+| [Horn multiescala 16B](flujo-multiescala.md) | Con (8, −5) px y giro de 2°, tres niveles deben dejar un error medio menor que el 6 % del campo nulo. | Comparar uno y tres niveles y abrir dos fotogramas propios. |
 
 La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
 de 641 columnas. Un impulso que queda entre centros de la vista previa

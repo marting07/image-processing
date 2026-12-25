@@ -43,8 +43,10 @@ def _check(cancelled):
         raise CancelledError
 
 
-def _smooth(rows, passes, cancelled):
+def smooth(rows, passes, *, cancelled=None):
     """Aplica passes veces el binomial [1, 2, 1] / 4 en cada eje, con réplica del borde."""
+    if type(passes) is not int or not 0 <= passes <= MAX_PASSES:
+        raise ValueError(f"El suavizado previo debe tener entre 0 y {MAX_PASSES} pasadas.")
     for _ in range(2 * passes):
         output = []
         for row in rows:
@@ -62,17 +64,21 @@ def derivatives(first: np.ndarray, second: np.ndarray, passes: int = 0, *,
 
     Antes suaviza ambos fotogramas passes veces. En el borde se repite el último píxel.
     """
-    if type(passes) is not int or not 0 <= passes <= MAX_PASSES:
-        raise ValueError(f"El suavizado previo debe tener entre 0 y {MAX_PASSES} pasadas.")
     for plane in (first, second):
         validate_image(plane)
         if plane.ndim != 2:
             raise ValueError("Se requieren planos en escala de grises.")
     if first.shape != second.shape:
         raise ValueError("Los fotogramas deben tener el mismo tamaño.")
-    height, width = first.shape
-    a, b = (_smooth(plane.tolist(), passes, cancelled) for plane in (first, second))
-    mean = [[(p + q) / 2 for p, q in zip(r, s, strict=True)] for r, s in zip(a, b, strict=True)]
+    a, b = (smooth(plane.tolist(), passes, cancelled=cancelled) for plane in (first, second))
+    return difference(a, b, cancelled=cancelled)
+
+
+def difference(first, second, *, cancelled=None) -> Derivatives:
+    """Derivadas de dos planos dados como listas de filas."""
+    height, width = len(first), len(first[0])
+    mean = [[(p + q) / 2 for p, q in zip(r, s, strict=True)]
+            for r, s in zip(first, second, strict=True)]
     gx, gy, gt = [], [], []
     for y, row in enumerate(mean):
         _check(cancelled)
@@ -80,7 +86,7 @@ def derivatives(first: np.ndarray, second: np.ndarray, passes: int = 0, *,
         padded = [row[0], *row, row[-1]]
         gx.extend((right - left) / 2 for left, right in zip(padded, padded[2:]))
         gy.extend((q - p) / 2 for p, q in zip(above, below, strict=True))
-        gt.extend(float(q - p) for p, q in zip(a[y], b[y], strict=True))
+        gt.extend(float(q - p) for p, q in zip(first[y], second[y], strict=True))
     return Derivatives(tuple(gx), tuple(gy), tuple(gt), (height, width))
 
 

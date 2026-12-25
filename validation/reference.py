@@ -1080,6 +1080,12 @@ def horn(window):
         require(data is not None and data.converged, "El gradiente conjugado debe converger.")
         require(data.errors.total < 0.15 * data.errors.still,
                 "El campo debe acercarse al movimiento conocido.")
+        dialog.multiscale.click()
+        study = dialog.study
+        wait(window.worker, "el flujo multiescala de la escena")
+        data = study.data
+        require(data is not None and data.progress[-1] < 0.06 * data.still,
+                "La pirámide debe recuperar el desplazamiento grande.")
     finally:
         dialog.reject()
     require(window.experiment.state.result is previous, "El flujo modificó el resultado previo.")
@@ -1151,7 +1157,7 @@ def main():
             incomplete(window)
         with practice("15C · Bordes conservados"):
             edge_preserving(window)
-        with practice("16A · Flujo denso de Horn"):
+        with practice("16 · Flujo denso de Horn y multiescala"):
             horn(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
