@@ -9,8 +9,8 @@ import numpy as np
 
 from image_processing.core.image import validate_image
 
-from .spatial_derivatives import convolve_axis
-from .spatial_kernels import gaussian_derivative, smooth_kernel
+from .spatial_derivatives import convolve_axis, gaussian_gradient
+from .spatial_kernels import smooth_kernel
 
 
 BORDER = "reflect"
@@ -67,14 +67,7 @@ def structure_tensor(plane: np.ndarray, derivative: float, window: float, *,
     if plane.ndim != 2 or max(plane.shape) > 512:
         raise ValueError("Se requiere un plano gris de hasta 512 × 512.")
     near, wide = support(derivative), support(window)
-    smooth = smooth_kernel("gaussian", near, derivative)
-    slope = gaussian_derivative(1, near, derivative)
-
-    def separable(data, horizontal, vertical):
-        return convolve_axis(convolve_axis(data, horizontal, BORDER, cancelled),
-                             vertical, BORDER, cancelled, vertical=True)
-
-    dx, dy = separable(plane, slope, smooth), separable(plane, smooth, slope)
+    dx, dy = gaussian_gradient(plane, near, derivative, BORDER, cancelled=cancelled)
     products = tuple(np.empty(plane.shape, dtype=np.float64) for _ in range(3))
     height, width = plane.shape
     for y in range(height):
@@ -87,7 +80,9 @@ def structure_tensor(plane: np.ndarray, derivative: float, window: float, *,
             products[2][y, x] = gy * gy
 
     weights = smooth_kernel("gaussian", wide, window)
-    xx, xy, yy = (separable(product, weights, weights) for product in products)
+    xx, xy, yy = (convolve_axis(convolve_axis(product, weights, BORDER, cancelled),
+                                weights, BORDER, cancelled, vertical=True)
+                  for product in products)
     major = np.empty(plane.shape, dtype=np.float64)
     minor = np.empty(plane.shape, dtype=np.float64)
     for y in range(height):

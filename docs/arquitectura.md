@@ -528,6 +528,20 @@ segundo. Seleccionar un píxel lee el tensor vigente y dibuja los gradientes de
 su ventana. La salida es una lista de puntos y no se promueve al experimento. La
 [práctica](puntos.md) define los criterios y los límites.
 
+## Etapa 14B · Bordes
+
+El [motor](../image_processing/operations/edges.py) separa el gradiente, la
+supresión de no máximos y la histéresis. Une los bordes débiles con las regiones
+conectadas de 13A. El [laboratorio](../image_processing/lab/edges.py) mide la
+distancia de cada borde a los contornos continuos de la escena de 14A.
+
+Puntos y [Bordes](../image_processing/app/edges.py) comparten una
+[base](../image_processing/app/scene_dialog.py) con la entrada, las cuatro vistas
+y los dos trabajos, uno costoso y otro de detección. Bordes se abre desde Puntos
+con la misma escena, canal y ruido. Los umbrales reutilizan el gradiente. La
+máscara de una imagen completa se puede encadenar en el experimento. La
+[práctica](bordes.md) define los empates y los límites.
+
 ## Componentes del laboratorio
 
 El motor puede probarse sin abrir ventanas. La aplicación de escritorio usa Python 3.13 y PyQt6.

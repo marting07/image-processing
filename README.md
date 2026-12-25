@@ -161,6 +161,11 @@ estructura distingue zonas planas, bordes y esquinas. La
 [práctica de puntos](docs/puntos.md) compara Harris y Shi–Tomasi sobre catorce
 esquinas conocidas y mide cuánto se desplazan al suavizar.
 
+**Etapa 14B · Bordes.** En **Puntos → Bordes 14B…** el gradiente se adelgaza y
+dos umbrales deciden qué trazos se conservan. La
+[práctica de bordes](docs/bordes.md) mide el contorno recuperado y prepara el
+mapa con el que votará Hough.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

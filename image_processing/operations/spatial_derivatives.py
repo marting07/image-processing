@@ -46,6 +46,16 @@ def convolve_axis(
     return output
 
 
+def gaussian_gradient(plane: np.ndarray, radius: int, sigma: float, border: str, *,
+                      cancelled: Callable[[], bool] | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Dx y Dy con derivada de gaussiana en un eje y suavizado en el otro."""
+    smooth = smooth_kernel("gaussian", radius, sigma)
+    slope = gaussian_derivative(1, radius, sigma)
+    return tuple(convolve_axis(convolve_axis(plane, horizontal, border, cancelled),
+                               vertical, border, cancelled, vertical=True)
+                 for horizontal, vertical in ((slope, smooth), (smooth, slope)))
+
+
 def analyze(
     plane: np.ndarray,
     kind: str,

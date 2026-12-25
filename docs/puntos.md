@@ -13,8 +13,8 @@ Con esta práctica empieza la unidad 1 de Visión II.
 | Entrega | Contenido | Estado |
 | --- | --- | --- |
 | 14A · Puntos | Tensor de estructura, valores propios, Harris, Shi–Tomasi y máximos locales | Esta práctica |
-| 14B · Bordes | Gradiente, supresión de no máximos y umbral con histéresis | Siguiente |
-| 14C · Rectas | Acumulador de Hough en distancia y ángulo | Pendiente |
+| 14B · Bordes | Gradiente, supresión de no máximos y umbral con histéresis | [Práctica de bordes](bordes.md) |
+| 14C · Rectas | Acumulador de Hough en distancia y ángulo | Siguiente |
 | 14D · Círculos | Acumulador de centros con radio fijo y variable | Pendiente |
 
 Los apuntes de Calderón no incluyen un apartado de puntos. La etapa responde a

@@ -902,6 +902,35 @@ def corners(window):
     require(window.experiment.state.result is previous, "Puntos modificó el resultado previo.")
 
 
+def edges(window):
+    previous = window.experiment.state.result
+    window.corners_button.click()
+    parent = window.corners
+    try:
+        wait(window.worker, "el tensor de la entrada")
+        select(parent.scene, "figures")
+        wait(window.worker, "las esquinas conocidas")
+        parent.edges.click()
+        dialog = parent.study
+        wait(window.worker, "los bordes con ruido moderado")
+        score = dialog.data.score if dialog.data is not None else None
+        require(score is not None and score.coverage == 1 and score.extra == 0
+                and dialog.data.edges.pieces == 4, "Se esperan los cuatro contornos completos.")
+        dialog.noise.setValue(20)
+        dialog.sigma.setValue(1.5)
+        dialog.high.setValue(20)
+        for ratio, holds in ((100, False), (40, True)):
+            dialog.ratio.setValue(ratio)
+            wait(window.worker, f"la razón {ratio} %")
+            score = dialog.data.score if dialog.data is not None else None
+            require(score is not None and score.extra == 0
+                    and (score.coverage > 0.99 if holds else score.coverage < 0.8),
+                    "La histéresis debe cerrar los huecos sin añadir ruido.")
+    finally:
+        parent.reject()
+    require(window.experiment.state.result is previous, "Bordes modificó el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -956,6 +985,8 @@ def main():
             segmentation(window)
         with practice("14A · Puntos y tensor de estructura"):
             corners(window)
+        with practice("14B · Bordes e histéresis"):
+            edges(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:
