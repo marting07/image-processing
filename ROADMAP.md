@@ -6,7 +6,7 @@ de cambios y se verifica sobre el último commit.
 
 ## Prioridad actual · Unidad 3 de Visión II
 
-**La etapa 15 desarrolló regularización.** Se dividió en [tres entregas](docs/regularizacion.md#entregas-de-la-etapa). La 15A compara métodos de solución, la 15B reconstruye datos incompletos y la 15C conserva los bordes. Con 15C terminó la unidad 2. **La etapa 16 desarrolla el flujo óptico denso** en [dos entregas](docs/flujo-horn.md#entregas-de-la-etapa). La 16A resuelve el método de Horn y sigue la 16B, su extensión multiescala.
+**La etapa 15 desarrolló regularización.** Se dividió en [tres entregas](docs/regularizacion.md#entregas-de-la-etapa). La 15A compara métodos de solución, la 15B reconstruye datos incompletos y la 15C conserva los bordes. Con 15C terminó la unidad 2. **La etapa 16 desarrolla el flujo óptico denso** en [dos entregas](docs/flujo-horn.md#entregas-de-la-etapa). La 16A resuelve el método de Horn y la 16B, su extensión multiescala. Con 16B termina la unidad 3 y sigue la unidad 4, registro con modelos afines, proyectivos y no paramétricos.
 
 **La etapa 14 desarrolló puntos y líneas.** Sus [cuatro entregas](docs/puntos.md#entregas-de-la-etapa) son puntos con el tensor de estructura (14A), bordes (14B), rectas (14C) y círculos (14D) con la transformada de Hough. Con 14D terminó la unidad 1 de Visión II. La [etapa 13](docs/segmentacion.md#entregas-de-la-etapa) completó la unidad 6 y con ella Visión I.
 
@@ -140,3 +140,6 @@ que la energía no aumente y que baje el error junto a los contornos.
 
 La [etapa 16A](docs/flujo-horn.md) calcula el flujo denso de Horn. Se comprueba el error frente
 al movimiento conocido, también donde no hay textura.
+
+La [etapa 16B](docs/flujo-multiescala.md) añade una pirámide. Se comprueba que recupere un
+desplazamiento que un solo nivel no alcanza.

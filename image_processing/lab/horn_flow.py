@@ -63,17 +63,17 @@ def color(u, v, peak):
                  for shift in (0, 2, 4))
 
 
-def _paint(flow, shape, peak):
+def paint(flow, shape, peak):
     height, width = shape
     colors = [color(u, v, peak) for u, v in flow]
     return np.array(colors, dtype=np.uint8).reshape(height, width, 3)
 
 
-def simulate(base, tx, ty, angle, noise, *, cancelled=None):
+def simulate(base, tx, ty, angle, noise, *, margin=MARGIN, cancelled=None):
     """Mueve el plano y recorta la franja donde entra el exterior. Devuelve también el campo."""
     height, width = base.shape
     motion = affine(width, height, tx=tx, ty=ty, angle=angle)
-    margin = min(MARGIN, min(height, width) // 8)
+    margin = min(margin, min(height, width) // 8)
     inner = np.s_[margin:height - margin, margin:width - margin]
     first, second = (np.ascontiguousarray(plane[inner])
                      for plane in (base, warp(base, motion, cancelled=cancelled)))
@@ -88,6 +88,13 @@ def simulate(base, tx, ty, angle, noise, *, cancelled=None):
     return first, second, tuple(truth)
 
 
+def visible_pixels(truth, shape):
+    """Marca los píxeles cuyo destino conocido sigue dentro del cuadro."""
+    height, width = shape
+    return tuple(0 <= i % width + u <= width - 1 and 0 <= i // width + v <= height - 1
+                 for i, (u, v) in enumerate(truth))
+
+
 def prepare(image, scene, frames, noise, motion, passes, *, cancelled=None) -> Field:
     """frames contiene dos planos grises si la escena es un par real."""
     truth = visible = None
@@ -98,9 +105,7 @@ def prepare(image, scene, frames, noise, motion, passes, *, cancelled=None) -> F
                 else to_grayscale(image, cancelled=cancelled))
         first, second, truth = simulate(base, *motion, noise if scene == "figures" else 0,
                                         cancelled=cancelled)
-        height, width = first.shape
-        visible = tuple(0 <= i % width + u <= width - 1 and 0 <= i // width + v <= height - 1
-                        for i, (u, v) in enumerate(truth))
+        visible = visible_pixels(truth, first.shape)
     else:
         raise ValueError("Escena desconocida.")
     d = derivatives(first, second, passes, cancelled=cancelled)
@@ -136,7 +141,7 @@ def detect(field, method, alpha, tolerance, limit, *, cancelled=None) -> Detecti
         errors = Errors(_mean([residual[i] for i in inside]),
                         _mean([residual[i] for i in inside if field.textured[i]]),
                         _mean([hypot(*field.truth[i]) for i in inside]))
-        other, scale = _paint(field.truth, shape, peak), 255.0
+        other, scale = paint(field.truth, shape, peak), 255.0
     view = np.array([min(255, int(scale * r + 0.5)) for r in residual], dtype=np.uint8)
     return Detection(flow, run.history, run.converged, cost, errors, peak,
-                     _paint(flow, shape, peak), other, view.reshape(shape))
+                     paint(flow, shape, peak), other, view.reshape(shape))

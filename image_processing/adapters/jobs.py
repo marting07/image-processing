@@ -395,17 +395,22 @@ def edge_preserving_result(field, kind, scale, start, limit):
                   cancelled=_cancel.is_set if _cancel is not None else None)
 
 
-def horn_field(image, scene, paths, noise, motion, passes):
+def _central_frames(paths, cancelled):
+    """Lee el recorte central en gris de los dos archivos."""
     from image_processing.adapters.sequence import read_frames
     from image_processing.lab.fourier import center_region
-    from image_processing.lab.horn_flow import SIDE, prepare
+    from image_processing.lab.horn_flow import SIDE
+
+    planes = read_frames(paths, cancelled=cancelled)
+    height, width = planes[0].shape
+    return tuple(center_region(p, (min(width, SIDE), min(height, SIDE))) for p in planes)
+
+
+def horn_field(image, scene, paths, noise, motion, passes):
+    from image_processing.lab.horn_flow import prepare
 
     cancelled = _cancel.is_set if _cancel is not None else None
-    frames = ()
-    if scene == "frames":
-        planes = read_frames(paths, cancelled=cancelled)
-        height, width = planes[0].shape
-        frames = tuple(center_region(p, (min(width, SIDE), min(height, SIDE))) for p in planes)
+    frames = _central_frames(paths, cancelled) if scene == "frames" else ()
     return prepare(image, scene, frames, noise, motion, passes, cancelled=cancelled)
 
 
@@ -413,4 +418,19 @@ def horn_flow(field, method, alpha, tolerance, limit):
     from image_processing.lab.horn_flow import detect
 
     return detect(field, method, alpha, tolerance, limit,
+                  cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def multiscale_field(image, scene, paths, noise, motion):
+    from image_processing.lab.multiscale_flow import prepare
+
+    cancelled = _cancel.is_set if _cancel is not None else None
+    frames = _central_frames(paths, cancelled) if scene == "frames" else ()
+    return prepare(image, scene, frames, noise, motion, cancelled=cancelled)
+
+
+def multiscale_flow(field, alpha, levels, warps, passes, tolerance, limit):
+    from image_processing.lab.multiscale_flow import detect
+
+    return detect(field, alpha, levels, warps, passes, tolerance, limit,
                   cancelled=_cancel.is_set if _cancel is not None else None)

@@ -611,6 +611,16 @@ donde entra el exterior y mide el error. El [diálogo](../image_processing/app/h
 admite también dos archivos, que se leen en el proceso hijo. Cambiar α, el método o la parada
 reutiliza las derivadas. La [práctica](flujo-horn.md) define la energía y los límites.
 
+## Etapa 16B · Horn multiescala
+
+El [motor](../image_processing/operations/multiscale_flow.py) reutiliza la pirámide de la etapa
+12 y el sistema de 16A. Cada pasada lee el segundo fotograma con el campo actual, linealiza y
+resuelve. Devuelve el campo de todas las pasadas para medirlas en el
+[laboratorio](../image_processing/lab/multiscale_flow.py). Las dos prácticas de flujo denso
+comparten la simulación, la lectura de archivos y las flechas en una
+[base común](../image_processing/app/dense_flow.py). La [práctica](flujo-multiescala.md) define
+la linealización y los límites.
+
 ## Menú de Visión II
 
 La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U y Ctrl+J las
