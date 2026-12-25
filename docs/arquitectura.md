@@ -557,6 +557,19 @@ los votos mínimos, los duplicados o la longitud reutiliza el acumulador. La sal
 es una lista de segmentos y no se encadena. La [práctica](rectas.md) define el
 modelo y los límites.
 
+## Etapa 14D · Círculos
+
+El [motor](../image_processing/operations/hough_circles.py) recibe la misma lista
+de bordes que 14C y guarda un plano de votos por radio. Separa la votación, la
+búsqueda de centros y el ajuste. El [laboratorio](../image_processing/lab/circles.py)
+genera una escena propia y le aplica el recorrido de 14B.
+
+[Círculos](../image_processing/app/circles.py) se abre desde Bordes con la misma
+entrada, σ y umbrales. La cuarta vista muestra el plano del radio elegido con las
+coordenadas de la imagen. Cambiar el apoyo, el arco, la separación o el radio visto
+reutiliza el acumulador. La salida es una lista y no se encadena. La
+[práctica](circulos.md) define el modelo y los límites.
+
 ## Componentes del laboratorio
 
 El motor puede probarse sin abrir ventanas. La aplicación de escritorio usa Python 3.13 y PyQt6.

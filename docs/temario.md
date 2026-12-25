@@ -27,7 +27,7 @@ El [programa IA7721-T](https://escolar.fie.umich.mx/20242024/coordacademia/progr
 
 | Unidad | Práctica propuesta | Cómo comprobarla |
 | --- | --- | --- |
-| 1. Puntos y líneas · 9 h | Calcular derivadas, tensor de estructura y valores propios. [Detectar puntos](puntos.md), [bordes](bordes.md) y [rectas](rectas.md) y aplicar la [transformada de Hough para rectas y círculos](#hough-en-la-primera-unidad). | Distinguir una zona uniforme, un borde y una esquina. Recuperar la posición y orientación de una recta, y el centro y radio de una circunferencia. |
+| 1. Puntos y líneas · 9 h | Calcular derivadas, tensor de estructura y valores propios. [Detectar puntos](puntos.md), [bordes](bordes.md), [rectas](rectas.md) y [círculos](circulos.md) y aplicar la [transformada de Hough para rectas y círculos](#hough-en-la-primera-unidad). | Distinguir una zona uniforme, un borde y una esquina. Recuperar la posición y orientación de una recta, y el centro y radio de una circunferencia. |
 | 2. Regularización · 9 h | Resolver un mismo problema por Gauss-Seidel, gradiente conjugado y Fourier cuando el modelo y los bordes lo permitan. | Comparar residuos, convergencia y error de reconstrucción. |
 | 3. Flujo óptico · 10 h | Estudiar el método de Horn y su extensión multiescala. | Medir el error del desplazamiento en regiones con textura y sin oclusiones. |
 | 4. Registro · 10 h | Alinear pares deformados mediante modelos afines, proyectivos y no paramétricos. | Reservar puntos de control para medir el error después de la alineación. |
@@ -51,7 +51,7 @@ misma unidad. Las dos prácticas irán antes de regularización.
    y ángulo mediante `ρ = x cos θ + y sin θ`. Identificar los máximos y
    suprimir detecciones duplicadas. Con cinco puntos en la columna x = 2,
    la celda de ρ = 2 y θ = 0° debe recibir cinco votos.
-3. **Detectar círculos.** Buscar centros (a, b) que satisfagan
+3. **[Detectar círculos](circulos.md).** Buscar centros (a, b) que satisfagan
    `(x − a)² + (y − b)² = r²`. Empezar con radio fijo y después recorrer
    un intervalo de radios, con un acumulador de centros por radio. En una
    imagen de 11 × 11, los puntos (2, 5), (8, 5), (5, 2) y (5, 8) deben

@@ -170,6 +170,10 @@ mapa con el que vota Hough.
 rectas que pasan por él. La [práctica de rectas](docs/rectas.md) enlaza cada
 segmento con su celda del acumulador y mide el error sobre catorce lados.
 
+**Etapa 14D · Círculos.** En **Bordes → Círculos 14D…** cada borde vota por
+centros con radio fijo o variable. La [práctica de círculos](docs/circulos.md)
+mide centro y radio, y cierra la unidad 1 de Visión II.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

@@ -7,7 +7,8 @@ Un umbral sobre la magnitud da bandas gruesas y obliga a elegir entre ruido y
 huecos. Aquí se resuelven por separado. Primero se busca el máximo a través del
 borde y después se decide con dos umbrales. Es el esquema de
 [Canny (1986)](https://doi.org/10.1109/TPAMI.1986.4767851). El mapa resultante
-es la entrada de las [rectas de 14C](rectas.md).
+es la entrada de las [rectas de 14C](rectas.md)
+y los [círculos de 14D](circulos.md).
 
 Los apuntes de Calderón no incluyen este método. La etapa pertenece a la
 [unidad 1 de Visión II](temario.md#visión-computacional-ii) y parte de las
