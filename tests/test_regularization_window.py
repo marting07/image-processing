@@ -34,8 +34,9 @@ class RegularizationWindowTests(unittest.TestCase):
     def test_menu_follows_the_session(self):
         actions = self.win.vision_button.menu().actions()
         self.assertEqual([a.text() for a in actions],
-                         ["Puntos y líneas", "Regularización", "Flujo de Horn"])
-        self.assertEqual([a.shortcut().toString() for a in actions], ["Ctrl+P", "Ctrl+U", "Ctrl+J"])
+                         ["Puntos y líneas", "Regularización", "Flujo de Horn",
+                          "Registro proyectivo"])
+        self.assertEqual([a.shortcut().toString() for a in actions], ["Ctrl+P", "Ctrl+U", "Ctrl+J", "Ctrl+B"])
         self.assertFalse(self.win.vision_button.isEnabled() or any(a.isEnabled() for a in actions))
         self.win._loaded("Ondas", waves(16, 16))
         self.assertTrue(self.win.vision_button.isEnabled() and all(a.isEnabled() for a in actions))

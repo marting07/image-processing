@@ -1091,6 +1091,23 @@ def horn(window):
     require(window.experiment.state.result is previous, "El flujo modificó el resultado previo.")
 
 
+def parametric(window):
+    previous = window.experiment.state.result
+    window.parametric_action.trigger()
+    dialog = window.parametric
+    try:
+        wait(window.worker, "los modelos de registro de la entrada")
+        select(dialog.scene, "figures")
+        wait(window.worker, "los modelos de registro de la escena")
+        data = dialog.data
+        require(data is not None and data.estimates["projective"].mean < 0.05,
+                "La homografía debe acertar en los puntos de control.")
+        require(data.estimates["affine"].mean > 2, "El modelo afín no explica la perspectiva.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "El registro modificó el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -1159,6 +1176,8 @@ def main():
             edge_preserving(window)
         with practice("16 · Flujo denso de Horn y multiescala"):
             horn(window)
+        with practice("17A · Registro afín y proyectivo"):
+            parametric(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

@@ -621,9 +621,21 @@ comparten la simulación, la lectura de archivos y las flechas en una
 [base común](../image_processing/app/dense_flow.py). La [práctica](flujo-multiescala.md) define
 la linealización y los límites.
 
+## Etapa 17A · Registro proyectivo
+
+El [motor](../image_processing/operations/parametric_registration.py) ajusta los tres modelos por
+composición inversa sobre la pirámide de la etapa 12. El
+[laboratorio](../image_processing/lab/parametric_registration.py) genera el par, reserva los
+puntos de control y mide cada modelo. El
+[diálogo](../image_processing/app/parametric_registration.py) cambia de modelo sin repetir el
+ajuste. La lectura de dos archivos es [común](../image_processing/app/frames_dialog.py) a las
+prácticas de flujo denso. El registro afín de la etapa 10 no cambia, salvo que su
+[sistema normal](../image_processing/operations/normal_equations.py) admite otros tamaños. La
+[práctica](registro-proyectivo.md) define la homografía y los límites.
+
 ## Menú de Visión II
 
-La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U y Ctrl+J las
+La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U, Ctrl+J y Ctrl+B las
 abren sin desplegarlo.
 
 ## Componentes del laboratorio

@@ -195,6 +195,10 @@ mide el error frente al movimiento conocido y completa las zonas sin textura.
 desplazamientos de varios píxeles. La [práctica multiescala](docs/flujo-multiescala.md) muestra
 el error de cada pasada y cierra la unidad 3 de Visión II.
 
+**Etapa 17A · Registro afín y proyectivo.** En **Visión II → Registro proyectivo** se ajustan
+tres modelos al mismo par. La [práctica de registro proyectivo](docs/registro-proyectivo.md)
+los compara en puntos de control que el método no recibe.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un
