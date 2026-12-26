@@ -1,0 +1,64 @@
+"""Asignación a la clase cuya media está más cerca."""
+
+from collections.abc import Sequence
+from math import sqrt
+from typing import NamedTuple
+
+
+class ClassModel(NamedTuple):
+    """Media y desviación de cada medida, y centro de cada clase en unidades de desviación."""
+
+    means: tuple[float, ...]
+    deviations: tuple[float, ...]
+    centers: tuple[tuple[float, ...], ...]
+
+    def scaled(self, sample: Sequence[float]) -> tuple[float, ...]:
+        return tuple((v - m) / d for v, m, d in zip(sample, self.means, self.deviations,
+                                                    strict=True))
+
+
+def _mean(rows):
+    return tuple(sum(column) / len(rows) for column in zip(*rows))
+
+
+def train(samples: Sequence[Sequence[float]], kinds: Sequence[int], size: int,
+          within: bool = True) -> ClassModel:
+    """kinds numera la clase de cada muestra desde 0 hasta size − 1.
+
+    Con within la desviación se mide respecto a la media de su clase. Sin él, respecto a la
+    media de todas las muestras.
+    """
+    if len(samples) != len(kinds):
+        raise ValueError("Cada muestra necesita su clase.")
+    if any(kinds.count(k) == 0 for k in range(size)):
+        raise ValueError("Cada clase necesita al menos una muestra.")
+    means = _mean(samples)
+    groups = [_mean([s for s, kind in zip(samples, kinds) if kind == k]) for k in range(size)]
+    # Una medida que no varía se deja sin dividir.
+    deviations = tuple(
+        sqrt(sum((s[i] - (groups[kind][i] if within else means[i])) ** 2
+                 for s, kind in zip(samples, kinds)) / len(samples)) or 1.0
+        for i in range(len(means)))
+    model = ClassModel(means, deviations, ())
+    return model._replace(centers=tuple(model.scaled(group) for group in groups))
+
+
+def distances(model: ClassModel, sample: Sequence[float]) -> tuple[float, ...]:
+    """Distancia euclidiana a cada centro."""
+    point = model.scaled(sample)
+    return tuple(sqrt(sum((a - b) ** 2 for a, b in zip(point, center)))
+                 for center in model.centers)
+
+
+def nearest(values: Sequence[float]) -> int:
+    """Índice del menor valor. En un empate gana la primera clase."""
+    return min(range(len(values)), key=values.__getitem__)
+
+
+def confusion(expected: Sequence[int], found: Sequence[int | None],
+              size: int) -> tuple[tuple[int, ...], ...]:
+    """Una fila por clase verdadera. La última columna cuenta las figuras sin clase."""
+    table = [[0] * (size + 1) for _ in range(size)]
+    for kind, guess in zip(expected, found, strict=True):
+        table[kind][size if guess is None else guess] += 1
+    return tuple(tuple(row) for row in table)

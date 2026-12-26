@@ -87,6 +87,7 @@ python -B -m image_processing
 | [Clases por histograma 18A](clases-histograma.md) | Con ruido 12 y cuatro clases, la mezcla debe superar un IoU medio de 0,9 y Otsu quedar por debajo de 0,5. El BIC debe elegir cuatro clases. | Cambiar el método mostrado, el número de clases y el ruido del fondo, y abrir una fotografía. |
 | [Corte mínimo 18B](corte-minimo.md) | Con ruido 12 y λ = 2, el corte debe superar un IoU medio de 0,99 con menos energía que ICM. | Subir el ruido a 20 con los parámetros verdaderos, cambiar λ y los vecinos, y abrir una fotografía. |
 | [Unión de regiones 18C](union-regiones.md) | Con ruido 20 la unión por energía debe encontrar las siete regiones y superar un IoU medio de 0,99. | Cambiar λ, k y el ruido, comparar los cuatro métodos y abrir una fotografía. |
+| [Reconocimiento de figuras 19A](figuras.md) | Con los valores iniciales las medidas sin efecto del giro deben superar 95 % en prueba y el área y la caja quedar por debajo de 80 %. | Cambiar las medidas, la unidad, el giro y el ruido, y abrir un dibujo con figuras. |
 
 La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
 de 641 columnas. Un impulso que queda entre centros de la vista previa

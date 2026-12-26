@@ -31,6 +31,7 @@ from image_processing.app.registration import RegistrationDialog
 from image_processing.app.regularization import RegularizationDialog
 from image_processing.app.representation import RepresentationDialog
 from image_processing.app.segmentation import SegmentationDialog
+from image_processing.app.shape_recognition import ShapesDialog
 from image_processing.app.signals_dialog import SignalsDialog
 from image_processing.app.spatial import SpatialDialog
 from image_processing.app.stereo import StereoDialog
@@ -121,6 +122,8 @@ class MainWindow(QMainWindow):
                                                   "Ctrl+Shift+P")
         self.classes_action = self._study_action(menu, "Segmentación por clases", ClassesDialog,
                                                  "Ctrl+Shift+G")
+        self.shapes_action = self._study_action(menu, "Reconocer figuras", ShapesDialog,
+                                                "Ctrl+Shift+R")
         self.vision_button.setMenu(menu)
         bar.addWidget(self.vision_button)
         self.camera_button = button("Cámara", partial(self._open_study, CameraDialog), "Ctrl+M")
@@ -291,6 +294,10 @@ class MainWindow(QMainWindow):
         return self._study if isinstance(self._study, ClassesDialog) else None
 
     @property
+    def shapes(self):
+        return self._study if isinstance(self._study, ShapesDialog) else None
+
+    @property
     def panorama(self):
         return self._study if isinstance(self._study, PanoramaDialog) else None
 
@@ -437,7 +444,7 @@ class MainWindow(QMainWindow):
         self.segmentation_button.setEnabled(session is not None)
         for control in (self.vision_button, self.corners_action, self.regularization_action,
                         self.horn_action, self.parametric_action, self.panorama_action,
-                        self.classes_action):
+                        self.classes_action, self.shapes_action):
             control.setEnabled(session is not None)
         self.camera_button.setEnabled(session is not None)
         self.pages.setEnabled(True)
@@ -532,7 +539,7 @@ class MainWindow(QMainWindow):
         self.segmentation_button.setEnabled(False)
         for control in (self.vision_button, self.corners_action, self.regularization_action,
                         self.horn_action, self.parametric_action, self.panorama_action,
-                        self.classes_action):
+                        self.classes_action, self.shapes_action):
             control.setEnabled(False)
         self.camera_button.setEnabled(False)
         self.status.setText(message)

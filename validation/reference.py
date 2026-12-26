@@ -1178,6 +1178,24 @@ def classes(window):
     require(window.experiment.state.result is previous, "Las clases modificaron el resultado previo.")
 
 
+def shapes(window):
+    previous = window.experiment.state.result
+    window.shapes_action.trigger()
+    dialog = window.shapes
+    try:
+        # Una entrada sin figuras completas también debe responder.
+        select(dialog.scene, "figures")
+        wait(window.worker, "las figuras de prueba")
+        data = dialog.data
+        require(data is not None and data.chosen == "invariant",
+                "La validación debe elegir las medidas que no dependen del giro.")
+        require(data.estimates["invariant"].test > 0.95 and data.estimates["box"].test < 0.8,
+                "El giro debe afectar solo a las medidas de la caja.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "Las figuras modificaron el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -1252,6 +1270,8 @@ def main():
             panorama(window)
         with practice("18 · Clases, corte mínimo y unión de regiones"):
             classes(window)
+        with practice("19 · Reconocimiento de figuras"):
+            shapes(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:
