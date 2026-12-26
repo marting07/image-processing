@@ -237,6 +237,9 @@ UCI, con licencia CC BY 4.0.
 dígitos. La [práctica del perceptrón](docs/perceptron.md) deduce los gradientes, los comprueba con diferencias
 finitas y muestra el error de cada época.
 
+**Etapa 20C · Red convolucional.** En **Visión II → Red convolucional** los filtros recorren la imagen y la red tolera
+que el dígito se mueva. La [práctica convolucional](docs/convolucional.md) la compara con los métodos anteriores.
+
 **Repaso con fotografías.** Las prácticas de Visión II aceptan fotos grandes, completas y reducidas o en su
 recorte central. La [guía de fotografías](docs/fotografias.md) explica el encuadre y propone tres
 experimentos.

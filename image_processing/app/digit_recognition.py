@@ -1,5 +1,7 @@
 """Dígitos manuscritos reconocidos por centros y por vecinos."""
 
+from math import isqrt
+
 import numpy as np
 from PyQt6.QtCore import QRectF, QSignalBlocker, Qt
 from PyQt6.QtGui import QColor, QPainter
@@ -51,10 +53,11 @@ class DigitCards(QWidget):
 
 
 def digit_picture(values):
-    """Imagen de 8 × 8 desde valores de 0 a 16."""
-    plane = np.zeros((GRID, GRID), dtype=np.uint8)
+    """Imagen cuadrada desde valores de 0 a 16."""
+    side = isqrt(len(values))
+    plane = np.zeros((side, side), dtype=np.uint8)
     for i, value in enumerate(values):
-        plane[i // GRID, i % GRID] = int(value * 255 / 16 + .5)
+        plane[i // side, i % side] = int(value * 255 / 16 + .5)
     return to_qimage(plane)
 
 

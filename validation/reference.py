@@ -1235,6 +1235,26 @@ def network(window):
     require(window.experiment.state.result is previous, "La red modificó el resultado previo.")
 
 
+def convolution(window):
+    previous = window.experiment.state.result
+    window.convolution_action.trigger()
+    dialog = window.convolution
+    try:
+        select(dialog.scene, "figures")
+        wait(window.worker, "la red convolucional")
+        data = dialog.data
+        require(data is not None and data.trained.gap < 1e-8,
+                "Los gradientes deben coincidir con las diferencias finitas.")
+        dialog.shift.setValue(1)
+        wait(window.worker, "la prueba desplazada")
+        require(min(data.estimate.test, dialog.data.estimate.test) > 0.93,
+                "Desplazar la prueba una columna no debe cambiar el acierto.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous,
+            "La red convolucional modificó el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -1315,6 +1335,8 @@ def main():
             digits(window)
         with practice("20B · Perceptrón multicapa"):
             network(window)
+        with practice("20C · Red convolucional"):
+            convolution(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:
