@@ -207,7 +207,7 @@ class ErrorCurves(QWidget):
         base = QRectF(area.left(), area.bottom() + 2, area.width(), 20)
         painter.drawText(base, Qt.AlignmentFlag.AlignLeft, "0")
         painter.drawText(base, Qt.AlignmentFlag.AlignHCenter, "Umbral de distancia")
-        painter.drawText(base, Qt.AlignmentFlag.AlignRight, f"{end:.0f}")
+        painter.drawText(base, Qt.AlignmentFlag.AlignRight, f"{end:.2g}")
         for color, points in self.curves:
             painter.setPen(QPen(QColor(color), 2))
             painter.drawPolyline([place(*point) for point in points])

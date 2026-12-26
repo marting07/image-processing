@@ -567,6 +567,19 @@ def digit_convolution(field, settings, trained):
                   cancelled=_cancel.is_set if _cancel is not None else None)
 
 
+def face_field(light, noise):
+    from image_processing.lab.face_verification import prepare
+
+    return prepare(light, noise, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def face_verification(field, error, tone, passes, admitted):
+    from image_processing.lab.face_verification import detect
+
+    return detect(field, error, tone, passes, admitted,
+                  cancelled=_cancel.is_set if _cancel is not None else None)
+
+
 def region_merging_field(image, channel, scene, noise, spread, size):
     from image_processing.lab.region_merging import prepare
 

@@ -240,6 +240,10 @@ finitas y muestra el error de cada época.
 **Etapa 20C · Red convolucional.** En **Visión II → Red convolucional** los filtros recorren la imagen y la red tolera
 que el dígito se mueva. La [práctica convolucional](docs/convolucional.md) la compara con los métodos anteriores.
 
+**Etapa 21A · Rostros sintéticos.** En **Visión II → Rostros sintéticos** se decide si dos rostros son de la misma
+persona. La [práctica de rostros](docs/rostros.md) los alinea por puntos, corrige la luz y mide las falsas
+aceptaciones y los falsos rechazos con personas reservadas. No usa fotografías reales.
+
 **Repaso con fotografías.** Las prácticas de Visión II aceptan fotos grandes, completas y reducidas o en su
 recorte central. La [guía de fotografías](docs/fotografias.md) explica el encuadre y propone tres
 experimentos.

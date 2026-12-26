@@ -19,6 +19,7 @@ from image_processing.app.corners import CornersDialog
 from image_processing.app.digit_convolution import ConvolutionDialog
 from image_processing.app.digit_network import NetworkDialog
 from image_processing.app.digit_recognition import DigitsDialog
+from image_processing.app.face_verification import FacesDialog
 from image_processing.app.experiment import ExperimentPanel
 from image_processing.app.flow import FlowDialog
 from image_processing.app.fourier import FourierDialog
@@ -133,6 +134,8 @@ class MainWindow(QMainWindow):
                                                  "Ctrl+Shift+M")
         self.convolution_action = self._study_action(menu, "Red convolucional", ConvolutionDialog,
                                                      "Ctrl+Shift+L")
+        self.faces_action = self._study_action(menu, "Rostros sintéticos", FacesDialog,
+                                               "Ctrl+Shift+F")
         self.vision_button.setMenu(menu)
         bar.addWidget(self.vision_button)
         self.camera_button = button("Cámara", partial(self._open_study, CameraDialog), "Ctrl+M")
@@ -319,6 +322,10 @@ class MainWindow(QMainWindow):
         return self._study if isinstance(self._study, ConvolutionDialog) else None
 
     @property
+    def faces(self):
+        return self._study if isinstance(self._study, FacesDialog) else None
+
+    @property
     def panorama(self):
         return self._study if isinstance(self._study, PanoramaDialog) else None
 
@@ -466,7 +473,8 @@ class MainWindow(QMainWindow):
         for control in (self.vision_button, self.corners_action, self.regularization_action,
                         self.horn_action, self.parametric_action, self.panorama_action,
                         self.classes_action, self.shapes_action, self.digits_action,
-                        self.network_action, self.convolution_action):
+                        self.network_action, self.convolution_action,
+                        self.faces_action):
             control.setEnabled(session is not None)
         self.camera_button.setEnabled(session is not None)
         self.pages.setEnabled(True)
@@ -562,7 +570,8 @@ class MainWindow(QMainWindow):
         for control in (self.vision_button, self.corners_action, self.regularization_action,
                         self.horn_action, self.parametric_action, self.panorama_action,
                         self.classes_action, self.shapes_action, self.digits_action,
-                        self.network_action, self.convolution_action):
+                        self.network_action, self.convolution_action,
+                        self.faces_action):
             control.setEnabled(False)
         self.camera_button.setEnabled(False)
         self.status.setText(message)

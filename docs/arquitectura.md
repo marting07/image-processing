@@ -726,6 +726,16 @@ filtros. Comparte con la 20B la salida y la comprobación numérica. El
 20B. El [diálogo](../image_processing/app/digit_convolution.py) cambia los controles y las tarjetas. La
 [práctica](convolucional.md) compara los tres métodos.
 
+## Etapa 21A · Rostros sintéticos
+
+Un [generador](../image_processing/lab/faces.py) dibuja personas y fotos con semillas fijas. El motor añade el
+[ajuste de semejanza](../image_processing/operations/point_models.py), el
+[recorte alineado](../image_processing/operations/face_patch.py) y la
+[decisión sobre parejas](../image_processing/operations/verification.py). El
+[laboratorio](../image_processing/lab/face_verification.py) fija el umbral con unas personas y mide con otras. El
+[diálogo](../image_processing/app/face_verification.py) no acepta imágenes propias. La [práctica](rostros.md)
+define los errores y los límites.
+
 ## Encuadre de Visión II
 
 La [base común](../image_processing/app/scene_dialog.py) conserva la imagen original y ofrece su recorte
@@ -736,8 +746,8 @@ según la orientación de la cámara. La [guía](fotografias.md) explica cuándo
 ## Menú de Visión II
 
 La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U, Ctrl+J, Ctrl+B,
-Ctrl+Shift+P, Ctrl+Shift+G, Ctrl+Shift+R, Ctrl+Shift+N, Ctrl+Shift+M
-y Ctrl+Shift+L las abren sin desplegarlo.
+Ctrl+Shift+P, Ctrl+Shift+G, Ctrl+Shift+R, Ctrl+Shift+N, Ctrl+Shift+M,
+Ctrl+Shift+L y Ctrl+Shift+F las abren sin desplegarlo.
 
 ## Componentes del laboratorio
 
