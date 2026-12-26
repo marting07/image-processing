@@ -580,6 +580,21 @@ def face_verification(field, error, tone, passes, admitted):
                   cancelled=_cancel.is_set if _cancel is not None else None)
 
 
+def face_photos_field(folder, count):
+    from image_processing.adapters.muct import read_people
+    from image_processing.lab.face_photos import arrange
+
+    return arrange(read_people(folder, count,
+                               cancelled=_cancel.is_set if _cancel is not None else None))
+
+
+def face_photos(field, error, shift, tone, passes, admitted):
+    from image_processing.lab.face_photos import detect
+
+    return detect(field, error, shift, tone, passes, admitted,
+                  cancelled=_cancel.is_set if _cancel is not None else None)
+
+
 def gallery_field(light, noise, error, previous):
     from image_processing.lab.face_identification import prepare
 
