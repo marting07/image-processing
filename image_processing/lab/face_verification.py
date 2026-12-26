@@ -1,5 +1,6 @@
 """Práctica 21A. Verificación de parejas de rostros sintéticos."""
 
+from collections import Counter
 from random import Random
 from typing import NamedTuple
 
@@ -95,11 +96,14 @@ def mark(photos, error, source):
                        for x, y in photo.points) for photo in photos)
 
 
-def describe(photo: Photo, points, method, tone, passes):
-    """Recorte alineado, suavizado y corregido, como vector de 1024 valores."""
+def describe(photo: Photo, points, method, tone, passes, fixed=FIXED):
+    """Recorte alineado, suavizado y corregido, como vector de 1024 valores.
+
+    fixed son los puntos comunes a todas las fotos que se usan al no alinear.
+    """
     count = METHODS[method]
     transform = (fit_similarity(MARKS[:count], points[:count]) if count
-                 else fit_similarity(MARKS, FIXED))
+                 else fit_similarity(MARKS, fixed))
     values = aligned_patch(photo.plane, transform, PATCH)
     if passes:
         rows = [values[i:i + PATCH] for i in range(0, len(values), PATCH)]
@@ -127,7 +131,7 @@ def double(picture):
     return np.repeat(np.repeat(picture, 2, axis=0), 2, axis=1)
 
 
-def detect(field: Field, error, tone, passes, admitted, *, cancelled=None) -> Detection:
+def detect(field: Field, error, tone, passes, admitted, *, fixed=FIXED, cancelled=None) -> Detection:
     """error es la desviación en píxeles de cada punto marcado."""
     if tone not in TONES:
         raise ValueError("Corrección de intensidad desconocida.")
@@ -137,7 +141,7 @@ def detect(field: Field, error, tone, passes, admitted, *, cancelled=None) -> De
     for method in METHODS:
         groups = []
         for photos, points in zip((field.validation, field.test), marked):
-            groups.append([describe(photos[i], points[i], method, tone, passes)
+            groups.append([describe(photos[i], points[i], method, tone, passes, fixed)
                            for i in scan_rows(len(photos), cancelled)])
         valid, test = (pair_distances(vectors, [p.person for p in photos])
                        for vectors, photos in zip(groups, (field.validation, field.test)))
@@ -165,5 +169,5 @@ def compare(field: Field, estimate: Estimate, place) -> Comparison:
 def totals(field: Field) -> tuple[int, int]:
     """Parejas de la misma persona y de personas distintas en la prueba."""
     count = len(field.test)
-    same = PEOPLE * PHOTOS * (PHOTOS - 1) // 2
+    same = sum(n * (n - 1) // 2 for n in Counter(p.person for p in field.test).values())
     return same, count * (count - 1) // 2 - same
