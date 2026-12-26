@@ -92,6 +92,7 @@ python -B -m image_processing
 | [Dígitos manuscritos 20A](digitos.md) | Con 1000 muestras los vecinos deben superar 95 % en prueba y los centros quedar por debajo de 90 %. | Cambiar las muestras y el método, desplazar la prueba y dibujar varios dígitos. |
 | [Perceptrón 20B](perceptron.md) | Con los valores iniciales el gradiente debe diferir menos de 10⁻⁸ del numérico y la red superar 92 % en prueba. | Cambiar las neuronas, el paso y las muestras desplazadas, mover la prueba y dibujar varios dígitos. |
 | [Red convolucional 20C](convolucional.md) | Con los valores iniciales la red debe superar 93 % en prueba, también con una columna de desplazamiento. | Cambiar los filtros y el ancho del máximo, mover la prueba, mirar las respuestas y dibujar varios dígitos. |
+| [Rostros sintéticos 21A](rostros.md) | Alinear por ojos y boca debe rechazar menos parejas correctas que alinear por ojos, y esto menos que no alinear. Con puntos exactos los dos errores deben quedar por debajo de 3 %. | Cambiar el error de los puntos, la luz, la corrección y el umbral, y seleccionar varios rostros. |
 
 La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
 de 641 columnas. Un impulso que queda entre centros de la vista previa

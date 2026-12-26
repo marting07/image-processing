@@ -1255,6 +1255,26 @@ def convolution(window):
             "La red convolucional modificó el resultado previo.")
 
 
+def faces(window):
+    previous = window.experiment.state.result
+    window.faces_action.trigger()
+    dialog = window.faces
+    try:
+        wait(window.worker, "los rostros sintéticos")
+        data = dialog.data
+        require(data is not None, "Falta la verificación de rostros.")
+        mouth, eyes, fixed = (data.estimates[name].refused for name in ("mouth", "eyes", "fixed"))
+        require(mouth < eyes < fixed, "Alinear con más puntos debe rechazar menos parejas correctas.")
+        dialog.error.setValue(0)
+        wait(window.worker, "los puntos exactos")
+        best = dialog.data.estimates["mouth"]
+        require(best.refused < 0.03 and best.accepted < 0.03,
+                "Con puntos exactos la verificación debe fallar en menos del 3 %.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "Los rostros modificaron el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -1337,6 +1357,8 @@ def main():
             network(window)
         with practice("20C · Red convolucional"):
             convolution(window)
+        with practice("21A · Rostros sintéticos"):
+            faces(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

@@ -22,6 +22,24 @@ def fit_translation(source: Sequence[Point], target: Sequence[Point]) -> Matrix:
     return (1.0, 0.0, dx), (0.0, 1.0, dy), IDENTITY[2]
 
 
+def fit_similarity(source: Sequence[Point], target: Sequence[Point]) -> Matrix:
+    """Giro, escala uniforme y traslación que minimizan la suma de distancias al cuadrado.
+
+    Con dos parejas el ajuste es exacto.
+    """
+    _pairs(source, target, 2)
+    count = len(source)
+    mx, my, mu, mv = (sum(p[axis] for p in points) / count
+                      for points in (source, target) for axis in (0, 1))
+    rows = [(x - mx, y - my, u - mu, v - mv) for (x, y), (u, v) in zip(source, target)]
+    spread = sum(x * x + y * y for x, y, _, _ in rows)
+    if spread == 0:
+        raise ValueError("Los puntos deben ser distintos.")
+    a = sum(x * u + y * v for x, y, u, v in rows) / spread
+    b = sum(x * v - y * u for x, y, u, v in rows) / spread
+    return (a, -b, mu - a * mx + b * my), (b, a, mv - b * mx - a * my), IDENTITY[2]
+
+
 def fit_affine(source: Sequence[Point], target: Sequence[Point]) -> Matrix:
     """Cada fila es un sistema con (x, y, 1) medido desde el centro de los puntos."""
     _pairs(source, target, 3)
