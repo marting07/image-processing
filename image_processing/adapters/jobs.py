@@ -539,6 +539,20 @@ def unknown_shapes(field, measures, count, lost):
                   cancelled=_cancel.is_set if _cancel is not None else None)
 
 
+def digit_field(image, channel, scene, shift):
+    from image_processing.adapters.digits import read_digits
+    from image_processing.lab.digit_recognition import prepare
+
+    return prepare(*read_digits(), image, channel, scene, shift,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def digit_recognition(field, size):
+    from image_processing.lab.digit_recognition import detect
+
+    return detect(field, size, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
 def region_merging_field(image, channel, scene, noise, spread, size):
     from image_processing.lab.region_merging import prepare
 

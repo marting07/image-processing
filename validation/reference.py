@@ -1203,6 +1203,22 @@ def shapes(window):
     require(window.experiment.state.result is previous, "Las figuras modificaron el resultado previo.")
 
 
+def digits(window):
+    previous = window.experiment.state.result
+    window.digits_action.trigger()
+    dialog = window.digits
+    try:
+        select(dialog.scene, "figures")
+        wait(window.worker, "los dígitos de prueba")
+        data = dialog.data
+        require(data is not None and data.estimates["neighbors"].test > 0.95,
+                "Los vecinos deben leer la letra de personas nuevas.")
+        require(data.estimates["centers"].test < 0.9, "Un centro por dígito no cubre los estilos.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "Los dígitos modificaron el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -1279,6 +1295,8 @@ def main():
             classes(window)
         with practice("19 · Reconocimiento de figuras"):
             shapes(window)
+        with practice("20 · Dígitos manuscritos"):
+            digits(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:
