@@ -1270,6 +1270,13 @@ def faces(window):
         best = dialog.data.estimates["mouth"]
         require(best.refused < 0.03 and best.accepted < 0.03,
                 "Con puntos exactos la verificación debe fallar en menos del 3 %.")
+        dialog.gallery.click()
+        wait(window.worker, "la galería")
+        study = dialog.study
+        require(study.data is not None, "Falta la identificación en la galería.")
+        found = study.data.estimates["weighted"]
+        require(found.first == study.data.known and found.intruders <= 6,
+                "Con puntos exactos la primera persona debe ser siempre la correcta.")
     finally:
         dialog.reject()
     require(window.experiment.state.result is previous, "Los rostros modificaron el resultado previo.")
@@ -1357,7 +1364,7 @@ def main():
             network(window)
         with practice("20C · Red convolucional"):
             convolution(window)
-        with practice("21A · Rostros sintéticos"):
+        with practice("21A y 21B · Rostros sintéticos y galería"):
             faces(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")

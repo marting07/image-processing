@@ -244,6 +244,10 @@ que el dígito se mueva. La [práctica convolucional](docs/convolucional.md) la 
 persona. La [práctica de rostros](docs/rostros.md) los alinea por puntos, corrige la luz y mide las falsas
 aceptaciones y los falsos rechazos con personas reservadas. No usa fotografías reales.
 
+**Etapa 21B · Galería de rostros.** En **Rostros sintéticos → Galería 21B…** cada consulta se busca entre las personas
+inscritas y se puede rechazar. La [práctica de la galería](docs/galeria.md) obtiene las caras propias a mano y mide las
+personas ausentes que se aceptan.
+
 **Repaso con fotografías.** Las prácticas de Visión II aceptan fotos grandes, completas y reducidas o en su
 recorte central. La [guía de fotografías](docs/fotografias.md) explica el encuadre y propone tres
 experimentos.

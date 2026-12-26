@@ -6,7 +6,7 @@ de cambios y se verifica sobre el último commit.
 
 ## Prioridad actual · Rostros
 
-**La etapa 21 verifica e identifica rostros.** La [entrega 21A](docs/rostros.md#entregas-de-la-etapa) decide si dos rostros sintéticos son de la misma persona. Sigue la identificación en una galería. Las fotografías propias llegan al final, con consentimiento y fuera del repositorio.
+**La etapa 21 verifica e identifica rostros.** La [entrega 21A](docs/rostros.md#entregas-de-la-etapa) decide si dos rostros sintéticos son de la misma persona. La [21B](docs/galeria.md) busca a una persona en una galería y rechaza a quien no está inscrito. Las fotografías propias llegan al final, con consentimiento y fuera del repositorio.
 
 **La etapa 20 reconoce dígitos manuscritos.** La [entrega 20A](docs/digitos.md#entregas-de-la-etapa) usa centros y vecinos. La [20B](docs/perceptron.md) entrena un perceptrón multicapa con los gradientes escritos a mano. La [20C](docs/convolucional.md) añade una red convolucional pequeña que tolera desplazamientos. Con 20C terminó la etapa.
 
@@ -186,3 +186,6 @@ prueba una columna no cambia el acierto.
 
 La [etapa 21A](docs/rostros.md) verifica parejas de rostros sintéticos. Se comprueban las falsas aceptaciones y los
 falsos rechazos con personas que no fijaron el umbral.
+
+La [etapa 21B](docs/galeria.md) identifica rostros sintéticos en una galería. Se comprueban los nombres correctos y las
+personas ausentes aceptadas.
