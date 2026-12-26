@@ -662,6 +662,15 @@ las clases estimadas con las conocidas y mide el IoU. El
 [diálogo](../image_processing/app/histogram_classes.py) cambia de método sin repetir el cálculo. La
 [práctica](clases-histograma.md) define los tres métodos y los límites.
 
+## Etapa 18B · Corte mínimo
+
+El [flujo máximo](../image_processing/operations/max_flow.py) trabaja sobre un grafo cualquiera y la
+[energía](../image_processing/operations/label_energy.py) construye el de los píxeles vecinos. El
+[laboratorio](../image_processing/lab/graph_cut.py) toma las clases de la 18A y compara el corte, ICM y
+la decisión sin vecinos con las mismas medidas. El
+[diálogo](../image_processing/app/graph_cut.py) se abre desde la 18A. La [práctica](corte-minimo.md)
+define la energía y los límites.
+
 ## Menú de Visión II
 
 La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U, Ctrl+J, Ctrl+B,

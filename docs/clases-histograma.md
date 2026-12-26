@@ -15,7 +15,7 @@ programa.
 | Entrega | Tema | Estado |
 | --- | --- | --- |
 | 18A | Varias clases desde el histograma, por valles, Otsu y mezcla de gaussianas | Esta práctica |
-| 18B | Corte mínimo en el grafo de píxeles vecinos | Pendiente |
+| 18B | Corte mínimo en el grafo de píxeles vecinos | [Práctica de corte mínimo](corte-minimo.md) |
 | 18C | Unión de regiones sobre un grafo y comparación final | Pendiente |
 
 ## Cinco experimentos
@@ -102,7 +102,7 @@ búsqueda exhaustiva.
 ## Límites
 
 - El histograma no conoce la posición. El ruido deja motas aisladas y dos objetos del mismo tono
-  quedan en la misma clase. Las prácticas con grafos añadirán la relación entre píxeles vecinos.
+  quedan en la misma clase. El [corte mínimo](corte-minimo.md) añade la relación entre píxeles vecinos.
 - La luz desigual mezcla las clases, como en la 13A.
 - Se procesa un plano, el gris o un canal, de hasta 512 × 512. El resultado no se encadena.
 - En la escena cada clase conocida se empareja con la estimada de mayor IoU. En una imagen propia no

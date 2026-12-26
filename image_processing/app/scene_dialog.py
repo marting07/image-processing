@@ -252,7 +252,8 @@ class SceneDialog(QDialog):
         for name in ("scene", "channel"):
             getattr(self.study, name).setCurrentIndex(getattr(self, name).currentIndex())
         self.study.noise.setValue(self.noise.value())
-        self.study.origin = self.origin
+        if self.study.image.shape == self.image.shape:
+            self.study.origin = self.origin
         self._share(self.study)
         self.study.finished.connect(self._finish_practice)
         self.study.open()

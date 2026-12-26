@@ -492,3 +492,10 @@ def histogram_classes(field, size, limit):
     from image_processing.lab.histogram_classes import detect
 
     return detect(field, size, limit, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def graph_cut(field, size, source, weight, contrast, connectivity):
+    from image_processing.lab.graph_cut import detect
+
+    return detect(field, size, source, weight, contrast, connectivity,
+                  cancelled=_cancel.is_set if _cancel is not None else None)

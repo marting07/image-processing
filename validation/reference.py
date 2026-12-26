@@ -1146,6 +1146,13 @@ def classes(window):
         require(score["mixture"] > 0.9 and score["otsu"] < 0.5,
                 "La mezcla debe separar las clases que Otsu confunde.")
         require(data.criteria.index(min(data.criteria)) == 3, "El BIC debe elegir cuatro clases.")
+        dialog.cut.click()
+        study = dialog.study
+        wait(window.worker, "el corte mínimo")
+        require(study.data is not None, "Falta el corte mínimo.")
+        cut, local = (study.data.estimates[name] for name in ("cut", "icm"))
+        require(sum(cut.estimate.scores) / 4 > 0.99 and cut.energy.total < local.energy.total,
+                "El corte debe corregir las motas con menos energía que ICM.")
     finally:
         dialog.reject()
     require(window.experiment.state.result is previous, "Las clases modificaron el resultado previo.")
@@ -1223,7 +1230,7 @@ def main():
             parametric(window)
         with practice("17C · Panorámica"):
             panorama(window)
-        with practice("18A · Clases por histograma"):
+        with practice("18 · Clases por histograma y corte mínimo"):
             classes(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")

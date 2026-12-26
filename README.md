@@ -211,6 +211,10 @@ la corrección no paramétrica y cierra la unidad 4 de Visión II.
 los niveles en varias clases por valles, Otsu y mezcla de gaussianas. La
 [práctica de clases](docs/clases-histograma.md) mide cada método y el límite de mirar solo el nivel.
 
+**Etapa 18B · Corte mínimo.** En **Segmentación por clases → Corte mínimo 18B…** cada píxel también
+mira a sus vecinos. La [práctica de corte mínimo](docs/corte-minimo.md) resuelve la segmentación como un
+flujo en un grafo y la compara con ICM.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

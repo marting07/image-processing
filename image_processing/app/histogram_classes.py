@@ -4,10 +4,11 @@ from math import exp, log1p, pi, sqrt
 
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPen
-from PyQt6.QtWidgets import QCheckBox, QLabel
+from PyQt6.QtWidgets import QCheckBox, QLabel, QPushButton
 
 from image_processing.adapters import jobs
 from image_processing.app.canvas import ImageCanvas
+from image_processing.app.graph_cut import GraphCutDialog
 from image_processing.app.histogram import HistogramView
 from image_processing.app.scene_dialog import ModelSwitch, SceneDialog
 from image_processing.app.signal_controls import choice, number
@@ -63,6 +64,19 @@ class ClassesDialog(ModelSwitch, SceneDialog):
     brand = "Histogramas 18A"
     known_label = "Regiones conocidas"
     detecting = "Repartiendo los niveles en clases…"
+
+    def _header(self):
+        head = super()._header()
+        self.cut = QPushButton("Corte mínimo 18B…")
+        self.cut.setAutoDefault(False)
+        self.cut.clicked.connect(lambda: self._open_practice(GraphCutDialog))
+        # Antes de los tres botones de zoom.
+        head.insertWidget(head.count() - 3, self.cut)
+        return head
+
+    def _share(self, study):
+        study.spread.setValue(self.spread.value())
+        study.size_box.setValue(self.size_box.value())
 
     def _controls(self):
         self.noise.setValue(12)
