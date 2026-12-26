@@ -39,6 +39,7 @@ def arrange(people) -> Field:
     return Field(validation, test, sheet(tiles, SIDE), fixed, (left, top))
 
 
-def detect(field: Field, error, tone, passes, admitted, *, cancelled=None) -> Detection:
+def detect(field: Field, error, shift, tone, passes, admitted, *, cancelled=None) -> Detection:
+    """shift mueve cada foto por separado, como si la persona se hubiera vuelto a sentar."""
     return face_verification.detect(field, error, tone, passes, admitted, fixed=field.fixed,
-                                    cancelled=cancelled)
+                                    shift=shift, cancelled=cancelled)

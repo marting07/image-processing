@@ -35,7 +35,7 @@ class FacesDialog(VerificationDialog):
         return jobs.face_field, (self.light.value() / 100, self.noise.value())
 
     def _detection_job(self):
-        return jobs.face_verification, (self.field, *self._settings())
+        return jobs.face_verification, (self.field, self.error.value(), *self._settings())
 
     def _show_result(self):
         super()._show_result()

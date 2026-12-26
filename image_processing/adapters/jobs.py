@@ -588,10 +588,10 @@ def face_photos_field(folder, count):
                                cancelled=_cancel.is_set if _cancel is not None else None))
 
 
-def face_photos(field, error, tone, passes, admitted):
+def face_photos(field, error, shift, tone, passes, admitted):
     from image_processing.lab.face_photos import detect
 
-    return detect(field, error, tone, passes, admitted,
+    return detect(field, error, shift, tone, passes, admitted,
                   cancelled=_cancel.is_set if _cancel is not None else None)
 
 

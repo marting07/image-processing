@@ -31,9 +31,12 @@ class PhotosDialog(VerificationDialog):
         self.error = number("Error añadido a los puntos marcados en píxeles", 0, 3, 0, .5)
         self.error.setDecimals(1)
         self.error.setSuffix(" px")
+        self.shift = number("Movimiento de cada foto en píxeles", 0, 8, 0)
+        self.shift.setSuffix(" px")
+        self.shift.valueChanged.connect(self.detect)
         # El ruido solo se añade a los dibujos. La base oculta este control.
         return (self.input_fields[1], ("Personas", self.people),
-                ("Error añadido σ", self.error))
+                ("Error añadido σ", self.error), ("Mover cada foto σ", self.shift))
 
     def _browse(self):
         folder = QFileDialog.getExistingDirectory(self, "Carpeta de MUCT", self.folder)
@@ -64,7 +67,8 @@ class PhotosDialog(VerificationDialog):
         return jobs.face_photos_field, (self.folder, self.people.currentData())
 
     def _detection_job(self):
-        return jobs.face_photos, (self.field, *self._settings())
+        return jobs.face_photos, (self.field, self.error.value(), self.shift.value(),
+                                  *self._settings())
 
     def _show_result(self):
         super()._show_result()

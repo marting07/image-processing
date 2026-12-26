@@ -65,8 +65,7 @@ class VerificationDialog(ModelSwitch, SyntheticFaces):
         column.addWidget(legend)
 
     def _settings(self):
-        return (self.error.value(), self.tone.currentData(), self.passes.value(),
-                self.admitted.value() / 100)
+        return self.tone.currentData(), self.passes.value(), self.admitted.value() / 100
 
     def _views(self):
         return (("Fotos de prueba y puntos marcados", self.field.plane),

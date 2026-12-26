@@ -69,8 +69,12 @@ class ReaderTests(unittest.TestCase):
         field = lab.arrange(self.people)
         self.assertFalse({p.person for p in field.validation} & {p.person for p in field.test})
         self.assertEqual((field.plane.shape, totals(field)), ((64, 768), (3, 12)))
-        found = lab.detect(field, 0, "plane", 2, 0)
+        found = lab.detect(field, 0, 0, "plane", 2, 0)
         self.assertLess(found.estimates["mouth"].refused, .5)
+        moved = lab.detect(field, 0, 4, "plane", 2, 0)
+        # Mover la foto entera mueve también sus puntos, así que solo afecta a no alinear.
+        self.assertEqual(moved.estimates["mouth"].vectors, found.estimates["mouth"].vectors)
+        self.assertNotEqual(moved.estimates["fixed"].vectors, found.estimates["fixed"].vectors)
         nearest = compare(field, found.estimates["mouth"], 0)
         self.assertEqual([i for _, i in nearest.same], [1])
         # Los puntos medios caen dentro del recuadro mostrado.
