@@ -1277,6 +1277,10 @@ def faces(window):
         found = study.data.estimates["weighted"]
         require(found.first == study.data.known and found.intruders <= 6,
                 "Con puntos exactos la primera persona debe ser siempre la correcta.")
+        study.reject()
+        dialog.photos.click()
+        require(dialog.study.data is None and "Elige la carpeta" in dialog.study.summary.text(),
+                "Las fotografías deben pedir una carpeta local.")
     finally:
         dialog.reject()
     require(window.experiment.state.result is previous, "Los rostros modificaron el resultado previo.")

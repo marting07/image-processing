@@ -3,7 +3,8 @@
 Abre **Lena → Visión II → Rostros sintéticos** (Ctrl+Shift+F). ¿Son dos fotos de la misma persona? La práctica no
 pregunta quién es. Solo compara parejas y responde sí o no.
 
-Los rostros son dibujos generados con semillas fijas. No representan a nadie, y la práctica no acepta fotografías.
+Los rostros son dibujos generados con semillas fijas. No representan a nadie, y la práctica no acepta fotografías. La
+[21C](fotos-reales.md) repite la verificación con un corpus de voluntarios.
 
 ## Entregas de la etapa
 
@@ -11,7 +12,7 @@ Los rostros son dibujos generados con semillas fijas. No representan a nadie, y 
 | --- | --- | --- |
 | 21A | Verificar parejas | Esta práctica |
 | 21B | [Identificar en una galería](galeria.md) y rechazar desconocidos | Completa |
-| 21C | Fotografías propias, con consentimiento y solo en local | Propuesta |
+| 21C | [Verificar con fotografías reales](fotos-reales.md), leídas de una carpeta local | Completa |
 
 ## Cinco experimentos
 

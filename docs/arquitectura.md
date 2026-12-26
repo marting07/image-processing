@@ -745,6 +745,14 @@ no cambian la luz ni el ruido. El [diálogo](../image_processing/app/face_identi
 comparte con ella una [base](../image_processing/app/synthetic_faces.py) sin fotografías. La [práctica](galeria.md)
 define los resultados y los límites.
 
+## Etapa 21C · Fotografías reales
+
+El [lector](../image_processing/adapters/muct.py) reduce las fotos de una carpeta local en el proceso hijo. El
+[laboratorio](../image_processing/lab/face_photos.py) reparte las personas y reutiliza la medición de la 21A. Los
+diálogos de la 21A y de las [fotos](../image_processing/app/face_photos.py) comparten una
+[base](../image_processing/app/verification_dialog.py). La carpeta elegida solo se recuerda mientras la aplicación está
+abierta. La [práctica](fotos-reales.md) define las condiciones del corpus y los límites.
+
 ## Encuadre de Visión II
 
 La [base común](../image_processing/app/scene_dialog.py) conserva la imagen original y ofrece su recorte
