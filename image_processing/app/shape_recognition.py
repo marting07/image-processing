@@ -1,130 +1,22 @@
 """Figuras reconocidas por la clase más cercana, con su matriz de confusión."""
 
-from PyQt6.QtCore import QPointF, QRectF, Qt
-from PyQt6.QtGui import QColor, QPainter, QPen
-from PyQt6.QtWidgets import QLabel, QWidget
+from PyQt6.QtWidgets import QLabel, QPushButton
 
 from image_processing.adapters import jobs
 from image_processing.app.circle_canvas import CircleCanvas
 from image_processing.app.scene_dialog import ModelSwitch, SceneDialog
+from image_processing.app.shape_plots import WRONG, ConfusionView, MeasurePlot
 from image_processing.app.signal_controls import choice, number
+from image_processing.app.unknown_shapes import UnknownDialog
 from image_processing.lab.segmentation import PALETTE
 from image_processing.lab.shape_recognition import BASES, CELL, KINDS, SETS
 
 
 NAMES = {"invariant": "Sin efecto del giro", "box": "Área y caja", "all": "Las seis medidas"}
 MEASURES = ("Área", "Proporción de la caja", "Ocupación de la caja", "Relleno de la elipse",
-            "Alargamiento", "Solidez")
+            "Alargamiento", "Solidez", "Caja mínima")
 # Las dos medidas que se dibujan de cada conjunto.
 AXES = {"invariant": (3, 4), "box": (1, 2), "all": (3, 4)}
-TEXT, LINE, WRONG = "#c8d3e2", "#435368", "#ff5d73"
-
-
-class MeasurePlot(QWidget):
-    """Muestras de entrenamiento, figuras de prueba y centros en dos medidas."""
-
-    def __init__(self):
-        super().__init__()
-        self.setAccessibleName("Medidas de las figuras")
-        self.names, self.dots, self.rings, self.centers, self.active = ("", ""), (), (), (), None
-
-    def show_samples(self, names, dots, rings, centers):
-        """Cada elemento es (u, v, clase). La clase None se dibuja en gris."""
-        self.names, self.dots, self.rings, self.centers = names, dots, rings, centers
-        self.update()
-
-    def mark(self, active):
-        self.active = active
-        self.update()
-
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        area = QRectF(self.rect()).adjusted(30, 10, -10, -24)
-        painter.fillRect(area, QColor("#101722"))
-        points = (*self.dots, *self.rings, *self.centers)
-        if not points:
-            return
-        limits = []
-        for axis in (0, 1):
-            low, high = min(p[axis] for p in points), max(p[axis] for p in points)
-            pad = .06 * (high - low) or .5
-            limits.append((low - pad, high + pad))
-
-        def place(u, v):
-            (a, b), (c, d) = limits
-            return QPointF(area.left() + (u - a) / (b - a) * area.width(),
-                           area.bottom() - (v - c) / (d - c) * area.height())
-
-        def color(kind):
-            return QColor(*PALETTE[kind]) if kind is not None else QColor("#98a5b8")
-
-        painter.setPen(QColor(TEXT))
-        base = QRectF(area.left(), area.bottom() + 2, area.width(), 20)
-        for value, side in ((limits[0][0], Qt.AlignmentFlag.AlignLeft),
-                            (limits[0][1], Qt.AlignmentFlag.AlignRight)):
-            painter.drawText(base, side, f"{value:.2f}")
-        painter.drawText(base, Qt.AlignmentFlag.AlignHCenter, self.names[0])
-        painter.save()
-        painter.rotate(-90)
-        painter.drawText(QRectF(-area.bottom(), 4, area.height(), 20),
-                         Qt.AlignmentFlag.AlignHCenter, self.names[1])
-        painter.restore()
-        for u, v, kind in self.dots:
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(color(kind))
-            painter.drawEllipse(place(u, v), 2, 2)
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        for u, v, kind in self.rings:
-            painter.setPen(QPen(color(kind), 1.4))
-            painter.drawEllipse(place(u, v), 5, 5)
-        for u, v, kind in self.centers:
-            middle = place(u, v)
-            for shade, width in ((QColor("#101722"), 5), (color(kind), 2.4)):
-                painter.setPen(QPen(shade, width))
-                painter.drawLine(middle - QPointF(6, 0), middle + QPointF(6, 0))
-                painter.drawLine(middle - QPointF(0, 6), middle + QPointF(0, 6))
-        if self.active is not None:
-            painter.setPen(QPen(QColor("#ffffff"), 2))
-            painter.drawEllipse(place(*self.active), 9, 9)
-
-
-class ConfusionView(QWidget):
-    """Filas verdaderas y columnas asignadas. Los aciertos quedan en la diagonal."""
-
-    def __init__(self):
-        super().__init__()
-        self.setAccessibleName("Matriz de confusión")
-        self.table = ()
-
-    def show_table(self, table):
-        self.table = table
-        self.update()
-
-    def paintEvent(self, event):
-        if not self.table:
-            return
-        painter = QPainter(self)
-        titles = [name[:4] + "." for name in KINDS] + ["Sin"]
-        left, top = 84, 22
-        width = (self.width() - left - 4) / len(titles)
-        height = (self.height() - top - 4) / len(KINDS)
-        center = Qt.AlignmentFlag.AlignCenter
-        for j, title in enumerate(titles):
-            painter.setPen(QColor(*PALETTE[j]) if j < len(KINDS) else QColor(TEXT))
-            painter.drawText(QRectF(left + j * width, 0, width, top), center, title)
-        for i, row in enumerate(self.table):
-            painter.setPen(QColor(*PALETTE[i]))
-            painter.drawText(QRectF(0, top + i * height, left - 6, height),
-                             Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, KINDS[i])
-            for j, count in enumerate(row):
-                cell = QRectF(left + j * width, top + i * height, width - 2, height - 2)
-                shade = QColor("#2f8f7f" if i == j else WRONG)
-                shade.setAlphaF(count / sum(row))
-                painter.fillRect(cell, QColor("#101722"))
-                painter.fillRect(cell, shade)
-                painter.setPen(QColor("#ffffff" if count else LINE))
-                painter.drawText(cell, center, str(count))
 
 
 class ShapesDialog(ModelSwitch, SceneDialog):
@@ -134,6 +26,19 @@ class ShapesDialog(ModelSwitch, SceneDialog):
     preparing = "Dibujando y midiendo las figuras…"
     detecting = "Buscando la clase más cercana…"
     linked = 2
+
+    def _header(self):
+        head = super()._header()
+        self.unknown = QPushButton("Desconocidas 19B…")
+        self.unknown.setAutoDefault(False)
+        self.unknown.clicked.connect(lambda: self._open_practice(UnknownDialog))
+        # Antes de los tres botones de zoom.
+        head.insertWidget(head.count() - 3, self.unknown)
+        return head
+
+    def _share(self, study):
+        study.turn.setValue(self.turn.value())
+        study.growth.setValue(self.growth.value())
 
     def _controls(self):
         self.turn = number("Giro máximo en grados", 0, 180, 45, 5)

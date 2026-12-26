@@ -14,7 +14,7 @@ No pertenece a los programas de Visión I y II.
 | Entrega | Tema | Estado |
 | --- | --- | --- |
 | 19A | Medidas de una figura y clase más cercana | Esta práctica |
-| 19B | Rechazo de figuras desconocidas y vecinos más cercanos | Propuesta |
+| 19B | Rechazo de figuras desconocidas y vecinos más cercanos | [Práctica de desconocidas](desconocidas.md) |
 
 ## Seis experimentos
 
@@ -120,7 +120,8 @@ entrenamiento sigue siendo sintético.
 
 ## Límites
 
-- Toda figura recibe una clase, aunque no se parezca a ninguna. Un anillo se asigna a la estrella, porque
+- Toda figura recibe una clase, aunque no se parezca a ninguna. La [19B](desconocidas.md) añade el
+  rechazo. Un anillo se asigna a la estrella, porque
   es la única clase con huecos en su envolvente.
 - Se omiten las figuras que tocan el borde. Dos figuras que se tocan cuentan como una.
 - Un cuadrado visto en perspectiva puede pasar por rectángulo.
