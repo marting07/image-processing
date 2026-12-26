@@ -50,7 +50,7 @@ class DigitCards(QWidget):
                              Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, title)
 
 
-def _picture(values):
+def digit_picture(values):
     """Imagen de 8 × 8 desde valores de 0 a 16."""
     plane = np.zeros((GRID, GRID), dtype=np.uint8)
     for i, value in enumerate(values):
@@ -145,24 +145,34 @@ class DigitsDialog(ModelSwitch, SceneDialog):
     def _detection_job(self):
         return jobs.digit_recognition, (self.field, self.size_box.currentData())
 
+    @property
+    def method(self):
+        return NAMES[self.model.currentData()]
+
     def _views(self):
-        return ((f"Primeros {len(self.field.digits)} dígitos de prueba" if self.known else "Entrada", self.field.plane),
-                (f"Clase asignada · {NAMES[self.model.currentData()]}", self.estimate.view))
+        title = f"Primeros {len(self.field.digits)} dígitos de prueba" if self.known else "Entrada"
+        return ((title, self.field.plane),
+                (f"Clase asignada · {self.method}", self.estimate.view))
 
     def _show_result(self):
-        d, e = self.data, self.estimate
+        d = self.data
         self.table.setText("\n".join(
             f"{title}\nValidación {100 * o.validation:.1f} %   ·   Prueba {100 * o.test:.1f} %"
             for title, o in ((NAMES[n], d.estimates[n]) for n in NAMES)))
         self.counts.setText("Acierto en validación por número de vecinos, en %\n" + "   ".join(
             f"{count}: {100 * share:.1f}" for count, share in d.counts)
             + f"\nSe usan {d.count}" + (" vecinos" if d.count > 1 else " vecino"))
+        self._show_reading()
+
+    def _show_reading(self):
+        """Resumen, aviso y matriz del método mostrado."""
+        e = self.estimate
         height, width = self.field.plane.shape
         if self.known:
             total = len(self.field.test)
             wrong = total - sum(e.table[k][k] for k in range(KINDS))
             self.info.setText("Dígitos de UCI   ·   8 × 8")
-            self.summary.setText(f"{NAMES[self.model.currentData()]}   ·   Errores en prueba: {wrong} "
+            self.summary.setText(f"{self.method}   ·   Errores en prueba: {wrong} "
                                  f"de {total}")
             self.status.setText("Fondo rojo · Dígito equivocado. Las personas de la prueba no "
                                 "escribieron ninguna muestra de entrenamiento.")
@@ -200,11 +210,11 @@ class DigitsDialog(ModelSwitch, SceneDialog):
             self.cards.show_cards(())
             return
         digit, near = self.field.digits[place], e.references[place]
-        cards = [(f"Asignado {e.found[place]}", _picture(digit.values))]
+        cards = [(f"Asignado {e.found[place]}", digit_picture(digit.values))]
         for squared, index in near[:4]:
             values, kind = (self.field.train[index] if method == "neighbors"
                             else (self.data.centers[index], index))
-            cards.append((f"{kind}   ·   {squared ** .5:.1f}", _picture(values)))
+            cards.append((f"{kind}   ·   {squared ** .5:.1f}", digit_picture(values)))
         self.cards.show_cards(cards)
         lines = [] if digit.kind is None else [f"Verdadero · {digit.kind}"]
         lines.append(f"Asignado · {e.found[place]}")

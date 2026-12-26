@@ -1219,6 +1219,22 @@ def digits(window):
     require(window.experiment.state.result is previous, "Los dígitos modificaron el resultado previo.")
 
 
+def network(window):
+    previous = window.experiment.state.result
+    window.network_action.trigger()
+    dialog = window.network
+    try:
+        select(dialog.scene, "figures")
+        wait(window.worker, "la red neuronal")
+        data = dialog.data
+        require(data is not None and data.trained.gap < 1e-8,
+                "Los gradientes deben coincidir con las diferencias finitas.")
+        require(data.estimate.test > 0.92, "La red debe leer la letra de personas nuevas.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "La red modificó el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -1297,6 +1313,8 @@ def main():
             shapes(window)
         with practice("20 · Dígitos manuscritos"):
             digits(window)
+        with practice("20B · Perceptrón multicapa"):
+            network(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

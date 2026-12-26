@@ -553,6 +553,13 @@ def digit_recognition(field, size):
     return detect(field, size, cancelled=_cancel.is_set if _cancel is not None else None)
 
 
+def digit_network(field, settings, trained):
+    from image_processing.lab.digit_network import detect
+
+    return detect(field, settings, trained,
+                  cancelled=_cancel.is_set if _cancel is not None else None)
+
+
 def region_merging_field(image, channel, scene, noise, spread, size):
     from image_processing.lab.region_merging import prepare
 

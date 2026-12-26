@@ -710,6 +710,14 @@ personas distintas. El [diálogo](../image_processing/app/digit_recognition.py) 
 abre un [lienzo](../image_processing/app/drawing.py) para dibujar. La [práctica](digitos.md) describe los datos y
 los límites.
 
+## Etapa 20B · Perceptrón multicapa
+
+El [motor](../image_processing/operations/perceptron.py) contiene la propagación, los gradientes y su comprobación
+numérica. El [laboratorio](../image_processing/lab/digit_network.py) entrena con el campo de la 20A y devuelve la red
+con su configuración. El [diálogo](../image_processing/app/digit_network.py) hereda del de la 20A y entrega la red al
+cálculo siguiente, que solo entrena de nuevo si cambió la configuración. La [práctica](perceptron.md) deduce
+los gradientes.
+
 ## Encuadre de Visión II
 
 La [base común](../image_processing/app/scene_dialog.py) conserva la imagen original y ofrece su recorte
@@ -720,7 +728,7 @@ según la orientación de la cámara. La [guía](fotografias.md) explica cuándo
 ## Menú de Visión II
 
 La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U, Ctrl+J, Ctrl+B,
-Ctrl+Shift+P, Ctrl+Shift+G, Ctrl+Shift+R y Ctrl+Shift+N las
+Ctrl+Shift+P, Ctrl+Shift+G, Ctrl+Shift+R, Ctrl+Shift+N y Ctrl+Shift+M las
 abren sin desplegarlo.
 
 ## Componentes del laboratorio
