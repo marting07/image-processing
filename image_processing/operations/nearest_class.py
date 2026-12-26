@@ -50,6 +50,33 @@ def distances(model: ClassModel, sample: Sequence[float]) -> tuple[float, ...]:
                  for center in model.centers)
 
 
+def neighbors(points: Sequence[Sequence[float]], kinds: Sequence[int], point: Sequence[float],
+              count: int) -> tuple[int, float]:
+    """Clase con más votos entre las muestras más cercanas y distancia media a todas ellas.
+
+    points y point ya están en unidades de desviación. Un empate se resuelve por la menor
+    distancia media de cada clase.
+    """
+    if not 1 <= count <= len(points):
+        raise ValueError("El número de vecinos debe estar entre 1 y el de muestras.")
+    order = sorted((sqrt(sum((a - b) ** 2 for a, b in zip(point, other, strict=True))), kind)
+                   for other, kind in zip(points, kinds, strict=True))[:count]
+    votes = {}
+    for distance, kind in order:
+        votes.setdefault(kind, []).append(distance)
+    best = min(votes, key=lambda kind: (-len(votes[kind]), sum(votes[kind]) / len(votes[kind])))
+    return best, sum(distance for distance, _ in order) / count
+
+
+def acceptance_limit(values: Sequence[float], lost: float) -> float:
+    """Menor umbral que deja fuera como mucho la fracción lost. Se acepta d ≤ umbral."""
+    if not values:
+        raise ValueError("Se necesita al menos una distancia.")
+    if not 0 <= lost < 1:
+        raise ValueError("La fracción debe estar entre 0 y 1, sin llegar a 1.")
+    return sorted(values)[len(values) - 1 - int(lost * len(values))]
+
+
 def nearest(values: Sequence[float]) -> int:
     """Índice del menor valor. En un empate gana la primera clase."""
     return min(range(len(values)), key=values.__getitem__)

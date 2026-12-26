@@ -20,9 +20,12 @@ from image_processing.operations.shape_features import Shape, measure
 
 
 KINDS = ("Círculo", "Elipse", "Cuadrado", "Rectángulo", "Triángulo", "Estrella")
+# Figuras que nunca se entrenan. Las usa la práctica 19B.
+STRANGE = ("Anillo", "Cruz", "Semicírculo", "Letra L", "Hexágono", "Rombo")
 # Cada conjunto indica las posiciones de Shape que usa.
 SETS = {"invariant": (3, 4, 5), "box": (0, 1, 2), "all": (0, 1, 2, 3, 4, 5)}
 PARTS = ("train", "validation", "test")
+SHEETS = (*PARTS, "strange")
 CELL, RADIUS = 48, 14
 # Cada figura base produce tres versiones con otro giro, tamaño y centro.
 BASES, VERSIONS = 4, 3
@@ -89,8 +92,31 @@ def _outline(kind, random):
     if kind == 4:
         return None, ring([pi * (2 * k / 3 + random.uniform(-.07, .07)) for k in range(3)],
                           (1, 1, 1))
+    if kind > 5:
+        return None, _strange(kind - 6, random, ring)
     inner = random.uniform(.4, .5)
     return None, ring([pi * k / 5 for k in range(10)], (1, inner) * 5)
+
+
+def _strange(kind, random, ring):
+    """Vértices de cada figura de STRANGE."""
+    size = random.uniform(.35, .6)
+    if kind == 0:
+        # Contorno exterior e interior unidos por un corte que se recorre dos veces.
+        turns = [pi * k / 16 for k in range(33)]
+        return ring(turns, (1,) * 33) + ring(turns[::-1], (size,) * 33)
+    if kind == 1:
+        a, b = cos(size / 2), sin(size / 2)
+        return ((a, b), (b, b), (b, a), (-b, a), (-b, b), (-a, b),
+                (-a, -b), (-b, -b), (-b, -a), (b, -a), (b, -b), (a, -b))
+    if kind == 2:
+        return ring([pi * k / 16 for k in range(17)], (1,) * 17)
+    if kind == 3:
+        a, b = .7, 1.4 * size - .7
+        return (-a, -a), (a, -a), (a, b), (b, b), (b, a), (-a, a)
+    if kind == 4:
+        return ring([pi * k / 3 for k in range(6)], (1,) * 6)
+    return (1, 0), (0, size), (-1, 0), (0, -size)
 
 
 def _contains(axes, vertices, x, y):
@@ -129,14 +155,15 @@ def segment(plane, dark=False, *, cancelled=None):
 
 def make_sheet(part, noise, turn, growth, *, cancelled=None) -> Sheet:
     """Una fila por clase y una columna por versión. Cada parte tiene sus propias figuras."""
-    seed = 100 * SEED + PARTS.index(part)
+    seed = 100 * SEED + SHEETS.index(part)
+    first = len(KINDS) if part == "strange" else 0
     random = Random(seed)
     columns = BASES * VERSIONS
     clean = np.full((CELL * len(KINDS), CELL * columns), BACKGROUND, dtype=np.uint8)
     for kind in scan_rows(len(KINDS), cancelled):
         for column in range(columns):
             if column % VERSIONS == 0:
-                outline = _outline(kind, random)
+                outline = _outline(first + kind, random)
             angle = turn * pi / 180 * random.uniform(-1, 1)
             radius = RADIUS * (1 + growth) ** random.uniform(-1, 1)
             center = [(CELL - 1) / 2 + random.uniform(-1, 1) for _ in range(2)]
@@ -154,7 +181,7 @@ def make_sheet(part, noise, turn, growth, *, cancelled=None) -> Sheet:
         for column in range(columns):
             region = cells.get((kind, column))
             shape = None if region is None else measure(parts.labels, region, cancelled=cancelled)
-            figures.append(Figure(kind, column // VERSIONS, region, shape))
+            figures.append(Figure(first + kind, column // VERSIONS, region, shape))
     return Sheet(plane, parts.labels, tuple(figures))
 
 
@@ -199,9 +226,8 @@ def _hits(figures, found):
     return sum(f.kind == k for f, k in zip(figures, found)) / len(figures)
 
 
-def _view(sheet, found, cancelled):
-    colors = {f.region.label: PALETTE[kind] for f, kind in zip(sheet.figures, found)
-              if kind is not None}
+def paint(sheet, colors, cancelled):
+    """Da a cada etiqueta su color. Las demás quedan como fondo."""
     view = np.empty((*sheet.plane.shape, 3), dtype=np.uint8)
     for y in scan_rows(sheet.plane.shape[0], cancelled):
         for x, label in enumerate(sheet.labels[y].tolist()):
@@ -228,6 +254,8 @@ def detect(field: Field, bases, within=True, *, cancelled=None) -> Detection:
         # Después de la última vuelta, figures y guesses son los de prueba.
         table = confusion([f.kind for f in figures], guesses, len(KINDS))
         values, found = _classify(model, places, field.shown.figures)
+        colors = {f.region.label: PALETTE[kind] for f, kind in zip(field.shown.figures, found)
+                  if kind is not None}
         estimates[name] = Estimate(model, values, found, scores["validation"], scores["test"], table,
-                                   _view(field.shown, found, cancelled))
+                                   paint(field.shown, colors, cancelled))
     return Detection(estimates, max(SETS, key=lambda name: estimates[name].validation))

@@ -525,6 +525,20 @@ def shape_recognition(field, bases, within):
                   cancelled=_cancel.is_set if _cancel is not None else None)
 
 
+def unknown_field(image, channel, scene, noise, turn, growth):
+    from image_processing.lab.unknown_shapes import prepare
+
+    return prepare(image, channel, scene, noise, turn, growth,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def unknown_shapes(field, measures, count, lost):
+    from image_processing.lab.unknown_shapes import detect
+
+    return detect(field, measures, count, lost,
+                  cancelled=_cancel.is_set if _cancel is not None else None)
+
+
 def region_merging_field(image, channel, scene, noise, spread, size):
     from image_processing.lab.region_merging import prepare
 

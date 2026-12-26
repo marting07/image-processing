@@ -1191,6 +1191,13 @@ def shapes(window):
                 "La validación debe elegir las medidas que no dependen del giro.")
         require(data.estimates["invariant"].test > 0.95 and data.estimates["box"].test < 0.8,
                 "El giro debe afectar solo a las medidas de la caja.")
+        dialog.unknown.click()
+        wait(window.worker, "las figuras desconocidas")
+        study = dialog.study
+        require(study.data is not None, "Falta el rechazo de figuras desconocidas.")
+        found = study.data.estimates["neighbors"]
+        require(found.refused > 60 and found.correct >= 65,
+                "El umbral debe rechazar las desconocidas sin perder las conocidas.")
     finally:
         dialog.reject()
     require(window.experiment.state.result is previous, "Las figuras modificaron el resultado previo.")

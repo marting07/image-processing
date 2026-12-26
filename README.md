@@ -224,6 +224,10 @@ compara todos los métodos de la etapa y cierra el programa de Visión II.
 pocas medidas y recibe la clase más cercana. La [práctica de figuras](docs/figuras.md) compara qué medidas
 resisten el giro y el cambio de tamaño con figuras reservadas para la prueba.
 
+**Etapa 19B · Figuras desconocidas.** En **Reconocer figuras → Desconocidas 19B…** el método puede rechazar
+una figura que no se entrenó. La [práctica de desconocidas](docs/desconocidas.md) compara vecinos y centros,
+y muestra los dos errores que produce el umbral.
+
 **Repaso con fotografías.** Las prácticas de Visión II aceptan fotos grandes, completas y reducidas o en su
 recorte central. La [guía de fotografías](docs/fotografias.md) explica el encuadre y propone tres
 experimentos.

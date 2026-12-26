@@ -693,6 +693,14 @@ funciones de 13A y elige las medidas en validación. El
 [diálogo](../image_processing/app/shape_recognition.py) enlaza dos vistas y añade la gráfica de medidas y
 la matriz de confusión. La [práctica](figuras.md) define las medidas y los límites.
 
+## Etapa 19B · Figuras desconocidas
+
+El motor de 19A añade los vecinos más cercanos, el umbral de aceptación y la caja mínima. El
+[laboratorio](../image_processing/lab/unknown_shapes.py) reutiliza las hojas de 19A, dibuja las figuras que
+no se entrenan y fija el umbral en validación. El [diálogo](../image_processing/app/unknown_shapes.py) se
+abre desde 19A. Las [gráficas](../image_processing/app/shape_plots.py) son comunes a las dos. La
+[práctica](desconocidas.md) define el rechazo y los límites.
+
 ## Encuadre de Visión II
 
 La [base común](../image_processing/app/scene_dialog.py) conserva la imagen original y ofrece su recorte
