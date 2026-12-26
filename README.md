@@ -197,7 +197,8 @@ el error de cada pasada y cierra la unidad 3 de Visión II.
 
 **Etapa 17A · Registro afín y proyectivo.** En **Visión II → Registro proyectivo** se ajustan
 tres modelos al mismo par. La [práctica de registro proyectivo](docs/registro-proyectivo.md)
-los compara en puntos de control que el método no recibe.
+los compara en puntos de control que el método no recibe. Con movimientos grandes puede partir
+de parejas de puntos.
 
 **Etapa 17B · Registro no paramétrico.** En **Registro proyectivo → No paramétrico 17B…** cada
 píxel tiene su propio desplazamiento. La [práctica no paramétrica](docs/registro-no-parametrico.md)

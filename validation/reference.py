@@ -1103,6 +1103,15 @@ def parametric(window):
         require(data is not None and data.estimates["projective"].mean < 0.05,
                 "La homografía debe acertar en los puntos de control.")
         require(data.estimates["affine"].mean > 2, "El modelo afín no explica la perspectiva.")
+        select(dialog.scene, "texture")
+        wait(window.worker, "los modelos de registro de la textura")
+        dialog.tx.setValue(40)
+        wait(window.worker, "el movimiento grande")
+        select(dialog.start, "points")
+        wait(window.worker, "el inicio con parejas de puntos")
+        require(dialog.data is not None and dialog.data.points is not None
+                and dialog.data.estimates["projective"].mean < 0.05,
+                "Las parejas de puntos deben iniciar el registro cerca de la solución.")
         dialog.deformable.click()
         study = dialog.study
         select(study.scene, "texture")

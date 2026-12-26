@@ -71,14 +71,6 @@ class DeformableDialog(ModelsDialog):
     preparing = "Deformando la imagen…"
     detecting = "Ajustando los tres modelos…"
 
-    @property
-    def known(self):
-        return self.scene.currentData() in ("figures", "texture")
-
-    def _inputs(self):
-        super()._inputs()
-        self.scene.addItem("Textura conocida", "texture")
-
     def _controls(self):
         self.amplitude = number("Amplitud de la deformación en píxeles", 0, 12, 6, 0.5)
         self.cycles = number("Ondas por lado", 1, 4, 2)

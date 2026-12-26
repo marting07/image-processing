@@ -633,6 +633,11 @@ prácticas de flujo denso. El registro afín de la etapa 10 no cambia, salvo que
 [sistema normal](../image_processing/operations/normal_equations.py) admite otros tamaños. La
 [práctica](registro-proyectivo.md) define la homografía y los límites.
 
+El inicio con parejas usa un [módulo](../image_processing/lab/point_links.py) común con la
+panorámica y un [ajuste por mínimos cuadrados](../image_processing/operations/point_models.py) para
+la traslación y el modelo afín. La [textura](../image_processing/lab/texture.py) sintética es común a
+17A y 17B.
+
 ## Etapa 17B · Registro no paramétrico
 
 El [motor](../image_processing/operations/demons.py) alterna el empuje de cada píxel y el suavizado

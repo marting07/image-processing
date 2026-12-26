@@ -78,3 +78,11 @@ class FramesDialog(SceneDialog):
 
 class ModelsDialog(ModelSwitch, FramesDialog):
     """Varios modelos ajustados al mismo par."""
+
+    @property
+    def known(self):
+        return self.scene.currentData() in ("figures", "texture")
+
+    def _inputs(self):
+        super()._inputs()
+        self.scene.addItem("Textura conocida", "texture")

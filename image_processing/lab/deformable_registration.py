@@ -7,11 +7,11 @@ import numpy as np
 
 from image_processing.lab.corners import figures
 from image_processing.lab.parametric_registration import SPOTS
-from image_processing.lab.segmentation import SEED, SIDE, with_noise
+from image_processing.lab.segmentation import SEED, with_noise
+from image_processing.lab.texture import texture
 from image_processing.operations.color import to_grayscale
 from image_processing.operations.demons import demons, determinants
 from image_processing.operations.geometry import round_sample
-from image_processing.operations.horn_flow import smooth
 from image_processing.operations.matrix import project
 from image_processing.operations.multiscale_flow import multiscale, warp_back
 from image_processing.operations.parametric_registration import register
@@ -50,15 +50,6 @@ class Detection(NamedTuple):
     estimates: dict[str, Estimate]
     initial: float
     still: float | None
-
-
-def texture(*, cancelled=None):
-    """Ruido de semilla fija suavizado y extendido a todo el rango de grises."""
-    base = with_noise(np.full((SIDE, SIDE), 128, dtype=np.uint8), 40, cancelled=cancelled)
-    rows = smooth(base.tolist(), 4, cancelled=cancelled)
-    low, high = min(map(min, rows)), max(map(max, rows))
-    return np.array([[round_sample(255 * (v - low) / (high - low)) for v in row] for row in rows],
-                    dtype=np.uint8)
 
 
 def ripple(shape, amplitude, cycles):
