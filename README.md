@@ -228,6 +228,11 @@ resisten el giro y el cambio de tamaño con figuras reservadas para la prueba.
 una figura que no se entrenó. La [práctica de desconocidas](docs/desconocidas.md) compara vecinos y centros,
 y muestra los dos errores que produce el umbral.
 
+**Etapa 20A · Dígitos manuscritos.** En **Visión II → Dígitos manuscritos** se reconocen dígitos reales por
+centros y vecinos más cercanos, y se puede dibujar uno propio. La [práctica de dígitos](docs/digitos.md) mide el
+acierto con personas que no participaron en el entrenamiento. Los [datos](image_processing/data/README.md) son de
+UCI, con licencia CC BY 4.0.
+
 **Repaso con fotografías.** Las prácticas de Visión II aceptan fotos grandes, completas y reducidas o en su
 recorte central. La [guía de fotografías](docs/fotografias.md) explica el encuadre y propone tres
 experimentos.

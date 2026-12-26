@@ -701,6 +701,15 @@ no se entrenan y fija el umbral en validación. El [diálogo](../image_processin
 abre desde 19A. Las [gráficas](../image_processing/app/shape_plots.py) son comunes a las dos. La
 [práctica](desconocidas.md) define el rechazo y los límites.
 
+## Etapa 20A · Dígitos manuscritos
+
+Un [adaptador](../image_processing/adapters/digits.py) lee los dígitos incluidos en el paquete. El motor
+añade la [cuadrícula de 8 × 8](../image_processing/operations/digit_grid.py) y una búsqueda exacta de muestras
+cercanas. El [laboratorio](../image_processing/lab/digit_recognition.py) elige los vecinos en validación y mide en
+personas distintas. El [diálogo](../image_processing/app/digit_recognition.py) muestra las muestras que votan y
+abre un [lienzo](../image_processing/app/drawing.py) para dibujar. La [práctica](digitos.md) describe los datos y
+los límites.
+
 ## Encuadre de Visión II
 
 La [base común](../image_processing/app/scene_dialog.py) conserva la imagen original y ofrece su recorte
@@ -711,7 +720,8 @@ según la orientación de la cámara. La [guía](fotografias.md) explica cuándo
 ## Menú de Visión II
 
 La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U, Ctrl+J, Ctrl+B,
-Ctrl+Shift+P, Ctrl+Shift+G y Ctrl+Shift+R las abren sin desplegarlo.
+Ctrl+Shift+P, Ctrl+Shift+G, Ctrl+Shift+R y Ctrl+Shift+N las
+abren sin desplegarlo.
 
 ## Componentes del laboratorio
 

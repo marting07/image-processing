@@ -8,6 +8,7 @@ from image_processing.lab.segmentation import PALETTE
 from image_processing.lab.shape_recognition import KINDS
 
 
+SHORT = tuple(f"{name[:4]}." for name in KINDS)
 TEXT, LINE, WRONG = "#c8d3e2", "#435368", "#ff5d73"
 
 
@@ -86,32 +87,34 @@ class ConfusionView(QWidget):
     def __init__(self):
         super().__init__()
         self.setAccessibleName("Matriz de confusión")
-        self.table, self.rows, self.last = (), (), ""
+        self.table = self.rows = self.titles = ()
+        self.classes = 0
 
-    def show_table(self, table, rows=KINDS, last="Sin"):
-        """Una clase desconocida acierta en la última columna."""
-        self.table, self.rows, self.last = table, rows, last
+    def show_table(self, table, rows, titles, classes):
+        """Las primeras classes filas tienen columna propia. Las demás aciertan en la última."""
+        self.table, self.rows, self.titles, self.classes = table, rows, titles, classes
         self.update()
 
     def paintEvent(self, event):
         if not self.table:
             return
         painter = QPainter(self)
-        titles = [name[:4] + "." for name in KINDS] + [self.last]
-        left, top = 84, 22
+        titles, classes = self.titles, self.classes
+        left = 84 if max(map(len, self.rows)) > 2 else 24
+        top = 22
         width = (self.width() - left - 4) / len(titles)
         height = (self.height() - top - 4) / len(self.rows)
         center = Qt.AlignmentFlag.AlignCenter
         for j, title in enumerate(titles):
-            painter.setPen(QColor(*PALETTE[j]) if j < len(KINDS) else QColor(TEXT))
+            painter.setPen(QColor(*PALETTE[j]) if j < classes else QColor(TEXT))
             painter.drawText(QRectF(left + j * width, 0, width, top), center, title)
         for i, row in enumerate(self.table):
-            painter.setPen(QColor(*PALETTE[i]) if i < len(KINDS) else QColor(TEXT))
+            painter.setPen(QColor(*PALETTE[i]) if i < classes else QColor(TEXT))
             painter.drawText(QRectF(0, top + i * height, left - 6, height),
                              Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, self.rows[i])
             for j, count in enumerate(row):
                 cell = QRectF(left + j * width, top + i * height, width - 2, height - 2)
-                shade = QColor("#2f8f7f" if min(i, len(KINDS)) == j else WRONG)
+                shade = QColor("#2f8f7f" if min(i, classes) == j else WRONG)
                 shade.setAlphaF(count / sum(row))
                 painter.fillRect(cell, QColor("#101722"))
                 painter.fillRect(cell, shade)

@@ -5,7 +5,7 @@ from PyQt6.QtWidgets import QLabel
 from image_processing.adapters import jobs
 from image_processing.app.circle_canvas import CircleCanvas
 from image_processing.app.scene_dialog import ModelSwitch, SceneDialog
-from image_processing.app.shape_plots import WRONG, ConfusionView, ErrorCurves
+from image_processing.app.shape_plots import SHORT, WRONG, ConfusionView, ErrorCurves
 from image_processing.app.signal_controls import choice, number
 from image_processing.lab.segmentation import PALETTE
 from image_processing.lab.shape_recognition import CELL, KINDS
@@ -115,7 +115,7 @@ class UnknownDialog(ModelSwitch, SceneDialog):
             self.frames[1].set_circles(())
         self.curves.show_curves(((LOST, [(t, lost) for t, lost, _ in e.rates]),
                                  (TAKEN, [(t, taken) for t, _, taken in e.rates])), e.limit)
-        self.confusion.show_table(e.table, NAMES, "Rech.")
+        self.confusion.show_table(e.table, NAMES, (*SHORT, "Rech."), REJECTED)
 
     def _inspect(self, x, y):
         self.point.setText(f"Píxel   ·   ({x}, {y})")

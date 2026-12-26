@@ -16,6 +16,7 @@ from image_processing.app.camera import CameraDialog
 from image_processing.app.canvas import ImageCanvas
 from image_processing.app.comparison import Comparison
 from image_processing.app.corners import CornersDialog
+from image_processing.app.digit_recognition import DigitsDialog
 from image_processing.app.experiment import ExperimentPanel
 from image_processing.app.flow import FlowDialog
 from image_processing.app.fourier import FourierDialog
@@ -124,6 +125,8 @@ class MainWindow(QMainWindow):
                                                  "Ctrl+Shift+G")
         self.shapes_action = self._study_action(menu, "Reconocer figuras", ShapesDialog,
                                                 "Ctrl+Shift+R")
+        self.digits_action = self._study_action(menu, "Dígitos manuscritos", DigitsDialog,
+                                                "Ctrl+Shift+N")
         self.vision_button.setMenu(menu)
         bar.addWidget(self.vision_button)
         self.camera_button = button("Cámara", partial(self._open_study, CameraDialog), "Ctrl+M")
@@ -298,6 +301,10 @@ class MainWindow(QMainWindow):
         return self._study if isinstance(self._study, ShapesDialog) else None
 
     @property
+    def digits(self):
+        return self._study if isinstance(self._study, DigitsDialog) else None
+
+    @property
     def panorama(self):
         return self._study if isinstance(self._study, PanoramaDialog) else None
 
@@ -444,7 +451,7 @@ class MainWindow(QMainWindow):
         self.segmentation_button.setEnabled(session is not None)
         for control in (self.vision_button, self.corners_action, self.regularization_action,
                         self.horn_action, self.parametric_action, self.panorama_action,
-                        self.classes_action, self.shapes_action):
+                        self.classes_action, self.shapes_action, self.digits_action):
             control.setEnabled(session is not None)
         self.camera_button.setEnabled(session is not None)
         self.pages.setEnabled(True)
@@ -539,7 +546,7 @@ class MainWindow(QMainWindow):
         self.segmentation_button.setEnabled(False)
         for control in (self.vision_button, self.corners_action, self.regularization_action,
                         self.horn_action, self.parametric_action, self.panorama_action,
-                        self.classes_action, self.shapes_action):
+                        self.classes_action, self.shapes_action, self.digits_action):
             control.setEnabled(False)
         self.camera_button.setEnabled(False)
         self.status.setText(message)

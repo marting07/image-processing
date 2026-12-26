@@ -5,7 +5,7 @@ from PyQt6.QtWidgets import QLabel, QPushButton
 from image_processing.adapters import jobs
 from image_processing.app.circle_canvas import CircleCanvas
 from image_processing.app.scene_dialog import ModelSwitch, SceneDialog
-from image_processing.app.shape_plots import WRONG, ConfusionView, MeasurePlot
+from image_processing.app.shape_plots import SHORT, WRONG, ConfusionView, MeasurePlot
 from image_processing.app.signal_controls import choice, number
 from image_processing.app.unknown_shapes import UnknownDialog
 from image_processing.lab.segmentation import PALETTE
@@ -128,7 +128,7 @@ class ShapesDialog(ModelSwitch, SceneDialog):
                                 "ninguna. Se omiten las que tocan el borde.")
             self.frames[1].set_circles(())
         self._show_plot()
-        self.confusion.show_table(e.table)
+        self.confusion.show_table(e.table, KINDS, (*SHORT, "Sin"), len(KINDS))
 
     def _show_plot(self):
         name, e = self.model.currentData(), self.estimate

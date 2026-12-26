@@ -1,7 +1,9 @@
 """Asignación a la clase cuya media está más cerca."""
 
+from bisect import insort
 from collections.abc import Sequence
 from math import sqrt
+from operator import mul
 from typing import NamedTuple
 
 
@@ -50,6 +52,39 @@ def distances(model: ClassModel, sample: Sequence[float]) -> tuple[float, ...]:
                  for center in model.centers)
 
 
+def vote(order: Sequence[tuple[float, int]]) -> int:
+    """Clase con más pares (distancia, clase). En un empate gana la de menor distancia media."""
+    votes = {}
+    for distance, kind in order:
+        votes.setdefault(kind, []).append(distance)
+    return min(votes, key=lambda kind: (-len(votes[kind]), sum(votes[kind]) / len(votes[kind])))
+
+
+class SampleSearch:
+    """Muestras de números enteros más cercanas a otra, con distancias al cuadrado exactas.
+
+    Usa |a − b|² = |a|² + |b|² − 2 a·b para sumar un solo producto por muestra.
+    """
+
+    def __init__(self, samples: Sequence[Sequence[int]]):
+        self.samples = tuple((tuple(s), sum(map(mul, s, s))) for s in samples)
+
+    def closest(self, point: Sequence[int], count: int) -> tuple[tuple[int, int], ...]:
+        """Pares (distancia al cuadrado, posición), de menor a mayor."""
+        if not 1 <= count <= len(self.samples):
+            raise ValueError("El número de vecinos debe estar entre 1 y el de muestras.")
+        size, best, worst = sum(map(mul, point, point)), [], None
+        for place, (sample, own) in enumerate(self.samples):
+            distance = size + own - 2 * sum(map(mul, sample, point))
+            if worst is None or distance < worst:
+                insort(best, (distance, place))
+                if len(best) > count:
+                    best.pop()
+                if len(best) == count:
+                    worst = best[-1][0]
+        return tuple(best)
+
+
 def neighbors(points: Sequence[Sequence[float]], kinds: Sequence[int], point: Sequence[float],
               count: int) -> tuple[int, float]:
     """Clase con más votos entre las muestras más cercanas y distancia media a todas ellas.
@@ -61,11 +96,7 @@ def neighbors(points: Sequence[Sequence[float]], kinds: Sequence[int], point: Se
         raise ValueError("El número de vecinos debe estar entre 1 y el de muestras.")
     order = sorted((sqrt(sum((a - b) ** 2 for a, b in zip(point, other, strict=True))), kind)
                    for other, kind in zip(points, kinds, strict=True))[:count]
-    votes = {}
-    for distance, kind in order:
-        votes.setdefault(kind, []).append(distance)
-    best = min(votes, key=lambda kind: (-len(votes[kind]), sum(votes[kind]) / len(votes[kind])))
-    return best, sum(distance for distance, _ in order) / count
+    return vote(order), sum(distance for distance, _ in order) / count
 
 
 def acceptance_limit(values: Sequence[float], lost: float) -> float:
