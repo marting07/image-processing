@@ -85,12 +85,12 @@ class FramingWindowTests(unittest.TestCase):
             for path in paths:
                 to_qimage(waves(512, 320)).save(path)
             d.set_files(paths)
-            wait(self.win.worker, "el recorte de los archivos")
-            self.assertFalse(d.framing.isHidden())
-            self.assertEqual(d.field.plane.shape, (256, 256))
-            select(d.framing, "whole")
             wait(self.win.worker, "los archivos reducidos")
+            self.assertFalse(d.framing.isHidden())
             self.assertEqual(d.field.plane.shape, (160, 256))
+            select(d.framing, "crop")
+            wait(self.win.worker, "el recorte de los archivos")
+            self.assertEqual(d.field.plane.shape, (256, 256))
 
 
 if __name__ == "__main__":

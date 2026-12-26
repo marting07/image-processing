@@ -454,10 +454,10 @@ def parametric_field(image, scene, paths, whole, noise, motion):
     return prepare(image, scene, frames, noise, motion, cancelled=cancelled)
 
 
-def parametric_registration(field, levels, limit):
+def parametric_registration(field, levels, limit, start):
     from image_processing.lab.parametric_registration import detect
 
-    return detect(field, levels, limit,
+    return detect(field, levels, limit, start,
                   cancelled=_cancel.is_set if _cancel is not None else None)
 
 

@@ -6,11 +6,14 @@ from typing import NamedTuple
 import numpy as np
 
 from image_processing.lab.corners import figures
+from image_processing.lab.point_links import SHARE, Links, describe_corners, link
 from image_processing.lab.segmentation import SEED, with_noise
+from image_processing.lab.texture import texture
 from image_processing.operations.color import to_grayscale
 from image_processing.operations.geometry import round_sample, warp
 from image_processing.operations.matrix import IDENTITY, Matrix, affine, inverse, multiply, project
 from image_processing.operations.parametric_registration import MODELS, Fit, register
+from image_processing.operations.point_models import fit_affine, fit_translation
 
 
 # Lado máximo del recorte y franja que se descarta tras simular el movimiento.
@@ -47,17 +50,24 @@ class Field(NamedTuple):
 
 
 class Estimate(NamedTuple):
+    """shared es la fracción de la referencia que cae dentro de la móvil."""
+
     fit: Fit
     rmse: float
     mean: float | None
     worst: float | None
     aligned: np.ndarray
     difference: np.ndarray
+    shared: float
 
 
 class Detection(NamedTuple):
+    """links y points describen el inicio con parejas. Son None si no se pidió o no bastan."""
+
     estimates: dict[str, Estimate]
     initial: Estimate
+    links: Links | None
+    points: Estimate | None
 
 
 def _shift(x, y) -> Matrix:
@@ -77,10 +87,14 @@ def prepare(image, scene, frames, noise, motion, *, cancelled=None) -> Field:
     """frames contiene dos planos grises si la escena es un par real."""
     if scene == "frames":
         return Field(*frames, None, (), False)
-    if scene not in ("image", "figures"):
+    if scene not in ("image", "figures", "texture"):
         raise ValueError("Escena desconocida.")
-    known = scene == "figures"
-    base = (figures(0, cancelled=cancelled)[0] if known else to_grayscale(image, cancelled=cancelled))
+    known = scene != "image"
+    if scene == "figures":
+        base = figures(0, cancelled=cancelled)[0]
+    else:
+        base = (texture(cancelled=cancelled) if known
+                else to_grayscale(image, cancelled=cancelled))
     height, width = base.shape
     margin = min(MARGIN, min(height, width) // 8)
     inner = np.s_[margin:height - margin, margin:width - margin]
@@ -135,14 +149,36 @@ def _measure(field, fit, cancelled):
             if field.truth is not None else [])
     return Estimate(fit, sqrt(total / count) if count else 0.0,
                     sum(gaps) / len(gaps) if gaps else None, max(gaps) if gaps else None,
-                    aligned, difference)
+                    aligned, difference, count / (width * height))
 
 
-def detect(field, levels, limit, *, cancelled=None) -> Detection:
-    """Ajusta los tres modelos al mismo par. Ninguno recibe los puntos de control."""
+def _starts(links):
+    """Matriz inicial de cada modelo, ajustada solo a las parejas que concuerdan."""
+    source, target = ([points[i] for i in links.fit.inliers]
+                      for points in (links.source, links.target))
+    return {"translation": fit_translation(source, target), "affine": fit_affine(source, target),
+            "projective": links.fit.matrix}
+
+
+def detect(field, levels, limit, start="identity", *, cancelled=None) -> Detection:
+    """Ajusta los tres modelos al mismo par. Ninguno recibe los puntos de control.
+
+    Con start "points" cada modelo parte de parejas de esquinas. Si no bastan, de la identidad.
+    """
+    if start not in ("identity", "points"):
+        raise ValueError("Inicio desconocido.")
+    links = points = None
+    starts, share = dict.fromkeys(MODELS, IDENTITY), 0.5
+    if start == "points":
+        links = link(*(describe_corners(plane, cancelled=cancelled)
+                       for plane in (field.plane, field.second)), cancelled=cancelled)
+        if links.fit is not None:
+            starts, share = _starts(links), SHARE
+            points = _measure(field, Fit(links.fit.matrix, (), True), cancelled)
     estimates = {
         name: _measure(field, register(field.plane, field.second, name, levels=levels, limit=limit,
-                                       cancelled=cancelled), cancelled)
+                                       start=starts[name], share=share, cancelled=cancelled),
+                       cancelled)
         for name in MODELS
     }
-    return Detection(estimates, _measure(field, Fit(IDENTITY, (), True), cancelled))
+    return Detection(estimates, _measure(field, Fit(IDENTITY, (), True), cancelled), links, points)

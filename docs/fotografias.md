@@ -33,9 +33,10 @@ ese giro, que solo cambia de lugar los píxeles. Las coordenadas del inspector c
    Compara las regiones de **Recorte** y **Reducida**.
 2. **Contornos.** En **Puntos y líneas → Bordes 14B…** cambia el encuadre sin tocar los umbrales. Al reducir
    desaparece la textura fina y quedan los contornos grandes.
-3. **Movimiento grande.** En **Registro proyectivo** abre dos fotos tomadas desde lugares distintos. El RMSE
-   apenas baja, porque el descenso necesita empezar cerca de la solución. La
-   [panorámica](panoramica.md) evita ese problema con parejas de puntos.
+3. **Movimiento grande.** En **Registro proyectivo** abre dos fotos tomadas desde lugares distintos.
+   Compara los dos valores de **Inicio**. Sin mover, el RMSE apenas baja, porque el descenso necesita
+   empezar cerca de la solución. Con [parejas de puntos](registro-proyectivo.md#inicio-con-parejas-de-puntos)
+   el ajuste llega a la zona común.
 
 ## Lo que se encontró
 

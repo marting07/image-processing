@@ -145,7 +145,8 @@ La [etapa 16B](docs/flujo-multiescala.md) añade una pirámide. Se comprueba que
 desplazamiento que un solo nivel no alcanza.
 
 La [etapa 17A](docs/registro-proyectivo.md) ajusta traslación, modelo afín y homografía. Se
-comprueba el error en puntos de control reservados.
+comprueba el error en puntos de control reservados. Con movimientos grandes puede partir de
+parejas de puntos.
 
 La [etapa 17B](docs/registro-no-parametrico.md) estima un desplazamiento por píxel. Se comprueba
 que recupere una deformación conocida sin plegarse.

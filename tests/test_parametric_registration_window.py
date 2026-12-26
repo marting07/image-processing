@@ -7,11 +7,13 @@ import unittest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+import numpy as np
 from PyQt6.QtWidgets import QApplication
 
 from image_processing.adapters.images import to_qimage
 from image_processing.adapters.waves import waves
 from image_processing.app.window import MainWindow
+from image_processing.operations.matrix import project
 from validation.checks import wait
 from validation.reference import select
 
@@ -56,7 +58,31 @@ class ParametricWindowTests(unittest.TestCase):
         self.assertAlmostEqual(d.data.estimates["translation"].fit.matrix[0][2], -1, delta=.05)
         self.assertNotIn("control", d.table.text().lower())
         self.assertTrue(d.legend.isHidden() and d.horizontal.isHidden())
+        # Los archivos propios parten de parejas. Una imagen tan pequeña no da suficientes.
+        self.assertEqual(d.start.currentData(), "points")
+        self.assertTrue(d.whole)
+        self.assertIn("al menos 12", d.status.text())
         self.assertFalse(d.frames[0].rings)
+
+        select(d.scene, "texture")
+        wait(win.worker, "la textura")
+        d.tx.setValue(40)
+        wait(win.worker, "un movimiento grande")
+        self.assertLess(d.data.estimates["projective"].mean, .05)
+        self.assertIn("Solo las parejas", d.table.text())
+        truth = d.field.truth
+
+        with tempfile.TemporaryDirectory() as folder:
+            paths = [str(Path(folder, name)) for name in ("a.png", "b.png")]
+            for path, plane in zip(paths, (d.field.plane, d.field.second)):
+                to_qimage(np.repeat(plane[:, :, None], 3, axis=2)).save(path)
+            d.set_files(paths)
+            wait(win.worker, "dos archivos con movimiento grande")
+        found = project(d.data.estimates["projective"].fit.matrix, 48, 48)
+        np.testing.assert_allclose(found, project(truth, 48, 48), atol=.1)
+        self.assertEqual(len(d.frames[0].rings), len(d.data.links.fit.inliers))
+        self.assertIn("Pareja", d.legend.text())
+        self.assertFalse(d.legend.isHidden())
         d.back.click()
         self.assertIsNone(win.parametric)
 

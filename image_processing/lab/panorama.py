@@ -7,6 +7,7 @@ from typing import NamedTuple
 
 import numpy as np
 
+from image_processing.lab.point_links import SHARE, describe_corners, link
 from image_processing.lab.segmentation import SEED
 from image_processing.operations.demons import demons, determinants
 from image_processing.operations.geometry import round_sample
@@ -16,18 +17,10 @@ from image_processing.operations.mosaic import (
     render, shared,
 )
 from image_processing.operations.parametric_registration import register
-from image_processing.operations.point_matching import describe, match
-from image_processing.operations.ransac import ransac
-from image_processing.operations.structure_tensor import local_maxima, structure_tensor
 
 
 METHODS = ("points", "projective", "deformable")
 WIDTH, HEIGHT = 512, 256
-# Menos parejas que estas no se distinguen de una coincidencia.
-FEWEST, MAX_POINTS = 12, 300
-RADIUS, FRACTION = 4, 0.005
-# Fracción mínima compartida por dos fotos consecutivas.
-SHARE = 0.1
 LEVELS, ITERATIONS = 2, 20
 SPOTS = tuple((i + 1) / 12 for i in range(11))
 
@@ -172,13 +165,6 @@ def shoot(scene, view, size, exposure, noise, seed, *, cancelled=None) -> np.nda
     return output
 
 
-def corners(plane, *, cancelled=None):
-    """Esquinas de la 14A, de mayor a menor respuesta y separadas al menos cuatro píxeles."""
-    tensor = structure_tensor(plane, 1.0, 1.5, cancelled=cancelled)
-    return tuple((p.x, p.y) for p in local_maxima(tensor.minor, FRACTION, RADIUS, tensor.margin,
-                                                  cancelled=cancelled)[:MAX_POINTS])
-
-
 def _controls(first, second, size):
     """Puntos conocidos de una pareja, (x, y) en la primera foto y (u, v) en la segunda."""
     height, width = size
@@ -205,24 +191,14 @@ def prepare(image, scene, photos, count, overlap, roll, exposure, amplitude, noi
     elif scene != "frames":
         raise ValueError("Escena desconocida.")
     planes = [gray_plane(photo) for photo in photos]
-    described = [describe(plane, corners(plane, cancelled=cancelled), cancelled=cancelled)
-                 for plane in planes]
+    described = [describe_corners(plane, cancelled=cancelled) for plane in planes]
     pairs = []
     for k in range(len(photos) - 1):
-        (points, patches), (others, codes) = described[k], described[k + 1]
-        found = match(patches, codes, ratio, cancelled=cancelled)
-        source, target = (tuple(points[m.first] for m in found),
-                          tuple(others[m.second] for m in found))
-        reason = (f"No se pudo unir la foto {k + 1} con la {k + 2}. Hacen falta más zona común "
-                  "o más textura.")
-        if len(found) < FEWEST:
-            raise ValueError(reason)
-        try:
-            fit = ransac(source, target, tolerance, seed=SEED, cancelled=cancelled)
-        except ValueError as error:
-            raise ValueError(reason) from error
-        if len(fit.inliers) < FEWEST:
-            raise ValueError(reason)
+        links = link(described[k], described[k + 1], ratio, tolerance, cancelled=cancelled)
+        if links.fit is None:
+            raise ValueError(f"No se pudo unir la foto {k + 1} con la {k + 2}. Hacen falta más "
+                             "zona común o más textura.")
+        source, target, fit = links
         truth = _controls(views[k], views[k + 1], planes[0].shape) if views else None
         pairs.append(Pair(source, target, fit.inliers, fit.trials, fit.matrix,
                           overlap_gain(planes[k], planes[k + 1], fit.matrix), truth))
