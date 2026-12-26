@@ -684,6 +684,15 @@ mide junto a los resultados de 18A y 18B, que se calculan una sola vez por escen
 [diálogo](../image_processing/app/region_merging.py) se abre desde la 18A. La
 [práctica](union-regiones.md) reúne la comparación final.
 
+## Etapa 19A · Reconocimiento de figuras
+
+El motor separa las [medidas](../image_processing/operations/shape_features.py) de la
+[clase más cercana](../image_processing/operations/nearest_class.py). El
+[laboratorio](../image_processing/lab/shape_recognition.py) dibuja las tres hojas, las segmenta con las
+funciones de 13A y elige las medidas en validación. El
+[diálogo](../image_processing/app/shape_recognition.py) enlaza dos vistas y añade la gráfica de medidas y
+la matriz de confusión. La [práctica](figuras.md) define las medidas y los límites.
+
 ## Encuadre de Visión II
 
 La [base común](../image_processing/app/scene_dialog.py) conserva la imagen original y ofrece su recorte
@@ -694,7 +703,7 @@ según la orientación de la cámara. La [guía](fotografias.md) explica cuándo
 ## Menú de Visión II
 
 La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U, Ctrl+J, Ctrl+B,
-Ctrl+Shift+P y Ctrl+Shift+G las abren sin desplegarlo.
+Ctrl+Shift+P, Ctrl+Shift+G y Ctrl+Shift+R las abren sin desplegarlo.
 
 ## Componentes del laboratorio
 

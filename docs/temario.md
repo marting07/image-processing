@@ -66,7 +66,7 @@ contornos incompletos, ruido y una imagen sin bordes.
 
 Esta extensión independiente propone construir los métodos paso a paso a partir de los resultados de Visión I y II.
 
-1. **Reconocimiento general.** Segmentar figuras sintéticas, describirlas mediante área y proporciones, calcular distancias y asignar la clase más cercana. Evaluar con figuras reservadas y una matriz de confusión.
+1. **[Reconocimiento general](figuras.md).** Segmentar figuras sintéticas, describirlas mediante área y proporciones, calcular distancias y asignar la clase más cercana. Evaluar con figuras reservadas y una matriz de confusión.
 2. **Reconocimiento facial.** Trabajar localmente con rostros sintéticos o muestras autorizadas. Alinear puntos de referencia, normalizar intensidad, extraer descriptores y comparar distancias manualmente. Fijar el umbral con ejemplos de validación y medir falsas aceptaciones y rechazos en pares distintos. Mantener las muestras personales fuera del repositorio.
 3. **Caracteres manuscritos y objetos.** Comparar métodos estadísticos con un perceptrón multicapa y una red convolucional pequeña. Implementar a mano la propagación, la pérdida, los gradientes y la actualización de pesos. Verificar gradientes con diferencias finitas antes de entrenar.
 4. **Identificación facial.** Distinguir verificación de pares e identificación en una galería. Separar las sesiones de inscripción y consulta, y reservar personas ausentes de la galería para evaluar el rechazo de desconocidos. Usar muestras de voluntarios con consentimiento. Mantener las imágenes y sus derivados fuera de GitHub.

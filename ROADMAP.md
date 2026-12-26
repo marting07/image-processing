@@ -4,7 +4,9 @@ La primera versión publicada, [v0.1.0](https://github.com/marting07/image-proce
 Computacional I y añade histogramas. Cada etapa tiene su propia solicitud
 de cambios y se verifica sobre el último commit.
 
-## Prioridad actual · Unidad 5 de Visión II
+## Prioridad actual · Reconocimiento de figuras
+
+**La etapa 19 empieza el tercer plan**, con Visión I y II completas. La [entrega 19A](docs/figuras.md#entregas-de-la-etapa) describe cada figura con pocas medidas y le asigna la clase más cercana.
 
 **La etapa 15 desarrolló regularización.** Se dividió en [tres entregas](docs/regularizacion.md#entregas-de-la-etapa). La 15A compara métodos de solución, la 15B reconstruye datos incompletos y la 15C conserva los bordes. Con 15C terminó la unidad 2. **La etapa 16 desarrolló el flujo óptico denso** en [dos entregas](docs/flujo-horn.md#entregas-de-la-etapa). La 16A resuelve el método de Horn y la 16B, su extensión multiescala. Con 16B terminó la unidad 3. **La etapa 17 desarrolló el registro** en [tres entregas](docs/registro-proyectivo.md#entregas-de-la-etapa). La 17A compara los modelos afín y proyectivo con puntos de control, la 17B añade la deformación no paramétrica y la 17C aplica los dos registros a una panorámica. Con 17C terminó la unidad 4. **La etapa 18 desarrolló la segmentación por histogramas y grafos** en [tres entregas](docs/clases-histograma.md#entregas-de-la-etapa). La 18A reparte los niveles en varias clases, la 18B añade los vecinos con un corte mínimo y la 18C une regiones sobre un grafo. Con 18C terminan la unidad 5 y Visión II. Un [repaso con fotografías](docs/fotografias.md) añadió el encuadre de imágenes grandes.
 
@@ -162,3 +164,6 @@ todas las particiones de grafos pequeños y su energía contra la de ICM.
 
 La [etapa 18C](docs/union-regiones.md) une regiones vecinas y compara todos los métodos. Se comprueba
 que recupere las siete regiones de la escena y que no quede ninguna unión pendiente.
+
+La [etapa 19A](docs/figuras.md) reconoce figuras por la clase más cercana. Se comprueba el acierto en
+figuras reservadas con una matriz de confusión.

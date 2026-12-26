@@ -43,7 +43,7 @@ class Study(NamedTuple):
     score: Overlap | None
 
 
-def _rows(height, cancelled):
+def scan_rows(height, cancelled):
     for y in range(height):
         if cancelled is not None and cancelled():
             raise CancelledError
@@ -66,7 +66,7 @@ def with_noise(clean, noise, *, seed=SEED, cancelled=None):
     # Un núcleo de 1 × 1 conserva el plano y deja solo el ruido gaussiano.
     observed = degrade(clean, "mean", 1, noise, seed, cancelled=cancelled).observed
     plane = np.empty(clean.shape, dtype=np.uint8)
-    for y in _rows(clean.shape[0], cancelled):
+    for y in scan_rows(clean.shape[0], cancelled):
         for x in range(clean.shape[1]):
             plane[y, x] = min(255, max(0, int(observed[y, x] + .5)))
     return plane
@@ -80,7 +80,7 @@ def shapes(noise, slope, *, cancelled=None):
         raise ValueError("El cambio de iluminación debe estar entre 0 y 150 niveles.")
     clean = np.empty((SIDE, SIDE), dtype=np.uint8)
     expected = np.empty((SIDE, SIDE), dtype=np.uint8)
-    for y in _rows(SIDE, cancelled):
+    for y in scan_rows(SIDE, cancelled):
         for x in range(SIDE):
             inside = _inside(x, y)
             light = slope * (2 * x - SIDE + 1) / (2 * (SIDE - 1))
@@ -89,7 +89,7 @@ def shapes(noise, slope, *, cancelled=None):
     return with_noise(clean, noise, cancelled=cancelled), expected
 
 
-def _source(image, channel, cancelled):
+def source_plane(image, channel, cancelled):
     if channel == "gray":
         return to_grayscale(image, cancelled=cancelled)
     return extract_channel(image, ("r", "g", "b").index(channel))
@@ -100,7 +100,7 @@ def label_views(plane, labels, expected, *, cancelled=None):
     mask = np.empty(plane.shape, dtype=np.uint8)
     region_view = np.empty((*plane.shape, 3), dtype=np.uint8)
     detail_view = np.empty((*plane.shape, 3), dtype=np.uint8)
-    for y in _rows(plane.shape[0], cancelled):
+    for y in scan_rows(plane.shape[0], cancelled):
         for x in range(plane.shape[1]):
             label = int(labels[y, x])
             mask[y, x] = 255 if label else 0
@@ -118,7 +118,7 @@ def study(image, channel, scene, noise, slope, level, dark, connectivity, minimu
           *, cancelled=None) -> Study:
     """Segmenta la entrada o la escena de figuras. level None solicita Otsu."""
     if scene == "image":
-        plane, expected = _source(image, channel, cancelled), None
+        plane, expected = source_plane(image, channel, cancelled), None
     elif scene == "shapes":
         plane, expected = shapes(noise, slope, cancelled=cancelled)
     else:

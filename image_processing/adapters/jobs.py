@@ -511,6 +511,20 @@ def graph_cut(field, size, source, weight, contrast, connectivity):
                   cancelled=_cancel.is_set if _cancel is not None else None)
 
 
+def shape_field(image, channel, scene, noise, turn, growth):
+    from image_processing.lab.shape_recognition import prepare
+
+    return prepare(image, channel, scene, noise, turn, growth,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def shape_recognition(field, bases, within):
+    from image_processing.lab.shape_recognition import detect
+
+    return detect(field, bases, within,
+                  cancelled=_cancel.is_set if _cancel is not None else None)
+
+
 def region_merging_field(image, channel, scene, noise, spread, size):
     from image_processing.lab.region_merging import prepare
 
