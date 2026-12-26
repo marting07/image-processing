@@ -8,6 +8,7 @@ from PyQt6.QtWidgets import (
     QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
 )
 
+from image_processing.adapters import jobs
 from image_processing.adapters.images import to_qimage
 from image_processing.app.region_canvas import linked_grid
 from image_processing.app.signal_controls import choice, number
@@ -22,17 +23,18 @@ class SceneDialog(QDialog):
     linked = 4
     # Lado máximo del recorte que se analiza.
     largest = 512
+    # Una imagen con un lado mayor se abre reducida.
+    photo = 1024
 
     def __init__(self, image, worker, source, parent, *, experimenting):
         super().__init__(parent)
         self.setWindowTitle(self.title)
         self.resize(1160, 790)
+        self.original, self.reduced, self.shrunk = image, None, False
         self.image = self._region(image)
-        h, w = self.image.shape[:2]
-        full = self.image.shape == image.shape
-        self.can_chain = experimenting and full
+        self.fits = self.image.shape == image.shape
+        self.can_chain = experimenting and self.fits
         self.source, self.experimenting = source, experimenting
-        self.origin = f"{source}   ·   {'Completa' if full else 'Recorte central'}   ·   {w} × {h}"
         self.worker = worker
         self.chosen = self.field = self.data = self.pixel = self.shown = self.study = None
         self._inputs()
@@ -48,7 +50,7 @@ class SceneDialog(QDialog):
         self.stack.addWidget(QWidget())
         layout.addWidget(self.stack, 1)
         layout.addLayout(self._footer())
-        for box in (self.scene, self.channel):
+        for box in (self.scene, self.channel, self.framing):
             box.currentIndexChanged.connect(self.calculate)
         self.noise.valueChanged.connect(self.calculate)
 
@@ -57,6 +59,21 @@ class SceneDialog(QDialog):
     def _region(self, image):
         height, width = image.shape[:2]
         return center_region(image, (min(width, self.largest), min(height, self.largest)))
+
+    @property
+    def whole(self):
+        return self.framing.currentData() == "whole"
+
+    @property
+    def origin(self):
+        height, width = self.image.shape[:2]
+        if self.fits:
+            part = "Completa"
+        elif not self.shrunk:
+            part = "Recorte central"
+        else:
+            part = "Reducida" if self.image.shape == self.reduced.shape else "Parte reducida"
+        return f"{self.source}   ·   {part}   ·   {width} × {height}"
 
     def _controls(self):
         raise NotImplementedError
@@ -104,6 +121,9 @@ class SceneDialog(QDialog):
         if self.image.ndim == 3:
             channels.extend((("r", "Rojo"), ("g", "Verde"), ("b", "Azul")))
         self.channel = choice("Canal", channels)
+        self.framing = choice("Encuadre", (("crop", "Recorte"), ("whole", "Reducida")))
+        if max(self.original.shape[:2]) > self.photo:
+            self.framing.setCurrentIndex(1)
         self.noise = number("Ruido σ en niveles", 0, 50, 10)
         self.channel_label, self.noise_label = QLabel("Canal"), QLabel("Ruido σ")
         self.input_fields = ((self.channel_label, self.channel), (self.noise_label, self.noise))
@@ -112,6 +132,7 @@ class SceneDialog(QDialog):
         self.head = head = QHBoxLayout()
         head.addWidget(QLabel(self.brand, objectName="brand"))
         head.addWidget(self.scene)
+        head.addWidget(self.framing)
         self.info = QLabel(objectName="muted")
         head.addWidget(self.info)
         head.addStretch()
@@ -195,8 +216,20 @@ class SceneDialog(QDialog):
             widget.setVisible(not self.known)
         for widget in (self.noise_label, self.noise):
             widget.setVisible(self.known)
+        framed = self.scene.currentData() == "image" and not self.fits
+        self.framing.setVisible(framed)
+        self.shrunk = framed and self.whole
+        if self.shrunk and self.reduced is None:
+            # Al terminar se repite el cálculo con los controles vigentes.
+            self.worker.submit(jobs.reduce_photo, (self.original, self.largest), self._receive_photo)
+            return
+        self.image = self._region(self.reduced if self.shrunk else self.original)
         self.info.setText("Escena sintética   ·   256 × 256" if self.known else self.origin)
         self.worker.submit(*self._field_job(), self._receive_field)
+
+    def _receive_photo(self, image):
+        self.reduced = image
+        self.calculate()
 
     def _receive_field(self, field):
         self.field = field
@@ -246,14 +279,12 @@ class SceneDialog(QDialog):
         self._inspect(x, y)
 
     def _open_practice(self, dialog_type):
-        """Abre otra práctica con la misma imagen, escena, canal y ruido."""
-        self.study = dialog_type(self.image, self.worker, self.source, self,
+        """Abre otra práctica con la misma imagen, escena, canal, encuadre y ruido."""
+        self.study = dialog_type(self.original, self.worker, self.source, self,
                                  experimenting=self.can_chain)
-        for name in ("scene", "channel"):
+        for name in ("scene", "channel", "framing"):
             getattr(self.study, name).setCurrentIndex(getattr(self, name).currentIndex())
         self.study.noise.setValue(self.noise.value())
-        if self.study.image.shape == self.image.shape:
-            self.study.origin = self.origin
         self._share(self.study)
         self.study.finished.connect(self._finish_practice)
         self.study.open()

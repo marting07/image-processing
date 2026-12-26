@@ -16,6 +16,8 @@ class FramesDialog(SceneDialog):
     open_text, open_help = "Abrir dos fotogramas…", "Elige exactamente dos fotogramas."
     # Controles de la simulación, ocultos con archivos propios.
     simulation = ()
+    # Los archivos admiten el recorte central o la foto reducida.
+    framed_files = True
 
     def _inputs(self):
         super()._inputs()
@@ -63,6 +65,9 @@ class FramesDialog(SceneDialog):
             widget.hide()
         for widget in self.simulation:
             widget.setVisible(simulated)
+        if not simulated:
+            # El tamaño de los archivos no se conoce hasta leerlos.
+            self.framing.setVisible(self.framed_files)
 
     def _describe(self):
         height, width = self.field.plane.shape

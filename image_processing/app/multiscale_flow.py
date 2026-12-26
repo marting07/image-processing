@@ -90,7 +90,7 @@ class MultiscaleDialog(DenseFlowDialog):
         self._add_wheel(column)
 
     def _field_job(self):
-        return jobs.multiscale_field, (self.image, self.scene.currentData(), self.paths,
+        return jobs.multiscale_field, (self.image, self.scene.currentData(), self.paths, self.whole,
                                        self.noise.value(), self.motion_values())
 
     def _detection_job(self):

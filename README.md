@@ -219,6 +219,10 @@ flujo en un grafo y la compara con ICM.
 forman las regiones y después las clases. La [práctica de unión de regiones](docs/union-regiones.md)
 compara todos los métodos de la etapa y cierra el programa de Visión II.
 
+**Repaso con fotografías.** Las prácticas de Visión II aceptan fotos grandes, completas y reducidas o en su
+recorte central. La [guía de fotografías](docs/fotografias.md) explica el encuadre y propone tres
+experimentos.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

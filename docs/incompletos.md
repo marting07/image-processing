@@ -77,7 +77,7 @@ El centro es la media de 6,5 y 3,5. La energía es 4,5 + 4,5 = 9. Con λ casi nu
 - La membrana no continúa contornos ni textura dentro de un hueco.
 - La tolerancia mide el residuo de toda la imagen. En los bloques, Gauss–Seidel se detiene
   con un RMSE de 16,49 en los perdidos, algo distinto de los 16,07 del gradiente conjugado.
-- El borde es libre y se analiza el recorte central con lados potencia de dos, hasta 256.
+- El borde es libre y se analiza el [encuadre](fotografias.md#encuadre) elegido con lados potencia de dos, hasta 256.
 - El resultado no se encadena.
 
 ```sh

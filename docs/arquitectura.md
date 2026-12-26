@@ -679,6 +679,13 @@ mide junto a los resultados de 18A y 18B, que se calculan una sola vez por escen
 [diálogo](../image_processing/app/region_merging.py) se abre desde la 18A. La
 [práctica](union-regiones.md) reúne la comparación final.
 
+## Encuadre de Visión II
+
+La [base común](../image_processing/app/scene_dialog.py) conserva la imagen original y ofrece su recorte
+central o una copia reducida, que el proceso hijo calcula una vez por práctica. Una práctica hija recibe la
+original y reduce a su propio límite. El [lector](../image_processing/adapters/images.py) endereza cada foto
+según la orientación de la cámara. La [guía](fotografias.md) explica cuándo usar cada encuadre.
+
 ## Menú de Visión II
 
 La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U, Ctrl+J, Ctrl+B,

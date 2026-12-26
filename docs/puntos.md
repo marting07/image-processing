@@ -132,7 +132,7 @@ entero queda al menos a 0,71 px de las del rectángulo y la L.
 - No se buscan puntos en el margen que alcanzan los núcleos, 3σ por cada
   gaussiana. Allí la reflexión del borde puede crear esquinas falsas.
 - El ruido usa siempre la misma semilla, así que las cifras se repiten.
-- Si un eje supera 512 píxeles se analiza el recorte central. La salida es una
+- Si un eje supera 512 píxeles se analiza lo que indique el [encuadre](fotografias.md#encuadre). La salida es una
   lista de puntos y no se encadena en Experimentos.
 
 ```sh

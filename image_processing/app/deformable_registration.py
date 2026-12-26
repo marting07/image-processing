@@ -109,7 +109,7 @@ class DeformableDialog(ModelsDialog):
         column.addWidget(self.legend)
 
     def _field_job(self):
-        return jobs.deformable_field, (self.image, self.scene.currentData(), self.paths,
+        return jobs.deformable_field, (self.image, self.scene.currentData(), self.paths, self.whole,
                                        self.noise.value(), self.amplitude.value(),
                                        self.cycles.value())
 

@@ -77,7 +77,7 @@ class ParametricDialog(ModelsDialog):
     def _field_job(self):
         motion = (self.tx.value(), self.ty.value(), self.angle.value(), self.scale.value() / 100,
                   self.horizontal.value() / 100, self.vertical.value() / 100)
-        return jobs.parametric_field, (self.image, self.scene.currentData(), self.paths,
+        return jobs.parametric_field, (self.image, self.scene.currentData(), self.paths, self.whole,
                                        self.noise.value(), motion)
 
     def _detection_job(self):

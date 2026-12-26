@@ -57,7 +57,7 @@ class HornDialog(DenseFlowDialog):
 
     def _field_job(self):
         return jobs.horn_field, (
-            self.image, self.scene.currentData(), self.paths, self.noise.value(),
+            self.image, self.scene.currentData(), self.paths, self.whole, self.noise.value(),
             self.motion_values(), self.passes.value(),
         )
 

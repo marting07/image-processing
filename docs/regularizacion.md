@@ -109,7 +109,7 @@ comprueba cada paso y las soluciones libre y periódica de [9E](membrana-9e.md).
 
 ## Límites
 
-- Se analiza el recorte central con lados potencia de dos, hasta 256. Lo exige la FFT y
+- Se analiza el [encuadre](fotografias.md#encuadre) elegido con lados potencia de dos, hasta 256. Lo exige la FFT y
   acota el tiempo de cada iteración.
 - Con λ grande Gauss–Seidel puede agotar el máximo. El resumen lo indica.
 - La membrana suaviza igual el ruido y los bordes. La [15C](bordes-conservados.md) trata ese caso.

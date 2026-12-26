@@ -74,7 +74,11 @@ class ConvergencePlot(QWidget):
 class IterativeDialog(SceneDialog):
     """Práctica con dos métodos iterativos y un método mostrado a elección."""
 
+    largest = 256
+
     def _region(self, image):
+        """Potencias de dos dentro del recorte común. Cada lado puede tener una distinta."""
+        image = super()._region(image)
         height, width = region(image.shape[:2])
         return center_region(image, (width, height))
 
