@@ -671,6 +671,14 @@ la decisión sin vecinos con las mismas medidas. El
 [diálogo](../image_processing/app/graph_cut.py) se abre desde la 18A. La [práctica](corte-minimo.md)
 define la energía y los límites.
 
+## Etapa 18C · Unión de regiones
+
+El [motor](../image_processing/operations/region_merging.py) une regiones vecinas por aristas o por
+energía. El [laboratorio](../image_processing/lab/region_merging.py) reparte sus medias en clases y las
+mide junto a los resultados de 18A y 18B, que se calculan una sola vez por escena. El
+[diálogo](../image_processing/app/region_merging.py) se abre desde la 18A. La
+[práctica](union-regiones.md) reúne la comparación final.
+
 ## Menú de Visión II
 
 La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U, Ctrl+J, Ctrl+B,

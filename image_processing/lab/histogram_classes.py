@@ -55,7 +55,7 @@ class Detection(NamedTuple):
     criteria: tuple[float, ...]
 
 
-def _rows(height, cancelled):
+def scan_rows(height, cancelled):
     for y in range(height):
         if cancelled is not None and cancelled():
             raise CancelledError
@@ -75,7 +75,7 @@ def regions(noise, spread, *, cancelled=None):
     """Escena de cuatro clases. El ruido del fondo es spread veces el de las figuras."""
     clean = np.empty((SIDE, SIDE), dtype=np.uint8)
     truth = np.empty((SIDE, SIDE), dtype=np.uint8)
-    for y in _rows(SIDE, cancelled):
+    for y in scan_rows(SIDE, cancelled):
         for x in range(SIDE):
             truth[y, x] = kind = _kind(x, y)
             clean[y, x] = TONES[kind]
@@ -83,7 +83,7 @@ def regions(noise, spread, *, cancelled=None):
     ground = with_noise(clean, noise * spread, seed=SEED + 1, cancelled=cancelled)
     plane = np.empty((SIDE, SIDE), dtype=np.uint8)
     sizes = [0] * len(TONES)
-    for y in _rows(SIDE, cancelled):
+    for y in scan_rows(SIDE, cancelled):
         for x in range(SIDE):
             kind = int(truth[y, x])
             sizes[kind] += 1
@@ -133,13 +133,13 @@ def measure(field, classes, labels, table=None, *, cancelled=None) -> Estimate:
     partners = scores = wrong = None
     if field.truth is not None:
         joint = [[0] * len(classes) for _ in field.real]
-        for y in _rows(height, cancelled):
+        for y in scan_rows(height, cancelled):
             for x in range(width):
                 joint[int(field.truth[y, x])][labels[y * width + x]] += 1
         partners, scores = pair_classes(joint)
         wrong = height * width - sum(joint[i][j] for i, j in enumerate(partners) if j is not None)
     tones = [round_sample(c.mean) for c in classes]
-    for y in _rows(height, cancelled):
+    for y in scan_rows(height, cancelled):
         for x in range(width):
             kind = labels[y * width + x]
             class_view[y, x] = PALETTE[kind]
@@ -185,7 +185,7 @@ def detect(field, size, limit, *, cancelled=None) -> Detection:
     height, width = field.plane.shape
     doubt_view = np.empty((height, width), dtype=np.uint8)
     shades = [round_sample(255 * min(1.0, 2 * v)) for v in doubt]
-    for y in _rows(height, cancelled):
+    for y in scan_rows(height, cancelled):
         for x in range(width):
             doubt_view[y, x] = shades[int(field.plane[y, x])]
     return Detection(estimates, modes, fit, base.separability, doubt, doubt_view, tuple(criteria))

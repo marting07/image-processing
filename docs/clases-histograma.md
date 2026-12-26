@@ -16,7 +16,7 @@ programa.
 | --- | --- | --- |
 | 18A | Varias clases desde el histograma, por valles, Otsu y mezcla de gaussianas | Esta práctica |
 | 18B | Corte mínimo en el grafo de píxeles vecinos | [Práctica de corte mínimo](corte-minimo.md) |
-| 18C | Unión de regiones sobre un grafo y comparación final | Pendiente |
+| 18C | Unión de regiones sobre un grafo y comparación final | [Práctica de unión de regiones](union-regiones.md) |
 
 ## Cinco experimentos
 

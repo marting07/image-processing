@@ -215,6 +215,10 @@ los niveles en varias clases por valles, Otsu y mezcla de gaussianas. La
 mira a sus vecinos. La [práctica de corte mínimo](docs/corte-minimo.md) resuelve la segmentación como un
 flujo en un grafo y la compara con ICM.
 
+**Etapa 18C · Unión de regiones.** En **Segmentación por clases → Unión de regiones 18C…** primero se
+forman las regiones y después las clases. La [práctica de unión de regiones](docs/union-regiones.md)
+compara todos los métodos de la etapa y cierra el programa de Visión II.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

@@ -1153,6 +1153,17 @@ def classes(window):
         cut, local = (study.data.estimates[name] for name in ("cut", "icm"))
         require(sum(cut.estimate.scores) / 4 > 0.99 and cut.energy.total < local.energy.total,
                 "El corte debe corregir las motas con menos energía que ICM.")
+        study.reject()
+        dialog.noise.setValue(20)
+        wait(window.worker, "las clases con más ruido")
+        dialog.merge.click()
+        study = dialog.study
+        wait(window.worker, "la unión de regiones")
+        require(study.data is not None, "Falta la unión de regiones.")
+        merged = study.data.estimates["energy"]
+        require(len(merged.sizes) == study.field.known == 7
+                and sum(merged.estimate.scores) / 4 > 0.99,
+                "La unión debe recuperar las siete regiones de la escena.")
     finally:
         dialog.reject()
     require(window.experiment.state.result is previous, "Las clases modificaron el resultado previo.")
@@ -1230,7 +1241,7 @@ def main():
             parametric(window)
         with practice("17C · Panorámica"):
             panorama(window)
-        with practice("18 · Clases por histograma y corte mínimo"):
+        with practice("18 · Clases, corte mínimo y unión de regiones"):
             classes(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
