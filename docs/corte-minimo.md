@@ -78,7 +78,8 @@ particiones de 120 grafos pequeños.
 ## Límites
 
 - λ no se deduce de la imagen. Un valor alto borra los objetos pequeños.
-- La calidad depende de las clases de entrada.
+- La calidad depende de las clases de entrada. La [unión de regiones](union-regiones.md) no las necesita
+  para formar las regiones.
 - Con más de dos clases no se asegura el mínimo global.
 - Se procesa el recorte central de 256 × 256. El resultado no se encadena.
 

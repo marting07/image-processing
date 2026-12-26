@@ -499,3 +499,17 @@ def graph_cut(field, size, source, weight, contrast, connectivity):
 
     return detect(field, size, source, weight, contrast, connectivity,
                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def region_merging_field(image, channel, scene, noise, spread, size):
+    from image_processing.lab.region_merging import prepare
+
+    return prepare(image, channel, scene, noise, spread, size,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def region_merging(field, strength, scale, minimum):
+    from image_processing.lab.region_merging import detect
+
+    return detect(field, strength, scale, minimum,
+                  cancelled=_cancel.is_set if _cancel is not None else None)

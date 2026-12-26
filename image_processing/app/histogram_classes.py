@@ -10,6 +10,7 @@ from image_processing.adapters import jobs
 from image_processing.app.canvas import ImageCanvas
 from image_processing.app.graph_cut import GraphCutDialog
 from image_processing.app.histogram import HistogramView
+from image_processing.app.region_merging import RegionMergingDialog
 from image_processing.app.scene_dialog import ModelSwitch, SceneDialog
 from image_processing.app.signal_controls import choice, number
 from image_processing.lab.segmentation import PALETTE
@@ -68,10 +69,12 @@ class ClassesDialog(ModelSwitch, SceneDialog):
     def _header(self):
         head = super()._header()
         self.cut = QPushButton("Corte mínimo 18B…")
-        self.cut.setAutoDefault(False)
-        self.cut.clicked.connect(lambda: self._open_practice(GraphCutDialog))
-        # Antes de los tres botones de zoom.
-        head.insertWidget(head.count() - 3, self.cut)
+        self.merge = QPushButton("Unión de regiones 18C…")
+        for button, practice in ((self.cut, GraphCutDialog), (self.merge, RegionMergingDialog)):
+            button.setAutoDefault(False)
+            button.clicked.connect(lambda checked, kind=practice: self._open_practice(kind))
+            # Antes de los tres botones de zoom.
+            head.insertWidget(head.count() - 3, button)
         return head
 
     def _share(self, study):
