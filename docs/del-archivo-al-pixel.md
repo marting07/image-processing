@@ -92,8 +92,8 @@ las coordenadas del inspector para seleccionar cualquier muestra concreta.
 Elige **Abrir imagen** o ejecuta `python -m image_processing /ruta/imagen.png`.
 Para imágenes RGB en texto, sigue la [práctica de PPM P3](representacion.md).
 La lectura también admite PNG y JPEG estáticos de 8 bits en gris o RGB, sin canal alfa,
-hasta 16 millones de píxeles. Se usan las coordenadas de la matriz decodificada
-sin aplicar rotaciones EXIF. El lector comprueba el formato, las dimensiones
+hasta 16 millones de píxeles. Si la cámara guardó un giro en los
+datos EXIF, la foto se endereza al abrirla y las coordenadas corresponden a esa matriz. El lector comprueba el formato, las dimensiones
 y el cierre de archivo. La recuperación de datos JPEG dañados depende del
 decodificador de Qt. Si el archivo se rechaza, la sesión anterior sigue activa.
 

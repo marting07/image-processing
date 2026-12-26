@@ -92,7 +92,7 @@ dos últimos se descartan. La [prueba](../tests/test_edges.py) comprueba ambos c
   recorta. Sin ruido, umbral alto 8 y σ = 2,5 la cobertura baja al 98,5 %.
 - Los umbrales son absolutos. Hay que ajustarlos al contraste de cada imagen.
 - En el marco de un píxel de la imagen no se buscan máximos.
-- Si un eje supera 512 píxeles se analiza el recorte central, sin encadenar.
+- Si un eje supera 512 píxeles se analiza lo que indique el [encuadre](fotografias.md#encuadre), sin encadenar.
 
 Desde **Experimentos**, **Usar bordes como entrada** encadena la máscara de 0 y 255.
 **Volver** regresa a Puntos sin cambiar su resultado.

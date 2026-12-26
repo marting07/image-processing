@@ -2,7 +2,7 @@
 
 import numpy as np
 from PyQt6.QtCore import QFile, QFileDevice, QIODevice
-from PyQt6.QtGui import QImage, QImageReader
+from PyQt6.QtGui import QImage, QImageIOHandler, QImageReader
 
 from image_processing.adapters.ppm import read_p3
 from image_processing.core.image import validate_image
@@ -36,7 +36,22 @@ def _check_png(file: QFile) -> None:
     raise ValueError(_INVALID)
 
 
-def _decode(file: QFile) -> QImage:
+def upright(image: np.ndarray, transformation) -> np.ndarray:
+    """Aplica la orientación que guarda la cámara. Solo reordena los píxeles."""
+    kind = QImageIOHandler.Transformation
+    bits = transformation.value
+    if bits & kind.TransformationMirror.value:
+        image = image[:, ::-1]
+    if bits & kind.TransformationFlip.value:
+        image = image[::-1]
+    if bits & kind.TransformationRotate90.value:
+        # Un cuarto de vuelta horario. La última fila pasa a ser la primera columna.
+        image = image[::-1].swapaxes(0, 1)
+    return np.ascontiguousarray(image)
+
+
+def _decode(file: QFile):
+    """Imagen decodificada y la orientación que guardó la cámara."""
     signature = bytes(file.peek(8))
     if signature == b"\x89PNG\r\n\x1a\n":
         _check_png(file)
@@ -60,16 +75,20 @@ def _decode(file: QFile) -> QImage:
     decoded = reader.read()
     if decoded.isNull() or decoded.size() != size:
         raise ValueError(_INVALID)
+    turn = reader.transformation()
     if decoded.format() == _GRAY:
-        return decoded
+        return decoded, turn
     if decoded.format() not in (_RGB, QImage.Format.Format_RGB32):
         raise ValueError(_UNSUPPORTED)
     # Quitar el byte de relleno de RGB32 y conservar el orden R, G, B.
-    return decoded.convertToFormat(_RGB)
+    return decoded.convertToFormat(_RGB), turn
 
 
 def read_image(path: str, *, cancelled=None) -> np.ndarray:
-    """Lee un PNG, JPEG o PPM P3 local y devuelve una copia uint8 sin relleno de filas."""
+    """Lee un PNG, JPEG o PPM P3 local y devuelve una copia uint8 sin relleno de filas.
+
+    Una foto se endereza según la orientación que guardó la cámara.
+    """
     file = QFile(path)
     if not file.open(QIODevice.OpenModeFlag.ReadOnly):
         raise ValueError("No se pudo abrir el archivo de imagen.")
@@ -79,7 +98,7 @@ def read_image(path: str, *, cancelled=None) -> np.ndarray:
             if file.error() != QFileDevice.FileError.NoError:
                 raise ValueError(_INVALID)
             return image
-        decoded = _decode(file)
+        decoded, turn = _decode(file)
     finally:
         file.close()
     if decoded.isNull():
@@ -88,12 +107,13 @@ def read_image(path: str, *, cancelled=None) -> np.ndarray:
     gray = decoded.format() == _GRAY
     data = decoded.constBits()
     data.setsize(decoded.sizeInBytes())
-    return np.ndarray(
+    pixels = np.ndarray(
         (height, width) if gray else (height, width, 3),
         dtype=np.uint8,
         buffer=data,
         strides=(decoded.bytesPerLine(), 1) if gray else (decoded.bytesPerLine(), 3, 1),
-    ).copy()
+    )
+    return upright(pixels, turn).copy()
 
 
 def to_qimage(image: np.ndarray) -> QImage:

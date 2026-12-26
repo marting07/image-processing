@@ -105,7 +105,7 @@ lados del rectángulo y la L pasan entre píxeles, de modo que sus bordes quedan
   rectas de la escena.
 - Se muestran como máximo 100 rectas.
 - La salida es una lista y no se encadena como imagen. Si un eje supera 512 píxeles
-  se analiza el recorte central.
+  se analiza lo que indique el [encuadre](fotografias.md#encuadre).
 
 ```sh
 python -B -m unittest discover -s tests -p 'test_*lines*.py' -v

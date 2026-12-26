@@ -8,8 +8,8 @@ import unittest
 import numpy as np
 from PyQt6.QtGui import QImageIOHandler, QImageWriter
 
-from image_processing.adapters.images import to_qimage
-from image_processing.adapters.photos import read_photos, reduce, upright
+from image_processing.adapters.images import read_image, to_qimage, upright
+from image_processing.adapters.photos import read_photos, reduce
 from image_processing.lab import panorama as lab
 from image_processing.operations.homography import estimate_homography
 from image_processing.operations.matrix import IDENTITY, inverse, multiply, project
@@ -167,6 +167,7 @@ class PhotoTests(unittest.TestCase):
                 writer = QImageWriter(path)
                 writer.setTransformation(QImageIOHandler.Transformation.TransformationRotate90)
                 self.assertTrue(writer.write(to_qimage(image)))
+            self.assertEqual(read_image(paths[0]).shape[:2], (60, 40))
             photos = read_photos(paths, 30)
             self.assertEqual(photos[0].shape[:2], (30, 20))
             self.assertLess(photos[0][3].max(), 20)

@@ -81,7 +81,7 @@ particiones de 120 grafos pequeños.
 - La calidad depende de las clases de entrada. La [unión de regiones](union-regiones.md) no las necesita
   para formar las regiones.
 - Con más de dos clases no se asegura el mínimo global.
-- Se procesa el recorte central de 256 × 256. El resultado no se encadena.
+- Se procesan hasta 256 × 256 píxeles según el [encuadre](fotografias.md#encuadre). El resultado no se encadena.
 
 ```sh
 python -B -m unittest discover -s tests -p 'test_graph_cut*.py' -v

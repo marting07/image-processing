@@ -84,7 +84,7 @@ estos valores y que el no convexo conserva casi entero un salto de 50 niveles.
   píxeles ruidosos aislados.
 - Una rampa suave puede volverse escalonada.
 - Cada paso resuelve un sistema. El modelo no convexo suele tardar el doble o más.
-- El borde es libre, se analiza el recorte central de hasta 256 × 256 y el resultado no se
+- El borde es libre, se analiza el [encuadre](fotografias.md#encuadre) elegido de hasta 256 × 256 y el resultado no se
   encadena.
 
 ```sh

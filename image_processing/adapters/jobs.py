@@ -395,22 +395,32 @@ def edge_preserving_result(field, kind, scale, start, limit):
                   cancelled=_cancel.is_set if _cancel is not None else None)
 
 
-def _central_frames(paths, cancelled):
-    """Lee el recorte central en gris de los dos archivos."""
+def reduce_photo(image, side):
+    from image_processing.adapters.photos import reduce
+
+    return reduce(image, side, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def _two_frames(paths, whole, cancelled):
+    """Lee en gris los dos archivos, reducidos o en su recorte central."""
+    from image_processing.adapters.photos import read_photos
     from image_processing.adapters.sequence import read_frames
     from image_processing.lab.fourier import center_region
     from image_processing.lab.horn_flow import SIDE
 
+    if whole:
+        return tuple(to_grayscale(photo, cancelled=cancelled)
+                     for photo in read_photos(paths, SIDE, cancelled=cancelled))
     planes = read_frames(paths, cancelled=cancelled)
     height, width = planes[0].shape
     return tuple(center_region(p, (min(width, SIDE), min(height, SIDE))) for p in planes)
 
 
-def horn_field(image, scene, paths, noise, motion, passes):
+def horn_field(image, scene, paths, whole, noise, motion, passes):
     from image_processing.lab.horn_flow import prepare
 
     cancelled = _cancel.is_set if _cancel is not None else None
-    frames = _central_frames(paths, cancelled) if scene == "frames" else ()
+    frames = _two_frames(paths, whole, cancelled) if scene == "frames" else ()
     return prepare(image, scene, frames, noise, motion, passes, cancelled=cancelled)
 
 
@@ -421,11 +431,11 @@ def horn_flow(field, method, alpha, tolerance, limit):
                   cancelled=_cancel.is_set if _cancel is not None else None)
 
 
-def multiscale_field(image, scene, paths, noise, motion):
+def multiscale_field(image, scene, paths, whole, noise, motion):
     from image_processing.lab.multiscale_flow import prepare
 
     cancelled = _cancel.is_set if _cancel is not None else None
-    frames = _central_frames(paths, cancelled) if scene == "frames" else ()
+    frames = _two_frames(paths, whole, cancelled) if scene == "frames" else ()
     return prepare(image, scene, frames, noise, motion, cancelled=cancelled)
 
 
@@ -436,11 +446,11 @@ def multiscale_flow(field, alpha, levels, warps, passes, tolerance, limit):
                   cancelled=_cancel.is_set if _cancel is not None else None)
 
 
-def parametric_field(image, scene, paths, noise, motion):
+def parametric_field(image, scene, paths, whole, noise, motion):
     from image_processing.lab.parametric_registration import prepare
 
     cancelled = _cancel.is_set if _cancel is not None else None
-    frames = _central_frames(paths, cancelled) if scene == "frames" else ()
+    frames = _two_frames(paths, whole, cancelled) if scene == "frames" else ()
     return prepare(image, scene, frames, noise, motion, cancelled=cancelled)
 
 
@@ -451,11 +461,11 @@ def parametric_registration(field, levels, limit):
                   cancelled=_cancel.is_set if _cancel is not None else None)
 
 
-def deformable_field(image, scene, paths, noise, amplitude, cycles):
+def deformable_field(image, scene, paths, whole, noise, amplitude, cycles):
     from image_processing.lab.deformable_registration import prepare
 
     cancelled = _cancel.is_set if _cancel is not None else None
-    frames = _central_frames(paths, cancelled) if scene == "frames" else ()
+    frames = _two_frames(paths, whole, cancelled) if scene == "frames" else ()
     return prepare(image, scene, frames, noise, amplitude, cycles, cancelled=cancelled)
 
 

@@ -95,7 +95,7 @@ regiones sean conexas y que no quede ninguna unión por debajo de λ.
 - Un cambio gradual de luz se divide en escalones con la energía y se atraviesa con las aristas.
 - λ, k y el número de clases se eligen a mano.
 - La textura no tiene un tono constante y se divide o se mezcla con lo que la rodea.
-- Se procesa el recorte central de 256 × 256. El resultado no se encadena.
+- Se procesan hasta 256 × 256 píxeles según el [encuadre](fotografias.md#encuadre). El resultado no se encadena.
 
 ```sh
 python -B -m unittest discover -s tests -p 'test_region_merging*.py' -v

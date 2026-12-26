@@ -1,11 +1,10 @@
-"""Lectura de las fotos de una panorámica, giradas según la cámara y reducidas."""
+"""Fotos reducidas a un lado máximo, solas o en grupos del mismo tamaño."""
 
 from concurrent.futures import CancelledError
 from math import ceil
 from pathlib import Path
 
 import numpy as np
-from PyQt6.QtGui import QImageIOHandler, QImageReader
 
 from image_processing.adapters.images import read_image
 from image_processing.operations.geometry import round_sample
@@ -13,20 +12,6 @@ from image_processing.operations.geometry import round_sample
 MAX_PHOTOS = 7
 # Muestras por eje que se promedian como máximo en cada píxel de salida.
 TAPS = 4
-
-
-def upright(image: np.ndarray, transformation) -> np.ndarray:
-    """Aplica la orientación que guarda la cámara. Solo reordena los píxeles."""
-    kind = QImageIOHandler.Transformation
-    bits = transformation.value
-    if bits & kind.TransformationMirror.value:
-        image = image[:, ::-1]
-    if bits & kind.TransformationFlip.value:
-        image = image[::-1]
-    if bits & kind.TransformationRotate90.value:
-        # Un cuarto de vuelta horario. La última fila pasa a ser la primera columna.
-        image = image[::-1].swapaxes(0, 1)
-    return np.ascontiguousarray(image)
 
 
 def reduce(image: np.ndarray, side: int, *, cancelled=None) -> np.ndarray:
@@ -76,7 +61,6 @@ def read_photos(paths, side: int, *, cancelled=None) -> tuple[np.ndarray, ...]:
             image = read_image(path, cancelled=cancelled)
         except ValueError as error:
             raise ValueError(f"{name}: {error}") from error
-        image = upright(image, QImageReader(path).transformation())
         if size is None:
             size = image.shape[:2]
         elif size != image.shape[:2]:

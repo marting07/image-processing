@@ -94,7 +94,7 @@ r² = 36/4 y r = 3. La [prueba](../tests/test_hough_circles.py) comprueba estos 
 - **Todo el círculo** recorre unas nueve veces más centros y tarda más en imágenes con
   muchos bordes.
 - La salida es una lista y no se encadena como imagen. Si un eje supera 512 píxeles se
-  analiza el recorte central.
+  analiza lo que indique el [encuadre](fotografias.md#encuadre).
 
 ```sh
 python -B -m unittest discover -s tests -p 'test_*circles*.py' -v

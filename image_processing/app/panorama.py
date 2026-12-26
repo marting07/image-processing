@@ -58,6 +58,8 @@ class PanoramaDialog(FramesDialog):
     fewest, most = 2, MAX_PHOTOS
     open_text = "Abrir fotos…"
     open_help = f"Elige entre 2 y {MAX_PHOTOS} fotos."
+    # Las fotos ya se reducen al lado elegido.
+    framed_files = False
 
     def _header(self):
         head = super()._header()
