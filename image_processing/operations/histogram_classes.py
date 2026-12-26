@@ -151,7 +151,7 @@ def valleys(counts: Sequence[int], size: int, *, limit: int = 4000,
     return Valleys(tuple(thresholds), tuple(classes), modes, passes, tuple(values))
 
 
-def _log_densities(classes, level):
+def log_densities(classes, level):
     """ln(π N(v; μ, σ)) por clase. Una clase sin peso devuelve −∞."""
     return [log(c.weight) - log(c.deviation) - log(2 * pi) / 2
             - ((level - c.mean) / c.deviation) ** 2 / 2 if c.weight > 0 else -inf for c in classes]
@@ -159,7 +159,7 @@ def _log_densities(classes, level):
 
 def posteriors(classes: Sequence[Class], level: float) -> tuple[tuple[float, ...], float]:
     """Probabilidad de cada clase dado el nivel y logaritmo de la densidad de la mezcla."""
-    values = _log_densities(classes, level)
+    values = log_densities(classes, level)
     # Restar el mayor evita que todas las exponenciales sean cero.
     top = max(values)
     scaled = [exp(v - top) for v in values]

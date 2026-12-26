@@ -30,10 +30,13 @@ class Field(NamedTuple):
 
 
 class Estimate(NamedTuple):
-    """table lleva cada nivel a su clase. scores contiene el IoU de cada clase conocida."""
+    """scores contiene el IoU de cada clase conocida. table lleva cada nivel a su clase.
+
+    Un método que mira a los vecinos no tiene table.
+    """
 
     classes: tuple[Class, ...]
-    table: tuple[int, ...]
+    table: tuple[int, ...] | None
     class_view: np.ndarray
     detail_view: np.ndarray
     scores: tuple[float, ...] | None
@@ -122,7 +125,8 @@ def pair_classes(joint):
     return tuple(partners), tuple(scores)
 
 
-def _estimate(field, classes, table, cancelled) -> Estimate:
+def measure(field, classes, labels, table=None, *, cancelled=None) -> Estimate:
+    """Colorea y mide una clase por píxel. labels recorre el plano por filas."""
     height, width = field.plane.shape
     class_view = np.empty((height, width, 3), dtype=np.uint8)
     detail_view = np.empty((height, width, 3), dtype=np.uint8)
@@ -131,23 +135,28 @@ def _estimate(field, classes, table, cancelled) -> Estimate:
         joint = [[0] * len(classes) for _ in field.real]
         for y in _rows(height, cancelled):
             for x in range(width):
-                joint[int(field.truth[y, x])][table[int(field.plane[y, x])]] += 1
+                joint[int(field.truth[y, x])][labels[y * width + x]] += 1
         partners, scores = pair_classes(joint)
         wrong = height * width - sum(joint[i][j] for i, j in enumerate(partners) if j is not None)
     tones = [round_sample(c.mean) for c in classes]
     for y in _rows(height, cancelled):
         for x in range(width):
-            kind = table[int(field.plane[y, x])]
+            kind = labels[y * width + x]
             class_view[y, x] = PALETTE[kind]
             if partners is None:
                 # Sin escena conocida se muestra la imagen con un tono por clase.
                 detail_view[y, x] = tones[kind]
             else:
                 detail_view[y, x] = RIGHT if partners[int(field.truth[y, x])] == kind else WRONG
-    return Estimate(tuple(classes), tuple(table), class_view, detail_view, scores, wrong)
+    return Estimate(tuple(classes), table, class_view, detail_view, scores, wrong)
 
 
-def _relabel(classes, table):
+def _estimate(field, classes, table, cancelled) -> Estimate:
+    labels = [table[v] for row in field.plane.tolist() for v in row]
+    return measure(field, classes, labels, tuple(table), cancelled=cancelled)
+
+
+def relabel(classes, table):
     """Ordena las clases por su media para que el color no dependa del ajuste."""
     order = sorted(range(len(classes)), key=lambda k: classes[k].mean)
     return tuple(classes[k] for k in order), tuple(order.index(k) for k in table)
@@ -162,7 +171,7 @@ def detect(field, size, limit, *, cancelled=None) -> Detection:
     estimates = {
         "valleys": _estimate(field, modes.classes, threshold_table(modes.thresholds), cancelled),
         "otsu": _estimate(field, base.classes, threshold_table(base.thresholds), cancelled),
-        "mixture": _estimate(field, *_relabel(fit.classes, table), cancelled),
+        "mixture": _estimate(field, *relabel(fit.classes, table), cancelled),
     }
     if field.real is not None:
         # Ninguna regla que solo mire el nivel acierta más píxeles en promedio.

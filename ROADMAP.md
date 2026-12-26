@@ -6,7 +6,7 @@ de cambios y se verifica sobre el último commit.
 
 ## Prioridad actual · Unidad 5 de Visión II
 
-**La etapa 15 desarrolló regularización.** Se dividió en [tres entregas](docs/regularizacion.md#entregas-de-la-etapa). La 15A compara métodos de solución, la 15B reconstruye datos incompletos y la 15C conserva los bordes. Con 15C terminó la unidad 2. **La etapa 16 desarrolló el flujo óptico denso** en [dos entregas](docs/flujo-horn.md#entregas-de-la-etapa). La 16A resuelve el método de Horn y la 16B, su extensión multiescala. Con 16B terminó la unidad 3. **La etapa 17 desarrolló el registro** en [tres entregas](docs/registro-proyectivo.md#entregas-de-la-etapa). La 17A compara los modelos afín y proyectivo con puntos de control, la 17B añade la deformación no paramétrica y la 17C aplica los dos registros a una panorámica. Con 17C terminó la unidad 4. **La etapa 18 desarrolla la segmentación por histogramas y grafos** en [tres entregas](docs/clases-histograma.md#entregas-de-la-etapa). La 18A reparte los niveles en varias clases, la 18B usará un corte mínimo y la 18C unirá regiones sobre un grafo. Con 18C terminará Visión II.
+**La etapa 15 desarrolló regularización.** Se dividió en [tres entregas](docs/regularizacion.md#entregas-de-la-etapa). La 15A compara métodos de solución, la 15B reconstruye datos incompletos y la 15C conserva los bordes. Con 15C terminó la unidad 2. **La etapa 16 desarrolló el flujo óptico denso** en [dos entregas](docs/flujo-horn.md#entregas-de-la-etapa). La 16A resuelve el método de Horn y la 16B, su extensión multiescala. Con 16B terminó la unidad 3. **La etapa 17 desarrolló el registro** en [tres entregas](docs/registro-proyectivo.md#entregas-de-la-etapa). La 17A compara los modelos afín y proyectivo con puntos de control, la 17B añade la deformación no paramétrica y la 17C aplica los dos registros a una panorámica. Con 17C terminó la unidad 4. **La etapa 18 desarrolla la segmentación por histogramas y grafos** en [tres entregas](docs/clases-histograma.md#entregas-de-la-etapa). La 18A reparte los niveles en varias clases, la 18B añade los vecinos con un corte mínimo y la 18C unirá regiones sobre un grafo. Con 18C terminará Visión II.
 
 **La etapa 14 desarrolló puntos y líneas.** Sus [cuatro entregas](docs/puntos.md#entregas-de-la-etapa) son puntos con el tensor de estructura (14A), bordes (14B), rectas (14C) y círculos (14D) con la transformada de Hough. Con 14D terminó la unidad 1 de Visión II. La [etapa 13](docs/segmentacion.md#entregas-de-la-etapa) completó la unidad 6 y con ella Visión I.
 
@@ -155,3 +155,6 @@ dos registros en puntos de control y el rechazo de parejas falsas.
 
 La [etapa 18A](docs/clases-histograma.md) separa varias clases desde el histograma. Se comprueba el
 IoU de cada método frente al límite que dan los parámetros verdaderos.
+
+La [etapa 18B](docs/corte-minimo.md) corrige las clases con los vecinos. Se comprueba el corte contra
+todas las particiones de grafos pequeños y su energía contra la de ICM.
