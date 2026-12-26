@@ -36,10 +36,11 @@ class RegularizationWindowTests(unittest.TestCase):
         self.assertEqual([a.text() for a in actions],
                          ["Puntos y líneas", "Regularización", "Flujo de Horn",
                           "Registro proyectivo", "Panorámica", "Segmentación por clases",
-                          "Reconocer figuras", "Dígitos manuscritos"])
+                          "Reconocer figuras", "Dígitos manuscritos", "Red neuronal"])
         self.assertEqual([a.shortcut().toString() for a in actions],
                          ["Ctrl+P", "Ctrl+U", "Ctrl+J", "Ctrl+B", "Ctrl+Shift+P",
-                          "Ctrl+Shift+G", "Ctrl+Shift+R", "Ctrl+Shift+N"])
+                          "Ctrl+Shift+G", "Ctrl+Shift+R", "Ctrl+Shift+N",
+                          "Ctrl+Shift+M"])
         self.assertFalse(self.win.vision_button.isEnabled() or any(a.isEnabled() for a in actions))
         self.win._loaded("Ondas", waves(16, 16))
         self.assertTrue(self.win.vision_button.isEnabled() and all(a.isEnabled() for a in actions))

@@ -90,6 +90,7 @@ python -B -m image_processing
 | [Reconocimiento de figuras 19A](figuras.md) | Con los valores iniciales las medidas sin efecto del giro deben superar 95 % en prueba y el área y la caja quedar por debajo de 80 %. | Cambiar las medidas, la unidad, el giro y el ruido, y abrir un dibujo con figuras. |
 | [Figuras desconocidas 19B](desconocidas.md) | Con los valores iniciales los vecinos deben rechazar más de 60 de las 72 desconocidas y nombrar bien al menos 65 conocidas. | Cambiar las medidas, el número de vecinos y la pérdida admitida, y abrir un dibujo con figuras. |
 | [Dígitos manuscritos 20A](digitos.md) | Con 1000 muestras los vecinos deben superar 95 % en prueba y los centros quedar por debajo de 90 %. | Cambiar las muestras y el método, desplazar la prueba y dibujar varios dígitos. |
+| [Perceptrón 20B](perceptron.md) | Con los valores iniciales el gradiente debe diferir menos de 10⁻⁸ del numérico y la red superar 92 % en prueba. | Cambiar las neuronas, el paso y las muestras desplazadas, mover la prueba y dibujar varios dígitos. |
 
 La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
 de 641 columnas. Un impulso que queda entre centros de la vista previa

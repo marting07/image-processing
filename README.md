@@ -233,6 +233,10 @@ centros y vecinos más cercanos, y se puede dibujar uno propio. La [práctica de
 acierto con personas que no participaron en el entrenamiento. Los [datos](image_processing/data/README.md) son de
 UCI, con licencia CC BY 4.0.
 
+**Etapa 20B · Perceptrón multicapa.** En **Visión II → Red neuronal** una red con una capa oculta aprende los mismos
+dígitos. La [práctica del perceptrón](docs/perceptron.md) deduce los gradientes, los comprueba con diferencias
+finitas y muestra el error de cada época.
+
 **Repaso con fotografías.** Las prácticas de Visión II aceptan fotos grandes, completas y reducidas o en su
 recorte central. La [guía de fotografías](docs/fotografias.md) explica el encuadre y propone tres
 experimentos.

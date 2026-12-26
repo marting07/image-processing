@@ -10,8 +10,8 @@ Las figuras de la 19 se describían con medidas elegidas a mano. Aquí se compar
 
 | Entrega | Tema | Estado |
 | --- | --- | --- |
-| 20A | Centros y vecinos más cercanos | Esta práctica |
-| 20B | Perceptrón multicapa con gradientes a mano | Propuesta |
+| 20A | Centros y vecinos más cercanos | Completa |
+| 20B | [Perceptrón multicapa](perceptron.md) con gradientes a mano | Completa |
 | 20C | Red convolucional pequeña | Propuesta |
 
 ## Cinco experimentos
@@ -25,8 +25,8 @@ Deja 1000 muestras de entrenamiento y la prueba sin desplazar.
 3. **Más muestras.** Los vecinos aciertan 82,1 % con 100 muestras, 91,4 % con 300 y 98,1 % con 3000. Los
    centros se quedan en 89,4 % aunque reciban 3000.
 4. **Una columna.** Desplaza la prueba una columna. Los vecinos bajan a 58,5 % y los centros a 33,4 %. Para
-   estos métodos cada píxel es una medida distinta y no saben que son vecinos entre sí. La 20C tratará
-   este problema.
+   estos métodos cada píxel es una medida distinta y no saben que son vecinos entre sí. La
+   [20B](perceptron.md) lo reduce con muestras desplazadas y la 20C lo tratará en la forma de la red.
 5. **Tu letra.** Pulsa **Dibujar…** y escribe varios dígitos separados. Selecciona uno para ver las muestras que
    votaron. Con 3000 muestras hay más estilos con los que comparar.
 

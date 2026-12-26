@@ -96,11 +96,25 @@ def prepare(training, testing, image, channel, scene, shift, *, cancelled=None) 
     return Field(train, validation, test, digits, sheet.plane, sheet.labels)
 
 
+def result_view(field: Field, found, *, cancelled=None):
+    """Dígitos con el color de su clase. En la prueba, los equivocados llevan fondo rojo."""
+    if field.labels is not None:
+        return paint(field, {d.region.label: PALETTE[k]
+                             for d, k in zip(field.digits, found)}, cancelled)
+    colors = [(PALETTE[k], EMPTY if d.kind == k else WRONG) for d, k in zip(field.digits, found)]
+    return tile(field.digits, colors, cancelled=cancelled)
+
+
+def digit_confusion(truth, found):
+    """La última columna de confusion cuenta dígitos sin clase y aquí siempre queda vacía."""
+    return tuple(row[:-1] for row in confusion(truth, found, KINDS))
+
+
 def _center_distances(centers, values):
     return [sum((a - b) ** 2 for a, b in zip(values, center)) for center in centers]
 
 
-def _share(expected, found):
+def share(expected, found):
     return sum(a == b for a, b in zip(expected, found)) / len(expected)
 
 
@@ -135,11 +149,11 @@ def detect(field: Field, size, *, cancelled=None) -> Detection:
     known = [kind for _, kind in field.validation]
     checks = [values for values, _ in field.validation]
     near = around(checks)
-    counts = tuple((c, _share(known, [name(n, c) for n in near])) for c in COUNTS)
+    counts = tuple((c, share(known, [name(n, c) for n in near])) for c in COUNTS)
     # Con el mismo acierto se prefieren menos vecinos.
     count = max(counts, key=lambda item: item[1])[0]
-    valid = {"neighbors": max(share for _, share in counts),
-             "centers": _share(known, [m[0][1] for m in middle(checks)])}
+    valid = {"neighbors": max(right for _, right in counts),
+             "centers": share(known, [m[0][1] for m in middle(checks)])}
 
     truth = [d.kind for d in field.test]
     estimates = {}
@@ -151,17 +165,10 @@ def detect(field: Field, size, *, cancelled=None) -> Detection:
 
         references = finder([d.values for d in field.test])
         found = answer(references)
-        # La última columna cuenta dígitos sin clase y aquí siempre queda vacía.
-        table = tuple(row[:-1] for row in confusion(truth, found, KINDS))
-        test = _share(truth, found)
-        if field.labels is None:
-            colors = [(PALETTE[k], EMPTY if d.kind == k else WRONG)
-                      for d, k in zip(field.digits, found)]
-            view = tile(field.digits, colors, cancelled=cancelled)
-        else:
+        table, test = digit_confusion(truth, found), share(truth, found)
+        if field.labels is not None:
             references = finder([d.values for d in field.digits])
             found = answer(references)
-            view = paint(field, {d.region.label: PALETTE[k]
-                                 for d, k in zip(field.digits, found)}, cancelled)
+        view = result_view(field, found, cancelled=cancelled)
         estimates[method] = Estimate(found, tuple(references), valid[method], test, table, view)
     return Detection(estimates, tuple(centers), counts, count)

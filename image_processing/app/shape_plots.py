@@ -1,5 +1,7 @@
 """Gráficas de las prácticas de reconocimiento."""
 
+from math import ceil
+
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import QWidget
@@ -120,6 +122,53 @@ class ConfusionView(QWidget):
                 painter.fillRect(cell, shade)
                 painter.setPen(QColor("#ffffff" if count else LINE))
                 painter.drawText(cell, center, str(count))
+
+
+class LearningPlot(QWidget):
+    """Fracción de errores de cada época en entrenamiento y en validación."""
+
+    def __init__(self):
+        super().__init__()
+        self.setAccessibleName("Errores por época")
+        self.curves, self.best = (), 0
+
+    def show_curves(self, curves, best):
+        """curves contiene (color, fracciones). best es la época conservada, desde 1, o 0."""
+        self.curves, self.best = curves, best
+        self.update()
+
+    def paintEvent(self, event):
+        if not self.curves:
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        area = QRectF(self.rect()).adjusted(44, 10, -10, -24)
+        painter.fillRect(area, QColor("#101722"))
+        last = max(len(values) for _, values in self.curves)
+        # Cortar la escala en una decena entera deja ver los errores pequeños.
+        top = max(1, ceil(10 * max(max(values) for _, values in self.curves))) / 10
+
+        def place(epoch, share):
+            return QPointF(area.left() + (epoch - 1) / max(1, last - 1) * area.width(),
+                           area.bottom() - share / top * area.height())
+
+        for share in (0, top / 2, top):
+            painter.setPen(QColor(LINE))
+            painter.drawLine(place(1, share), QPointF(area.right(), place(1, share).y()))
+            painter.setPen(QColor(TEXT))
+            y = place(1, share).y()
+            painter.drawText(QRectF(0, y - 10, area.left() - 4, 20), Qt.AlignmentFlag.AlignVCenter
+                             | Qt.AlignmentFlag.AlignRight, f"{100 * share:.0f} %")
+        base = QRectF(area.left(), area.bottom() + 2, area.width(), 20)
+        painter.drawText(base, Qt.AlignmentFlag.AlignLeft, "1")
+        painter.drawText(base, Qt.AlignmentFlag.AlignHCenter, "Época")
+        painter.drawText(base, Qt.AlignmentFlag.AlignRight, str(last))
+        for color, values in self.curves:
+            painter.setPen(QPen(QColor(color), 2))
+            painter.drawPolyline([place(k, value) for k, value in enumerate(values, 1)])
+        if self.best:
+            painter.setPen(QPen(QColor("#ffffff"), 1.4, Qt.PenStyle.DashLine))
+            painter.drawLine(place(self.best, 0), place(self.best, top))
 
 
 class ErrorCurves(QWidget):

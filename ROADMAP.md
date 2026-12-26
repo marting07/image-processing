@@ -6,7 +6,7 @@ de cambios y se verifica sobre el último commit.
 
 ## Prioridad actual · Caracteres manuscritos
 
-**La etapa 20 reconoce dígitos manuscritos.** La [entrega 20A](docs/digitos.md#entregas-de-la-etapa) usa centros y vecinos. Siguen un perceptrón multicapa y una red convolucional pequeña, con los gradientes escritos a mano.
+**La etapa 20 reconoce dígitos manuscritos.** La [entrega 20A](docs/digitos.md#entregas-de-la-etapa) usa centros y vecinos. La [20B](docs/perceptron.md) entrena un perceptrón multicapa con los gradientes escritos a mano. Sigue una red convolucional pequeña.
 
 **La etapa 19 empieza el tercer plan**, con Visión I y II completas. La [entrega 19A](docs/figuras.md#entregas-de-la-etapa) describe cada figura con pocas medidas y le asigna la clase más cercana. La 19B rechaza las figuras que no se entrenaron.
 
@@ -175,3 +175,6 @@ rechazadas y las desconocidas aceptadas.
 
 La [etapa 20A](docs/digitos.md) reconoce dígitos manuscritos reales. Se comprueba el acierto con personas que
 no participaron en el entrenamiento.
+
+La [etapa 20B](docs/perceptron.md) entrena un perceptrón multicapa con esos dígitos. Se comprueban los
+gradientes con diferencias finitas.
