@@ -207,6 +207,10 @@ muestra la rejilla deformada y detecta pliegues.
 en una más ancha. La [práctica de panorámica](docs/panoramica.md) compara el registro proyectivo con
 la corrección no paramétrica y cierra la unidad 4 de Visión II.
 
+**Etapa 18A · Segmentación por histogramas.** En **Visión II → Segmentación por clases** se reparten
+los niveles en varias clases por valles, Otsu y mezcla de gaussianas. La
+[práctica de clases](docs/clases-histograma.md) mide cada método y el límite de mirar solo el nivel.
+
 ## Ejecutar el laboratorio
 
 Desde la raíz del repositorio, con Python 3.13 en macOS o Linux, prepara un

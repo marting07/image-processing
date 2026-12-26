@@ -1132,6 +1132,25 @@ def panorama(window):
     require(window.experiment.state.result is previous, "La panorámica modificó el resultado previo.")
 
 
+def classes(window):
+    previous = window.experiment.state.result
+    window.classes_action.trigger()
+    dialog = window.classes
+    try:
+        wait(window.worker, "las clases de la entrada")
+        select(dialog.scene, "figures")
+        wait(window.worker, "las clases de la escena")
+        data = dialog.data
+        require(data is not None, "Faltan las clases de la escena.")
+        score = {name: sum(e.scores) / len(e.scores) for name, e in data.estimates.items()}
+        require(score["mixture"] > 0.9 and score["otsu"] < 0.5,
+                "La mezcla debe separar las clases que Otsu confunde.")
+        require(data.criteria.index(min(data.criteria)) == 3, "El BIC debe elegir cuatro clases.")
+    finally:
+        dialog.reject()
+    require(window.experiment.state.result is previous, "Las clases modificaron el resultado previo.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lena", action="store_true", help="Exigir Lena local de 512 × 512.")
@@ -1204,6 +1223,8 @@ def main():
             parametric(window)
         with practice("17C · Panorámica"):
             panorama(window)
+        with practice("18A · Clases por histograma"):
+            classes(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")
     finally:

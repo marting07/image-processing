@@ -3,9 +3,9 @@
 from PyQt6.QtCore import QSignalBlocker
 from PyQt6.QtWidgets import QFileDialog, QPushButton
 
-from image_processing.adapters.images import IMAGE_FILTER, to_qimage
+from image_processing.adapters.images import IMAGE_FILTER
 from image_processing.adapters.sequence import ordered
-from image_processing.app.scene_dialog import SceneDialog
+from image_processing.app.scene_dialog import ModelSwitch, SceneDialog
 
 
 class FramesDialog(SceneDialog):
@@ -71,19 +71,5 @@ class FramesDialog(SceneDialog):
         self.info.setText(f"{origin}   ·   Gris   ·   {width} × {height}")
 
 
-class ModelsDialog(FramesDialog):
-    """Varios modelos se ajustan a la vez. El selector model solo cambia la vista."""
-
-    @property
-    def estimate(self):
-        return self.data.estimates[self.model.currentData()]
-
-    def _show_model(self):
-        if self.data is None:
-            return
-        for frame, label, (title, array) in zip(self.frames, self.labels, self._views(), strict=True):
-            label.setText(title)
-            frame.setAccessibleName(title)
-            frame.set_image(to_qimage(array), reset=False)
-        self._show_result()
-        self._inspect(*self.pixel)
+class ModelsDialog(ModelSwitch, FramesDialog):
+    """Varios modelos ajustados al mismo par."""

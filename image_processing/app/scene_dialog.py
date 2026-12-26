@@ -270,3 +270,21 @@ class SceneDialog(QDialog):
         if self.study is not None:
             self.study.reject()
         super().done(result)
+
+
+class ModelSwitch:
+    """Varios modelos se calculan a la vez. El selector model solo cambia la vista."""
+
+    @property
+    def estimate(self):
+        return self.data.estimates[self.model.currentData()]
+
+    def _show_model(self):
+        if self.data is None:
+            return
+        for frame, label, (title, array) in zip(self.frames, self.labels, self._views(), strict=True):
+            label.setText(title)
+            frame.setAccessibleName(title)
+            frame.set_image(to_qimage(array), reset=False)
+        self._show_result()
+        self._inspect(*self.pixel)

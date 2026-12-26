@@ -19,6 +19,7 @@ from image_processing.app.corners import CornersDialog
 from image_processing.app.experiment import ExperimentPanel
 from image_processing.app.flow import FlowDialog
 from image_processing.app.fourier import FourierDialog
+from image_processing.app.histogram_classes import ClassesDialog
 from image_processing.app.horn_flow import HornDialog
 from image_processing.app.inspector import Inspector
 from image_processing.app.integral import IntegralDialog
@@ -118,6 +119,8 @@ class MainWindow(QMainWindow):
                                                     "Ctrl+B")
         self.panorama_action = self._study_action(menu, "Panorámica", PanoramaDialog,
                                                   "Ctrl+Shift+P")
+        self.classes_action = self._study_action(menu, "Segmentación por clases", ClassesDialog,
+                                                 "Ctrl+Shift+G")
         self.vision_button.setMenu(menu)
         bar.addWidget(self.vision_button)
         self.camera_button = button("Cámara", partial(self._open_study, CameraDialog), "Ctrl+M")
@@ -284,6 +287,10 @@ class MainWindow(QMainWindow):
         return self._study if isinstance(self._study, CornersDialog) else None
 
     @property
+    def classes(self):
+        return self._study if isinstance(self._study, ClassesDialog) else None
+
+    @property
     def panorama(self):
         return self._study if isinstance(self._study, PanoramaDialog) else None
 
@@ -429,7 +436,8 @@ class MainWindow(QMainWindow):
         self.flow_button.setEnabled(session is not None)
         self.segmentation_button.setEnabled(session is not None)
         for control in (self.vision_button, self.corners_action, self.regularization_action,
-                        self.horn_action, self.parametric_action, self.panorama_action):
+                        self.horn_action, self.parametric_action, self.panorama_action,
+                        self.classes_action):
             control.setEnabled(session is not None)
         self.camera_button.setEnabled(session is not None)
         self.pages.setEnabled(True)
@@ -523,7 +531,8 @@ class MainWindow(QMainWindow):
         self.flow_button.setEnabled(False)
         self.segmentation_button.setEnabled(False)
         for control in (self.vision_button, self.corners_action, self.regularization_action,
-                        self.horn_action, self.parametric_action, self.panorama_action):
+                        self.horn_action, self.parametric_action, self.panorama_action,
+                        self.classes_action):
             control.setEnabled(False)
         self.camera_button.setEnabled(False)
         self.status.setText(message)

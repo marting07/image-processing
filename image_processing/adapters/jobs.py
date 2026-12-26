@@ -479,3 +479,16 @@ def panorama(field, passes):
     from image_processing.lab.panorama import detect
 
     return detect(field, passes, cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def histogram_class_field(image, channel, scene, noise, spread):
+    from image_processing.lab.histogram_classes import prepare
+
+    return prepare(image, channel, scene, noise, spread,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def histogram_classes(field, size, limit):
+    from image_processing.lab.histogram_classes import detect
+
+    return detect(field, size, limit, cancelled=_cancel.is_set if _cancel is not None else None)

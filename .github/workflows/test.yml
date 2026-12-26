@@ -12,7 +12,7 @@ permissions:
 jobs:
   unittest:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
@@ -30,9 +30,14 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: -r requirements.txt
           python -m pip check
-      - name: Test core and headless desktop
+      - name: Test core, headless desktop and practices
         run: |
           python -B -c "import unittest; assert unittest.defaultTestLoader.discover('tests').countTestCases() > 0"
-          python -B -m unittest discover -s tests -v
-      - name: Replay the practices with synthetic RGB
-        run: python -B -m validation.reference
+          # Las prácticas corren a la vez que las pruebas. El paso falla si falla cualquiera.
+          python -B -m validation.reference > "$RUNNER_TEMP/practices.log" 2>&1 &
+          practices=$!
+          status=0
+          python -B -m unittest discover -s tests -v || status=1
+          wait "$practices" || status=1
+          cat "$RUNNER_TEMP/practices.log"
+          exit "$status"
