@@ -718,6 +718,14 @@ con su configuración. El [diálogo](../image_processing/app/digit_network.py) h
 cálculo siguiente, que solo entrena de nuevo si cambió la configuración. La [práctica](perceptron.md) deduce
 los gradientes.
 
+## Etapa 20C · Red convolucional
+
+El [motor](../image_processing/operations/convolution_network.py) añade ventanas, zonas y los gradientes de los
+filtros. Comparte con la 20B la salida y la comprobación numérica. El
+[laboratorio](../image_processing/lab/digit_convolution.py) usa el mismo entrenamiento y la misma medición que la
+20B. El [diálogo](../image_processing/app/digit_convolution.py) cambia los controles y las tarjetas. La
+[práctica](convolucional.md) compara los tres métodos.
+
 ## Encuadre de Visión II
 
 La [base común](../image_processing/app/scene_dialog.py) conserva la imagen original y ofrece su recorte
@@ -728,8 +736,8 @@ según la orientación de la cámara. La [guía](fotografias.md) explica cuándo
 ## Menú de Visión II
 
 La barra principal reúne las prácticas de Visión II en un menú. Ctrl+P, Ctrl+U, Ctrl+J, Ctrl+B,
-Ctrl+Shift+P, Ctrl+Shift+G, Ctrl+Shift+R, Ctrl+Shift+N y Ctrl+Shift+M las
-abren sin desplegarlo.
+Ctrl+Shift+P, Ctrl+Shift+G, Ctrl+Shift+R, Ctrl+Shift+N, Ctrl+Shift+M
+y Ctrl+Shift+L las abren sin desplegarlo.
 
 ## Componentes del laboratorio
 

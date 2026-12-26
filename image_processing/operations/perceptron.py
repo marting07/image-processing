@@ -68,7 +68,7 @@ def deltas(network: Network, state: Pass, kind: int) -> tuple[list[float], list[
     return outer, inner
 
 
-def _moved(rows, changes, entry, rate):
+def moved(rows, changes, entry, rate):
     return tuple(tuple([w - step * v for w, v in zip(row, entry)])
                  if (step := rate * change) else row for row, change in zip(rows, changes))
 
@@ -78,23 +78,31 @@ def descend(network: Network, point: Sequence[float], kind: int,
     """Un paso de descenso con una muestra. Devuelve la red nueva y las probabilidades previas."""
     state = forward(network, point)
     outer, inner = deltas(network, state, kind)
-    return (Network(_moved(network.hidden, inner, point, rate),
-                    _moved(network.output, outer, state.hidden, rate)), state.shares)
+    return (Network(moved(network.hidden, inner, point, rate),
+                    moved(network.output, outer, state.hidden, rate)), state.shares)
 
 
-def gradient_gap(network: Network, point: Sequence[float], kind: int, step: float = 1e-5) -> float:
-    """Mayor diferencia entre las derivadas escritas a mano y [E(w+h) − E(w−h)] / 2h."""
+def numerical_gap(network, gradients, error, step: float = 1e-5) -> float:
+    """Mayor diferencia entre gradients y [E(w+h) − E(w−h)] / 2h en todos los pesos.
+
+    gradients tiene las mismas capas y filas que network y error calcula E de una red.
+    """
+    worst = 0.0
+    for name, rows, slopes in zip(network._fields, network, gradients, strict=True):
+        for i, (row, slope) in enumerate(zip(rows, slopes, strict=True)):
+            for j, (weight, known) in enumerate(zip(row, slope, strict=True)):
+                errors = [error(network._replace(**{
+                    name: (*rows[:i], (*row[:j], value, *row[j + 1:]), *rows[i + 1:])}))
+                    for value in (weight + step, weight - step)]
+                worst = max(worst, abs((errors[0] - errors[1]) / (2 * step) - known))
+    return worst
+
+
+def gradient_gap(network: Network, point: Sequence[float], kind: int) -> float:
+    """Compara los gradientes escritos a mano con diferencias finitas."""
     state = forward(network, point)
     outer, inner = deltas(network, state, kind)
-    worst = 0.0
-    for name, changes, entry in (("hidden", inner, point), ("output", outer, state.hidden)):
-        rows = getattr(network, name)
-        for i, row in enumerate(rows):
-            for j, weight in enumerate(row):
-                errors = []
-                for value in (weight + step, weight - step):
-                    trial = (*rows[:i], (*row[:j], value, *row[j + 1:]), *rows[i + 1:])
-                    errors.append(loss(forward(network._replace(**{name: trial}), point).shares,
-                                       kind))
-                worst = max(worst, abs((errors[0] - errors[1]) / (2 * step) - changes[i] * entry[j]))
-    return worst
+    return numerical_gap(
+        network, ([[d * x for x in point] for d in inner],
+                  [[d * h for h in state.hidden] for d in outer]),
+        lambda trial: loss(forward(trial, point).shares, kind))

@@ -13,11 +13,19 @@ from image_processing.lab.digit_recognition import SIZES
 TRAINING, VALIDATION = "#65e3cc", "#ffb057"
 
 
+def weight_picture(weights):
+    """El gris medio es un peso nulo. Claro suma y oscuro resta."""
+    top = max(map(abs, weights)) or 1
+    return digit_picture([8 + 8 * w / top for w in weights])
+
+
 class NetworkDialog(DigitsDialog):
     title = "Dígitos manuscritos con una red neuronal"
     brand = "Red neuronal 20B"
     method = "Perceptrón"
     detecting = "Entrenando la red…"
+    parts_title = "Dígito elegido y neuronas que más suman"
+    job = staticmethod(jobs.digit_network)
 
     def _controls(self):
         self.trained = None
@@ -49,10 +57,12 @@ class NetworkDialog(DigitsDialog):
     def estimate(self):
         return self.data.estimate
 
+    def _settings(self):
+        return Settings(self.size_box.currentData(), self.neurons.currentData(),
+                        self.rate.currentData(), self.moved.currentData())
+
     def _detection_job(self):
-        settings = Settings(self.size_box.currentData(), self.neurons.currentData(),
-                            self.rate.currentData(), self.moved.currentData())
-        return jobs.digit_network, (self.field, settings, self.trained)
+        return self.job, (self.field, self._settings(), self.trained)
 
     def _receive(self, data):
         self.trained = data.trained
@@ -60,37 +70,37 @@ class NetworkDialog(DigitsDialog):
 
     def _show_result(self):
         t = self.trained
-        rows = (*t.network.hidden, *t.network.output)
+        weights = sum(len(row) for layer in t.network for row in layer)
         if t.best:
             valid = f"{100 * (1 - t.epochs[t.best - 1].validation):.1f} %"
             kept = f"Se conserva la época {t.best} de {len(t.epochs)}"
         else:
             valid, kept = "sin medir", "El paso desbordó los pesos y la red quedó sin entrenar"
         self.table.setText(f"Validación {valid}   ·   Prueba {100 * self.estimate.test:.1f} %\n{kept}")
-        self.counts.setText(f"{sum(map(len, rows))} pesos. Diferencia máxima entre el gradiente "
+        self.counts.setText(f"{weights} pesos. Diferencia máxima entre el gradiente "
                             f"escrito a mano y el numérico: {t.gap:.0e}")
         self.plot.show_curves(((TRAINING, [e.training for e in t.epochs]),
                                (VALIDATION, [e.validation for e in t.epochs])) if t.epochs else (),
                               t.best)
         self._show_reading()
 
+    def _parts(self, values, kind):
+        """Hasta cuatro tarjetas con lo que más suma a la clase kind."""
+        network = self.trained.network
+        return [(f"N.º {j + 1}   ·   {value:+.1f}", weight_picture(network.hidden[j][:-1]))
+                for value, j in contributions(network, values, kind)[:4]]
+
     def _inspect(self, x, y):
         place, e = self._digit(x, y), self.estimate
         self.point.setText(f"Píxel   ·   ({x}, {y})")
-        self.cards_title.setText("Dígito elegido y neuronas que más suman")
+        self.cards_title.setText(self.parts_title)
         if place is None:
             self.readout.setText("Fuera de los dígitos")
             self.cards.show_cards(())
             return
         digit, found, shares = self.field.digits[place], e.found[place], e.shares[place]
-        cards = [(f"Asignado {found}", digit_picture(digit.values))]
-        for value, j in contributions(self.trained.network, digit.values, found)[:4]:
-            weights = self.trained.network.hidden[j][:-1]
-            top = max(map(abs, weights))
-            # El gris medio es un peso nulo. Claro suma y oscuro resta.
-            cards.append((f"N.º {j + 1}   ·   {value:+.1f}",
-                          digit_picture([8 + 8 * w / top for w in weights])))
-        self.cards.show_cards(cards)
+        self.cards.show_cards([(f"Asignado {found}", digit_picture(digit.values)),
+                               *self._parts(digit.values, found)])
         lines = [] if digit.kind is None else [f"Verdadero · {digit.kind}"]
         lines.append(f"Asignado · {found}")
         order = sorted(range(len(shares)), key=shares.__getitem__, reverse=True)[:3]

@@ -68,55 +68,43 @@ def entry(values):
     return (*(v / 16 for v in values), 1.0)
 
 
-def _read(network, points, cancelled=None):
-    return [tuple(forward(network, points[i]).shares) for i in scan_rows(len(points), cancelled)]
-
-
 def _choose(shares):
     return tuple(max(range(KINDS), key=s.__getitem__) for s in shares)
 
 
-def learn(field: Field, settings: Settings, *, cancelled=None) -> Trained:
-    """Descenso muestra a muestra. Conserva la época con menos errores en validación."""
-    if (settings.size not in SIZES or settings.neurons not in NEURONS
-            or settings.rate not in RATES):
-        raise ValueError("Configuración de la red desconocida.")
-    source = Random(20)
-    network = initial(GRID * GRID, settings.neurons, KINDS, source)
-    shifts = (0, -1, 1) if settings.moved else (0,)
-    samples = [(tuple(entry(shift_grid(values, s)) for s in shifts), kind)
-               for values, kind in field.train[:settings.size]]
-    points = [entry(values) for values, _ in field.validation]
-    known = [kind for _, kind in field.validation]
-    gap = gradient_gap(network, samples[0][0][0], samples[0][1])
-    kept, epochs, best = network, [], 0
-    for number in range(1, EPOCHS + 1):
+def fit(network, samples, checks, step, read, epochs, source, *, cancelled=None):
+    """Descenso muestra a muestra. Devuelve la red de la época con menos errores en validación.
+
+    Cada muestra es (formas, clase) y cada época usa una de sus formas al azar. step devuelve
+    la red corregida y las probabilidades previas. read devuelve las probabilidades.
+    """
+    points, known = checks
+    samples, kept, output, best = list(samples), network, [], 0
+    for number in range(1, epochs + 1):
         # Otro orden en cada época evita aprender siempre la misma secuencia.
         source.shuffle(samples)
         total = wrong = 0
         for i in scan_rows(len(samples), cancelled):
             forms, kind = samples[i]
-            network, shares = descend(network, source.choice(forms), kind, settings.rate)
+            network, shares = step(network, source.choice(forms), kind)
             total += loss(shares, kind)
             wrong += _choose((shares,))[0] != kind
         if not isfinite(total):
             # Un paso demasiado grande desborda los pesos.
             break
-        missed = 1 - share(known, _choose(_read(network, points, cancelled)))
-        if not epochs or missed < min(e.validation for e in epochs):
+        shares = [read(network, points[i]) for i in scan_rows(len(points), cancelled)]
+        missed = 1 - share(known, _choose(shares))
+        if not output or missed < min(e.validation for e in output):
             kept, best = network, number
-        epochs.append(Epoch(total / len(samples), wrong / len(samples), missed))
-    return Trained(settings, kept, tuple(epochs), best, gap)
+        output.append(Epoch(total / len(samples), wrong / len(samples), missed))
+    return kept, tuple(output), best
 
 
-def detect(field: Field, settings: Settings, trained: Trained | None = None, *,
-           cancelled=None) -> Detection:
-    """Reutiliza trained si se obtuvo con la misma configuración."""
-    if trained is None or trained.settings != settings:
-        trained = learn(field, settings, cancelled=cancelled)
+def estimate(field: Field, read, *, cancelled=None) -> Estimate:
+    """Mide en la prueba y colorea los dígitos mostrados. read recibe los 64 niveles."""
 
     def answer(digits):
-        return _read(trained.network, [entry(d.values) for d in digits], cancelled)
+        return [tuple(read(digits[i].values)) for i in scan_rows(len(digits), cancelled)]
 
     truth = [d.kind for d in field.test]
     shares = answer(field.test)
@@ -126,8 +114,48 @@ def detect(field: Field, settings: Settings, trained: Trained | None = None, *,
         shares = answer(field.digits)
         found = _choose(shares)
     shown = len(field.digits)
-    return Detection(trained, Estimate(found[:shown], tuple(shares[:shown]), test, table,
-                                       result_view(field, found, cancelled=cancelled)))
+    return Estimate(found[:shown], tuple(shares[:shown]), test, table,
+                    result_view(field, found, cancelled=cancelled))
+
+
+def split(field: Field, size, moved, prepare):
+    """Muestras de entrenamiento y de validación, con prepare aplicado a cada cuadrícula."""
+    shifts = (0, -1, 1) if moved else (0,)
+    samples = [(tuple(prepare(shift_grid(values, s)) for s in shifts), kind)
+               for values, kind in field.train[:size]]
+    return samples, ([prepare(values) for values, _ in field.validation],
+                     [kind for _, kind in field.validation])
+
+
+def _shares(network, point):
+    return forward(network, point).shares
+
+
+def learn(field: Field, settings: Settings, *, cancelled=None) -> Trained:
+    """Entrena el perceptrón con una semilla fija."""
+    if (settings.size not in SIZES or settings.neurons not in NEURONS
+            or settings.rate not in RATES):
+        raise ValueError("Configuración de la red desconocida.")
+    source = Random(20)
+    network = initial(GRID * GRID, settings.neurons, KINDS, source)
+    samples, checks = split(field, settings.size, settings.moved, entry)
+    gap = gradient_gap(network, samples[0][0][0], samples[0][1])
+
+    def step(network, point, kind):
+        return descend(network, point, kind, settings.rate)
+
+    network, epochs, best = fit(network, samples, checks, step, _shares, EPOCHS, source,
+                                cancelled=cancelled)
+    return Trained(settings, network, epochs, best, gap)
+
+
+def detect(field: Field, settings: Settings, trained: Trained | None = None, *,
+           cancelled=None) -> Detection:
+    """Reutiliza trained si se obtuvo con la misma configuración."""
+    if trained is None or trained.settings != settings:
+        trained = learn(field, settings, cancelled=cancelled)
+    return Detection(trained, estimate(
+        field, lambda values: _shares(trained.network, entry(values)), cancelled=cancelled))
 
 
 def contributions(network: Network, values, kind: int) -> tuple[tuple[float, int], ...]:

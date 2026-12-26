@@ -1,12 +1,12 @@
 # Hoja de ruta
 
 La primera versión publicada, [v0.1.0](https://github.com/marting07/image-processing/releases/tag/v0.1.0), reúne las unidades 1 y 2 de Visión
-Computacional I y añade histogramas. Cada etapa tiene su propia solicitud
+Computacional I y añade histogramas. La [v0.2.0](https://github.com/marting07/image-processing/releases/tag/v0.2.0) completa Visión I y II y empieza el reconocimiento. Cada etapa tiene su propia solicitud
 de cambios y se verifica sobre el último commit.
 
 ## Prioridad actual · Caracteres manuscritos
 
-**La etapa 20 reconoce dígitos manuscritos.** La [entrega 20A](docs/digitos.md#entregas-de-la-etapa) usa centros y vecinos. La [20B](docs/perceptron.md) entrena un perceptrón multicapa con los gradientes escritos a mano. Sigue una red convolucional pequeña.
+**La etapa 20 reconoce dígitos manuscritos.** La [entrega 20A](docs/digitos.md#entregas-de-la-etapa) usa centros y vecinos. La [20B](docs/perceptron.md) entrena un perceptrón multicapa con los gradientes escritos a mano. La [20C](docs/convolucional.md) añade una red convolucional pequeña que tolera desplazamientos. Con 20C termina la etapa. Sigue la etapa 21, rostros, con ejemplos sintéticos primero.
 
 **La etapa 19 empieza el tercer plan**, con Visión I y II completas. La [entrega 19A](docs/figuras.md#entregas-de-la-etapa) describe cada figura con pocas medidas y le asigna la clase más cercana. La 19B rechaza las figuras que no se entrenaron.
 
@@ -178,3 +178,6 @@ no participaron en el entrenamiento.
 
 La [etapa 20B](docs/perceptron.md) entrena un perceptrón multicapa con esos dígitos. Se comprueban los
 gradientes con diferencias finitas.
+
+La [etapa 20C](docs/convolucional.md) reconoce los dígitos con una red convolucional. Se comprueba que mover la
+prueba una columna no cambia el acierto.

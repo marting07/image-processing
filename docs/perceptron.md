@@ -23,7 +23,8 @@ Empieza con 1000 muestras fijas, 32 neuronas, paso 0,03 y la prueba sin desplaza
    columnas al azar. Con la prueba desplazada una columna acierta 89,4 %. Sin desplazar da 93,4 %. Con
    dos columnas, que nunca vio, vuelve a caer a 42,0 %.
 
-El último experimento enseña el desplazamiento con ejemplos. La 20C lo incluirá en la forma de la red.
+El último experimento enseña el desplazamiento con ejemplos. La [20C](convolucional.md) lo incluye en la forma
+de la red.
 
 ## Método
 
