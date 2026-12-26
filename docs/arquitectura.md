@@ -736,6 +736,15 @@ Un [generador](../image_processing/lab/faces.py) dibuja personas y fotos con sem
 [diálogo](../image_processing/app/face_verification.py) no acepta imágenes propias. La [práctica](rostros.md)
 define los errores y los límites.
 
+## Etapa 21B · Galería de rostros
+
+El motor añade las [componentes principales](../image_processing/operations/principal_components.py), con los
+autovectores por el método de Jacobi. El [laboratorio](../image_processing/lab/face_identification.py) separa las
+personas que enseñan las caras propias, las que fijan el umbral y las de prueba. Las fotos dibujadas se reutilizan si
+no cambian la luz ni el ruido. El [diálogo](../image_processing/app/face_identification.py) se abre desde la 21A y
+comparte con ella una [base](../image_processing/app/synthetic_faces.py) sin fotografías. La [práctica](galeria.md)
+define los resultados y los límites.
+
 ## Encuadre de Visión II
 
 La [base común](../image_processing/app/scene_dialog.py) conserva la imagen original y ofrece su recorte

@@ -10,7 +10,7 @@ Los rostros son dibujos generados con semillas fijas. No representan a nadie, y 
 | Entrega | Tema | Estado |
 | --- | --- | --- |
 | 21A | Verificar parejas | Esta práctica |
-| 21B | Identificar en una galería y rechazar desconocidos | Propuesta |
+| 21B | [Identificar en una galería](galeria.md) y rechazar desconocidos | Completa |
 | 21C | Fotografías propias, con consentimiento y solo en local | Propuesta |
 
 ## Cinco experimentos

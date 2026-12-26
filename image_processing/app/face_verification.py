@@ -1,15 +1,16 @@
 """Verificación de parejas de rostros sintéticos."""
 
-from PyQt6.QtCore import QSignalBlocker
-from PyQt6.QtWidgets import QLabel
+from PyQt6.QtWidgets import QLabel, QPushButton
 
 from image_processing.adapters import jobs
 from image_processing.adapters.images import to_qimage
 from image_processing.app.circle_canvas import CircleCanvas
 from image_processing.app.digit_recognition import DigitCards
-from image_processing.app.scene_dialog import ModelSwitch, SceneDialog
+from image_processing.app.face_identification import GalleryDialog
+from image_processing.app.scene_dialog import ModelSwitch
 from image_processing.app.shape_plots import ErrorCurves
 from image_processing.app.signal_controls import choice, number
+from image_processing.app.synthetic_faces import SyntheticFaces
 from image_processing.lab.face_verification import (
     COLUMNS, METHODS, PEOPLE, PHOTOS, compare, patch_picture, totals,
 )
@@ -20,7 +21,7 @@ NAMES = {"mouth": "Ojos y boca", "eyes": "Ojos", "fixed": "Sin alinear"}
 REFUSED, ACCEPTED, MARK = "#ffb057", "#82aaff", "#65e3cc"
 
 
-class FacesDialog(ModelSwitch, SceneDialog):
+class FacesDialog(ModelSwitch, SyntheticFaces):
     title = "Verificación de rostros sintéticos"
     brand = "Rostros 21A"
     known_label = "Rostros sintéticos"
@@ -28,39 +29,33 @@ class FacesDialog(ModelSwitch, SceneDialog):
     detecting = "Alineando y comparando…"
     linked = 2
 
-    def _inputs(self):
-        super()._inputs()
-        # La práctica no acepta fotografías. Solo existe la escena sintética.
-        with QSignalBlocker(self.scene):
-            self.scene.removeItem(self.scene.findData("image"))
-        self.noise.setValue(5)
-
     def _header(self):
         head = super()._header()
-        self.scene.hide()
+        self.gallery = QPushButton("Galería 21B…")
+        self.gallery.setAutoDefault(False)
+        self.gallery.clicked.connect(lambda: self._open_practice(GalleryDialog))
+        # Antes de los tres botones de zoom.
+        head.insertWidget(head.count() - 3, self.gallery)
         return head
 
+    def _share(self, study):
+        study.light.setValue(self.light.value())
+        study.error.setValue(self.error.value())
+
     def _controls(self):
-        self.light = number("Luz lateral máxima en porcentaje", 0, 80, 40, 10)
-        self.error = number("Error de los puntos marcados en píxeles", 0, 3, .5, .5)
-        self.error.setDecimals(1)
-        self.error.setSuffix(" px")
+        photo = self._photo_controls()
         self.tone = choice("Corrección de intensidad", (
             ("plane", "Plano, media y contraste"), ("mean", "Media y contraste"),
             ("raw", "Ninguna")))
         self.passes = number("Pasadas de suavizado", 0, 8, 2)
         self.admitted = number("Falsas aceptaciones admitidas en validación", 0, 20, 1)
         self.model = choice("Alineación mostrada", tuple(NAMES.items()))
-        for spin in (self.light, self.admitted):
-            spin.setSuffix(" %")
-        self.light.valueChanged.connect(self.calculate)
+        self.admitted.setSuffix(" %")
         for spin in (self.error, self.passes, self.admitted):
             spin.valueChanged.connect(self.detect)
         self.tone.currentIndexChanged.connect(self.detect)
         self.model.currentIndexChanged.connect(self._show_model)
-        return (self._row((self.input_fields[1], ("Luz lateral ±", self.light),
-                           ("Error de los puntos σ", self.error),
-                           ("Admitir hasta", self.admitted))),
+        return (self._row((*photo, ("Admitir hasta", self.admitted))),
                 self._row((("Intensidad", self.tone), ("Suavizado", self.passes),
                            ("Alinear por", self.model))))
 
@@ -86,12 +81,6 @@ class FacesDialog(ModelSwitch, SceneDialog):
                         objectName="muted")
         column.addWidget(legend)
 
-    def calculate(self):
-        super().calculate()
-        for widget in (self.channel_label, self.channel):
-            widget.hide()
-        self.info.setText(f"{PEOPLE} personas de prueba")
-
     def _field_job(self):
         return jobs.face_field, (self.light.value() / 100, self.noise.value())
 
@@ -106,6 +95,7 @@ class FacesDialog(ModelSwitch, SceneDialog):
     def _show_result(self):
         e, method = self.estimate, self.model.currentData()
         same, different = totals(self.field)
+        self.info.setText(f"{PEOPLE} personas de prueba")
         self.table.setText("\n".join(
             f"{title}   ·   Umbral {o.limit:.2f}\nMisma persona rechazada {100 * o.refused:.1f} %\n"
             f"Distintas aceptadas {100 * o.accepted:.1f} %"
@@ -122,15 +112,10 @@ class FacesDialog(ModelSwitch, SceneDialog):
                                  (ACCEPTED, [(t, accepted) for t, accepted, _ in e.rates])),
                                 e.limit)
 
-    def _start_pixel(self, size):
-        return SIDE // 2, SIDE // 2
-
     def _inspect(self, x, y):
         place, e = y // SIDE * COLUMNS + x // SIDE, self.estimate
         if place >= len(self.field.test):
-            self.point.setText(f"Píxel   ·   ({x}, {y})")
-            self.readout.setText("Fuera de las fotos")
-            self.cards.show_cards(())
+            self._show_empty(x, y)
             return
         found, tone = compare(self.field, e, place), self.tone.currentData()
 

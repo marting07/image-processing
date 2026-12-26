@@ -580,6 +580,20 @@ def face_verification(field, error, tone, passes, admitted):
                   cancelled=_cancel.is_set if _cancel is not None else None)
 
 
+def gallery_field(light, noise, error, previous):
+    from image_processing.lab.face_identification import prepare
+
+    return prepare(light, noise, error, previous,
+                   cancelled=_cancel.is_set if _cancel is not None else None)
+
+
+def face_identification(field, enrolled, shots, size, admitted):
+    from image_processing.lab.face_identification import detect
+
+    return detect(field, enrolled, shots, size, admitted,
+                  cancelled=_cancel.is_set if _cancel is not None else None)
+
+
 def region_merging_field(image, channel, scene, noise, spread, size):
     from image_processing.lab.region_merging import prepare
 

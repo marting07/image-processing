@@ -62,17 +62,18 @@ class Comparison(NamedTuple):
     different: tuple[tuple[float, int], ...]
 
 
-def _album(seed, light, noise, cancelled):
+def album(seed, count, photos, light, noise, *, cancelled=None):
+    """photos fotos seguidas de cada una de las count personas."""
     source = Random(seed)
-    people = [invent(source) for _ in range(PEOPLE)]
+    people = [invent(source) for _ in range(count)]
     return tuple(photograph(who, number, pose(source, light), noise, source, cancelled=cancelled)
-                 for number, who in enumerate(people) for _ in range(PHOTOS))
+                 for number, who in enumerate(people) for _ in range(photos))
 
 
 def sheet(tiles, side):
     """Mosaico de COLUMNS fotos por fila."""
     rows = (len(tiles) + COLUMNS - 1) // COLUMNS
-    view = np.zeros((rows * side, COLUMNS * side), dtype=np.uint8)
+    view = np.zeros((rows * side, COLUMNS * side, *tiles[0].shape[2:]), dtype=np.uint8)
     for place, tile in enumerate(tiles):
         top, left = place // COLUMNS * side, place % COLUMNS * side
         view[top:top + side, left:left + side] = tile
@@ -83,8 +84,15 @@ def prepare(light, noise, *, cancelled=None) -> Field:
     """light va de 0 a 1 y noise es la desviación en niveles."""
     if not 0 <= light < 1:
         raise ValueError("La luz lateral debe estar entre 0 y 1, sin llegar a 1.")
-    validation, test = (_album(seed, light, noise, cancelled) for seed in (211, 212))
+    validation, test = (album(seed, PEOPLE, PHOTOS, light, noise, cancelled=cancelled)
+                        for seed in (211, 212))
     return Field(validation, test, sheet([p.plane for p in test], SIDE))
+
+
+def mark(photos, error, source):
+    """Puntos de cada foto con un error normal en cada coordenada."""
+    return tuple(tuple((x + source.gauss(0, error), y + source.gauss(0, error))
+                       for x, y in photo.points) for photo in photos)
 
 
 def describe(photo: Photo, points, method, tone, passes):
@@ -114,17 +122,17 @@ def patch_picture(vector, tone):
                     dtype=np.uint8).reshape(PATCH, PATCH)
 
 
+def double(picture):
+    """Repite cada píxel para que el recorte ocupe lo mismo que su foto."""
+    return np.repeat(np.repeat(picture, 2, axis=0), 2, axis=1)
+
+
 def detect(field: Field, error, tone, passes, admitted, *, cancelled=None) -> Detection:
     """error es la desviación en píxeles de cada punto marcado."""
     if tone not in TONES:
         raise ValueError("Corrección de intensidad desconocida.")
     source = Random(213)
-
-    def mark(photos):
-        return tuple(tuple((x + source.gauss(0, error), y + source.gauss(0, error))
-                           for x, y in photo.points) for photo in photos)
-
-    marked = mark(field.validation), mark(field.test)
+    marked = tuple(mark(photos, error, source) for photos in (field.validation, field.test))
     estimates = {}
     for method in METHODS:
         groups = []
@@ -138,8 +146,7 @@ def detect(field: Field, error, tone, passes, admitted, *, cancelled=None) -> De
         end = max(test.same[-1], test.different[-1])
         rates = tuple((t, *error_rates(test, t)) for t in (k * end / STEPS
                                                            for k in range(STEPS + 1)))
-        tiles = [np.repeat(np.repeat(patch_picture(v, tone), 2, axis=0), 2, axis=1)
-                 for v in groups[1]]
+        tiles = [double(patch_picture(v, tone)) for v in groups[1]]
         estimates[method] = Estimate(limit, accepted, refused, tuple(groups[1]), rates,
                                      sheet(tiles, 2 * PATCH))
     return Detection(estimates, marked[1])
