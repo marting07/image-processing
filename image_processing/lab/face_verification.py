@@ -136,6 +136,17 @@ def double(picture):
     return np.repeat(np.repeat(picture, 2, axis=0), 2, axis=1)
 
 
+def measure(field, validation, test, admitted, view) -> Estimate:
+    """Fija el umbral con los vectores de validación y cuenta los errores en los de prueba."""
+    valid, tested = (pair_distances(vectors, [p.person for p in photos])
+                     for vectors, photos in ((validation, field.validation), (test, field.test)))
+    limit = verification_limit(valid, admitted)
+    accepted, refused = error_rates(tested, limit)
+    end = max(tested.same[-1], tested.different[-1])
+    rates = tuple((t, *error_rates(tested, t)) for t in (k * end / STEPS for k in range(STEPS + 1)))
+    return Estimate(limit, accepted, refused, tuple(test), rates, view)
+
+
 def detect(field: Field, error, tone, passes, admitted, *, fixed=FIXED, shift=0,
            cancelled=None) -> Detection:
     """error es la desviación en píxeles de cada punto marcado.
@@ -154,16 +165,8 @@ def detect(field: Field, error, tone, passes, admitted, *, fixed=FIXED, shift=0,
         for photos, points, places in zip((field.validation, field.test), marked, moved):
             groups.append([describe(photos[i], points[i], method, tone, passes, places[i])
                            for i in scan_rows(len(photos), cancelled)])
-        valid, test = (pair_distances(vectors, [p.person for p in photos])
-                       for vectors, photos in zip(groups, (field.validation, field.test)))
-        limit = verification_limit(valid, admitted)
-        accepted, refused = error_rates(test, limit)
-        end = max(test.same[-1], test.different[-1])
-        rates = tuple((t, *error_rates(test, t)) for t in (k * end / STEPS
-                                                           for k in range(STEPS + 1)))
         tiles = [double(patch_picture(v, tone)) for v in groups[1]]
-        estimates[method] = Estimate(limit, accepted, refused, tuple(groups[1]), rates,
-                                     sheet(tiles, 2 * PATCH))
+        estimates[method] = measure(field, *groups, admitted, sheet(tiles, 2 * PATCH))
     return Detection(estimates, marked[1])
 
 

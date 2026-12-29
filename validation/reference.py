@@ -1281,6 +1281,13 @@ def faces(window):
         dialog.photos.click()
         require(dialog.study.data is None and "Elige la carpeta" in dialog.study.summary.text(),
                 "Las fotografías deben pedir una carpeta local.")
+        dialog.study.reject()
+        dialog.network.click()
+        wait(window.worker, "la red que compara rostros")
+        found = dialog.study.data
+        require(found is not None and found.trained.gap < 1e-6, "Los gradientes de la red no coinciden.")
+        require(2 * found.estimates["network"].refused < found.estimates["whole"].refused,
+                "La red debe rechazar menos de la mitad que el recorte completo.")
     finally:
         dialog.reject()
     require(window.experiment.state.result is previous, "Los rostros modificaron el resultado previo.")
@@ -1368,7 +1375,7 @@ def main():
             network(window)
         with practice("20C · Red convolucional"):
             convolution(window)
-        with practice("21A y 21B · Rostros sintéticos y galería"):
+        with practice("21A–21D · Rostros, galería y red"):
             faces(window)
         require(not errors and np.array_equal(window.session.original, original),
                 "Hubo errores o cambió el original.")

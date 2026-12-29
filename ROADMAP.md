@@ -6,7 +6,7 @@ de cambios y se verifica sobre el último commit.
 
 ## Prioridad actual · Rostros
 
-**La etapa 21 verifica e identifica rostros.** La [entrega 21A](docs/rostros.md#entregas-de-la-etapa) decide si dos rostros sintéticos son de la misma persona. La [21B](docs/galeria.md) busca a una persona en una galería y rechaza a quien no está inscrito. La [21C](docs/fotos-reales.md) verifica con fotografías de voluntarios leídas de una carpeta local, siempre fuera del repositorio.
+**La etapa 21 verifica e identifica rostros.** La [entrega 21A](docs/rostros.md#entregas-de-la-etapa) decide si dos rostros sintéticos son de la misma persona. La [21B](docs/galeria.md) busca a una persona en una galería y rechaza a quien no está inscrito. La [21C](docs/fotos-reales.md) verifica con fotografías de voluntarios leídas de una carpeta local, siempre fuera del repositorio. La [21D](docs/red-rostros.md) entrena una red pequeña que aprende a comparar rostros.
 
 **La etapa 20 reconoce dígitos manuscritos.** La [entrega 20A](docs/digitos.md#entregas-de-la-etapa) usa centros y vecinos. La [20B](docs/perceptron.md) entrena un perceptrón multicapa con los gradientes escritos a mano. La [20C](docs/convolucional.md) añade una red convolucional pequeña que tolera desplazamientos. Con 20C terminó la etapa.
 
@@ -192,3 +192,6 @@ personas ausentes aceptadas.
 
 La [etapa 21C](docs/fotos-reales.md) verifica parejas de fotografías reales. Se comprueba que mover cada foto por
 separado solo empeora el resultado sin alinear.
+
+La [etapa 21D](docs/red-rostros.md) entrena una red siamesa para comparar rostros. Se comprueban los gradientes con
+diferencias finitas y que rechace menos parejas correctas que el recorte completo.

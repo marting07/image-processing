@@ -4,6 +4,7 @@ from PyQt6.QtWidgets import QPushButton
 
 from image_processing.adapters import jobs
 from image_processing.app.face_identification import GalleryDialog
+from image_processing.app.face_network import FaceNetworkDialog
 from image_processing.app.face_photos import PhotosDialog
 from image_processing.app.verification_dialog import VerificationDialog
 from image_processing.lab.face_verification import PEOPLE
@@ -17,8 +18,10 @@ class FacesDialog(VerificationDialog):
 
     def _header(self):
         head = super()._header()
-        self.gallery, self.photos = (QPushButton(text) for text in ("Galería 21B…", "Fotos 21C…"))
-        for button, dialog in ((self.gallery, GalleryDialog), (self.photos, PhotosDialog)):
+        self.gallery, self.photos, self.network = (
+            QPushButton(text) for text in ("Galería 21B…", "Fotos 21C…", "Red 21D…"))
+        for button, dialog in ((self.gallery, GalleryDialog), (self.photos, PhotosDialog),
+                               (self.network, FaceNetworkDialog)):
             button.setAutoDefault(False)
             button.clicked.connect(lambda checked, kind=dialog: self._open_practice(kind))
             # Antes de los tres botones de zoom.

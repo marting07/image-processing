@@ -252,6 +252,10 @@ personas ausentes que se aceptan.
 un corpus de voluntarios que se descarga aparte. La [práctica con fotos](docs/fotos-reales.md) las lee de una carpeta
 local, no las guarda y muestra por qué unas fotos hechas seguidas pueden dar un resultado engañoso.
 
+**Etapa 21D · Red que compara rostros.** En **Rostros sintéticos → Red 21D…** una red siamesa pequeña aprende a acercar
+las fotos de una misma persona. La [práctica de la red](docs/red-rostros.md) la entrena a mano con dibujos o con MUCT y
+la compara con las caras propias y con el recorte sin aprender.
+
 **Repaso con fotografías.** Las prácticas de Visión II aceptan fotos grandes, completas y reducidas o en su
 recorte central. La [guía de fotografías](docs/fotografias.md) explica el encuadre y propone tres
 experimentos.

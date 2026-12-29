@@ -595,6 +595,24 @@ def face_photos(field, error, shift, tone, passes, admitted):
                   cancelled=_cancel.is_set if _cancel is not None else None)
 
 
+def face_network_field(folder, count):
+    """folder vacío pide los dibujos. Las fotos ya tienen los puntos marcados a mano."""
+    from image_processing.adapters.muct import read_people
+    from image_processing.lab.face_network import ERROR, draw, prepare
+
+    cancelled = _cancel.is_set if _cancel is not None else None
+    if folder:
+        return prepare(read_people(folder, count, cancelled=cancelled), 0, cancelled=cancelled)
+    return prepare(draw(count, cancelled=cancelled), ERROR, cancelled=cancelled)
+
+
+def face_network(field, settings, admitted, trained):
+    from image_processing.lab.face_network import detect
+
+    return detect(field, settings, admitted, trained,
+                  cancelled=_cancel.is_set if _cancel is not None else None)
+
+
 def gallery_field(light, noise, error, previous):
     from image_processing.lab.face_identification import prepare
 
