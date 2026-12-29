@@ -87,6 +87,8 @@ izquierdos de la 0 y la 2 están en x = 30 y x = 32, el punto medio es 31.
 La [prueba](../tests/test_face_photos.py) repite estas cuentas con dibujos guardados en el mismo formato. Ninguna prueba
 necesita MUCT.
 
+La [21D](red-rostros.md) usa estas fotos para que una red aprenda a compararlas.
+
 ## Límites
 
 - Las fotos de una persona son de la misma sesión. No se mide el paso del tiempo, el peinado ni la ropa. Con fotos de

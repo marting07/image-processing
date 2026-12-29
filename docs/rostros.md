@@ -13,6 +13,7 @@ Los rostros son dibujos generados con semillas fijas. No representan a nadie, y 
 | 21A | Verificar parejas | Esta práctica |
 | 21B | [Identificar en una galería](galeria.md) y rechazar desconocidos | Completa |
 | 21C | [Verificar con fotografías reales](fotos-reales.md), leídas de una carpeta local | Completa |
+| 21D | [Aprender a comparar](red-rostros.md) con una red pequeña | Completa |
 
 ## Cinco experimentos
 

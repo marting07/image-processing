@@ -95,6 +95,7 @@ python -B -m image_processing
 | [Rostros sintéticos 21A](rostros.md) | Alinear por ojos y boca debe rechazar menos parejas correctas que alinear por ojos, y esto menos que no alinear. Con puntos exactos los dos errores deben quedar por debajo de 3 %. | Cambiar el error de los puntos, la luz, la corrección y el umbral, y seleccionar varios rostros. |
 | [Galería 21B](galeria.md) | Con puntos exactos y las caras propias ponderadas, la primera persona debe ser siempre la correcta y se deben aceptar como mucho 6 de las 60 consultas ausentes. | Cambiar los inscritos, sus fotos, las caras propias y el umbral, y seleccionar consultas de cada color. |
 | [Fotografías 21C](fotos-reales.md) | Sin carpeta debe pedirla y no calcular. Con las 276 personas de MUCT, mover cada foto 2 px debe duplicar los rechazos sin alinear y no cambiar los otros dos métodos. | Elegir la carpeta, cambiar el movimiento, el error, la luz y el umbral, y seleccionar varias fotos. No compartir capturas. |
+| [Red que compara rostros 21D](red-rostros.md) | Con 80 dibujos la red debe rechazar menos de la mitad de las parejas correctas que rechaza el recorte completo. Los gradientes deben coincidir con los numéricos. | Cambiar las salidas, la capa oculta, el margen y el umbral, y pasar a las fotos de MUCT. No compartir capturas de las fotos. |
 
 La [cadena numérica](../tests/test_validation.py) comprueba además una entrada
 de 641 columnas. Un impulso que queda entre centros de la vista previa

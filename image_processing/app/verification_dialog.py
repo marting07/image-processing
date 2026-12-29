@@ -24,6 +24,8 @@ class VerificationDialog(ModelSwitch, SyntheticFaces):
 
     detecting = "Alineando y comparando…"
     linked = 2
+    # Métodos que se comparan, con su título.
+    names = NAMES
 
     def _controls(self):
         photo = self._photo_controls()
@@ -69,7 +71,15 @@ class VerificationDialog(ModelSwitch, SyntheticFaces):
 
     def _views(self):
         return (("Fotos de prueba y puntos marcados", self.field.plane),
-                (f"Recortes comparados · {NAMES[self.model.currentData()]}", self.estimate.view))
+                (f"Recortes comparados · {self.names[self.model.currentData()]}", self.estimate.view))
+
+    def _marks(self):
+        """Cuántos puntos usa el método mostrado."""
+        return METHODS[self.model.currentData()]
+
+    def _picture(self, place):
+        """Recorte de una foto de prueba tal como se compara."""
+        return to_qimage(patch_picture(self.estimate.vectors[place], self.tone.currentData()))
 
     def _corner(self):
         """Posición en la foto de la esquina de lo que se muestra."""
@@ -81,14 +91,14 @@ class VerificationDialog(ModelSwitch, SyntheticFaces):
         self.table.setText("\n".join(
             f"{title}   ·   Umbral {o.limit:.2f}\nMisma persona rechazada {100 * o.refused:.1f} %\n"
             f"Distintas aceptadas {100 * o.accepted:.1f} %"
-            for title, o in ((NAMES[n], self.data.estimates[n]) for n in NAMES)))
+            for title, o in ((self.names[n], self.data.estimates[n]) for n in self.names)))
         self.summary.setText(
-            f"{NAMES[method]}   ·   Misma persona rechazada: {round(e.refused * same)} de {same} "
+            f"{self.names[method]}   ·   Misma persona rechazada: {round(e.refused * same)} de {same} "
             f"parejas   ·   Distintas aceptadas: {round(e.accepted * different)} de {different}")
         left, top = self._corner()
         self.frames[0].set_circles([
             (place % COLUMNS * SIDE + x - left, place // COLUMNS * SIDE + y - top, 1.6, MARK, 1)
-            for place, points in enumerate(self.data.points) for x, y in points[:METHODS[method]]
+            for place, points in enumerate(self.data.points) for x, y in points[:self._marks()]
             if 0 <= x - left < SIDE and 0 <= y - top < SIDE])
         self.curves.show_curves(((REFUSED, [(t, refused) for t, _, refused in e.rates]),
                                  (ACCEPTED, [(t, accepted) for t, accepted, _ in e.rates])),
@@ -107,17 +117,16 @@ class VerificationDialog(ModelSwitch, SyntheticFaces):
         if place >= len(self.field.test):
             self._show_empty(x, y)
             return
-        found, tone = compare(self.field, e, place), self.tone.currentData()
+        found = compare(self.field, e, place)
 
         def card(title, item):
             distance, other = item
             sign = "✓" if (distance < e.limit) == (title == "Misma") else "✗"
-            return (f"{title} {distance:.2f} {sign}",
-                    to_qimage(patch_picture(e.vectors[other], tone)))
+            return f"{title} {distance:.2f} {sign}", self._picture(other)
 
         person = self._person(place)
         self.cards.show_cards((
-            (f"Persona {person}", to_qimage(patch_picture(e.vectors[place], tone))),
+            (f"Persona {person}", self._picture(place)),
             card("Misma", found.same[0]), card("Misma", found.same[-1]),
             card("Otra", found.different[0]), card("Otra", found.different[1])))
         self.point.setText(f"Persona {person}   ·   Foto {self._shot(place)}")

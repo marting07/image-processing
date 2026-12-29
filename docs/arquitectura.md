@@ -753,6 +753,14 @@ diálogos de la 21A y de las [fotos](../image_processing/app/face_photos.py) com
 [base](../image_processing/app/verification_dialog.py). La carpeta elegida solo se recuerda mientras la aplicación está
 abierta. La [práctica](fotos-reales.md) define las condiciones del corpus y los límites.
 
+## Etapa 21D · Red que compara rostros
+
+El [motor](../image_processing/operations/siamese.py) añade la salida de norma 1, la pérdida de contraste, sus
+gradientes y la inercia. Comparte con la 20B la forma de la red y la comprobación numérica. El
+[laboratorio](../image_processing/lab/face_network.py) separa a las personas que enseñan, validan y miden, y conserva
+el entrenamiento si solo cambia el umbral. El [diálogo](../image_processing/app/face_network.py) usa la base de la 21A
+y la carpeta de la 21C. La [práctica](red-rostros.md) define los resultados y los límites.
+
 ## Encuadre de Visión II
 
 La [base común](../image_processing/app/scene_dialog.py) conserva la imagen original y ofrece su recorte

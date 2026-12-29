@@ -26,7 +26,7 @@ from image_processing.operations.verification import (
 METHODS = ("network", "faces", "whole")
 # La red recibe el recorte a la mitad de tamaño.
 SIDE = PATCH // 2
-OUTPUTS, HIDDENS, MARGINS = (8, 16, 32), (0, 32), (.7, 1.0)
+OUTPUTS, HIDDENS, MARGINS = (8, 16, 32), (0, 32), (1.0, .7)
 # Caras propias con las que se compara la red.
 SIZE = 40
 # Los dibujos tienen los puntos exactos y necesitan un error como el de una marca a mano.
@@ -187,13 +187,3 @@ def detect(field: Field, settings: Settings, admitted, trained: Trained | None =
     estimates = {names[i]: measure(field, *described[names[i]], admitted, field.tiles)
                  for i in scan_rows(len(names), cancelled)}
     return Detection(trained, estimates, field.points)
-
-
-def neuron_pictures(network: Network, count) -> list[np.ndarray]:
-    """Pesos de las primeras neuronas que miran el recorte. El gris medio es un peso nulo."""
-    output = []
-    for row in (network.hidden or network.output)[:count]:
-        top = max(map(abs, row[:-1]))
-        output.append(np.array([int(128 + 127 * w / top) for w in row[:-1]],
-                               dtype=np.uint8).reshape(SIDE, SIDE))
-    return output
