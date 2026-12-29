@@ -248,6 +248,10 @@ aceptaciones y los falsos rechazos con personas reservadas. No usa fotografías 
 inscritas y se puede rechazar. La [práctica de la galería](docs/galeria.md) obtiene las caras propias a mano y mide las
 personas ausentes que se aceptan.
 
+**Etapa 21C · Fotografías reales.** **Rostros sintéticos → Fotos 21C…** repite la verificación con las fotos de MUCT,
+un corpus de voluntarios que se descarga aparte. La [práctica con fotos](docs/fotos-reales.md) las lee de una carpeta
+local, no las guarda y muestra por qué unas fotos hechas seguidas pueden dar un resultado engañoso.
+
 **Repaso con fotografías.** Las prácticas de Visión II aceptan fotos grandes, completas y reducidas o en su
 recorte central. La [guía de fotografías](docs/fotografias.md) explica el encuadre y propone tres
 experimentos.
