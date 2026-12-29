@@ -1,6 +1,8 @@
 """Práctica 21B. Identificación de rostros sintéticos en una galería."""
 
+from itertools import groupby
 from math import sqrt
+from operator import itemgetter
 from random import Random
 from typing import NamedTuple
 
@@ -86,12 +88,16 @@ class Detection(NamedTuple):
     plane: np.ndarray
 
 
-def _spreads(points):
-    """Desviación de cada coordenada respecto a la media de su persona."""
+def person_spreads(points, people):
+    """Desviación de cada coordenada respecto a la media de su persona.
+
+    people indica de quién es cada punto. Los de una persona van seguidos.
+    """
+    places = [[i for i, _ in g] for _, g in groupby(enumerate(people), key=itemgetter(1))]
     output = []
     for values in zip(*points):
-        groups = [values[i:i + LESSONS] for i in range(0, len(values), LESSONS)]
-        total = sum((v - sum(g) / LESSONS) ** 2 for g in groups for v in g)
+        groups = [[values[i] for i in g] for g in places]
+        total = sum((v - sum(g) / len(g)) ** 2 for g in groups for v in g)
         # Cada persona gasta un grado de libertad en su media.
         output.append(sqrt(total / (len(values) - len(groups))))
     return tuple(output)
@@ -115,7 +121,7 @@ def prepare(light, noise, error, previous: Scene | None = None, *, cancelled=Non
     components = principal_components(groups[0], cancelled=cancelled)
     spaces = [tuple(project(components, group[i]) for i in scan_rows(len(group), cancelled))
               for group in groups]
-    return Field(scene, components, _spreads(spaces[0]), (groups[1], spaces[1]),
+    return Field(scene, components, person_spreads(spaces[0], [p.person for p in scene.teachers]), (groups[1], spaces[1]),
                  (groups[2], spaces[2]))
 
 
